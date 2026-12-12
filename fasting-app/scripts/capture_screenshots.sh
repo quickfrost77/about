@@ -46,8 +46,11 @@ shot 08-learn learn
 shot 09-goal-reached summary
 shot 10-profile profile
 shot 11-plans plans
-shot 12-today-german today -AppleLanguages "(de)" -AppleLocale de_DE
-shot 13-welcome-german welcome -AppleLanguages "(de)" -AppleLocale de_DE
+# German versions of the App Store set (scripts/frame_screenshots.py looks for the "de-" prefix).
+for pair in 01-welcome:welcome 02-today-suggestion:today 03-life-stage:lifestage 04-timer:timer \
+            05-plan:plan 07-progress:progress 08-learn:learn 10-profile:profile; do
+  shot "de-${pair%%:*}" "${pair##*:}" -AppleLanguages "(de)" -AppleLocale de_DE
+done
 xcrun simctl ui "$UDID" appearance dark
 shot 14-today-dark today
 shot 15-timer-dark timer

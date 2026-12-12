@@ -41,13 +41,14 @@ public enum FastingExperience: String, CaseIterable, Codable, Sendable, Identifi
 /// Health conditions that call for caution. Choosing any of them steers the user
 /// to the gentlest plan and a "talk to your doctor" notice.
 public enum HealthCaution: String, CaseIterable, Codable, Sendable, Identifiable {
-    case under18, pregnant, eatingDisorder, diabetesOrMedication
+    case under18, pregnant, tryingToConceive, eatingDisorder, diabetesOrMedication
     public var id: String { rawValue }
 
     public var title: String {
         switch self {
         case .under18: "I'm under 18"
         case .pregnant: "I'm pregnant or breastfeeding"
+        case .tryingToConceive: "I'm trying to get pregnant"
         case .eatingDisorder: "I have or had an eating disorder"
         case .diabetesOrMedication: "I have diabetes or take medication that affects blood sugar"
         }

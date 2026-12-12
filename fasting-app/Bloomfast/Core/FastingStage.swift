@@ -35,7 +35,7 @@ public enum FastingStage: Int, CaseIterable, Codable, Sendable, Identifiable {
         case .glycogenUse: "Using stored energy"
         case .fatBurning: "Fat burning ramps up"
         case .metabolicSwitch: "Metabolic switch"
-        case .ketosis: "Ketosis"
+        case .ketosis: "Ketones rising"
         case .deepFast: "Deep fast"
         case .extendedFast: "Extended fast"
         }
@@ -54,9 +54,9 @@ public enum FastingStage: Int, CaseIterable, Codable, Sendable, Identifiable {
         case .metabolicSwitch:
             "Ketone production starts to rise for many people. Stay hydrated and keep electrolytes up."
         case .ketosis:
-            "Ketone levels may be clearly elevated. Some people report steady energy and focus here."
+            "Ketone levels keep rising. For most people, full ketosis takes longer than a day. Some report steady energy and focus here."
         case .deepFast:
-            "Researchers study cellular clean-up (autophagy) in this range. Listen to your body."
+            "Researchers study cellular clean-up (autophagy) in longer fasts, but its timing in humans isn't well known. Listen to your body."
         case .extendedFast:
             "Fasts this long should be cleared with a doctor first. Stop if you feel unwell."
         }

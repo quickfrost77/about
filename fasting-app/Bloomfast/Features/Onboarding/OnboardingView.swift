@@ -220,7 +220,7 @@ struct OnboardingView: View {
     private var adaptationNote: LocalizedStringKey? {
         switch lifeStage ?? .notTracking {
         case .cycling: "On days many women find harder, like your period or the week before, we'll suggest a gentler fast."
-        case .perimenopause: "We keep fasts moderate in perimenopause to protect sleep and energy."
+        case .perimenopause: "We keep daily fasts to 16 hours or less in perimenopause, when long fasts are often harder."
         case .menopause: "We'll pair your fasts with protein and strength tips for after menopause."
         case .irregular: "Shorten your fast whenever your body asks. It still counts."
         case .notTracking: nil

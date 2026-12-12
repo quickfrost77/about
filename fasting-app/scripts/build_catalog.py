@@ -364,6 +364,15 @@ DE = {
  "Your next 7 days": "Deine nächsten 7 Tage",
  "Your plan": "Dein Plan",
  "Your purchase has been restored. Welcome back!": "Dein Kauf wurde wiederhergestellt. Willkommen zurück!",
+ # Claims review (Dec 2026)
+ "Energy often rises after your period. Many women find fasting feels easier now.": "Nach der Periode steigt oft die Energie. Vielen Frauen fällt Fasten jetzt leichter.",
+ "Estrogen rises and energy usually follows. Many women find fasting easiest in this phase.": "Das Östrogen steigt und die Energie meist mit. Vielen Frauen fällt Fasten in dieser Phase am leichtesten.",
+ "I'm trying to get pregnant": "Ich versuche, schwanger zu werden",
+ "Ketone levels keep rising. For most people, full ketosis takes longer than a day. Some report steady energy and focus here.": "Die Ketonwerte steigen weiter. Bei den meisten Menschen dauert eine echte Ketose länger als einen Tag. Manche berichten hier von gleichmäßiger Energie und Konzentration.",
+ "Ketones rising": "Ketone steigen",
+ "Many women find a steady fasting routine helps after menopause. Pair it with protein at every meal and strength training.": "Vielen Frauen hilft nach der Menopause eine feste Fastenroutine. Kombiniere sie mit Eiweiß zu jeder Mahlzeit und Krafttraining.",
+ "Researchers study cellular clean-up (autophagy) in longer fasts, but its timing in humans isn't well known. Listen to your body.": "Forschende untersuchen die zelluläre Selbstreinigung (Autophagie) bei längerem Fasten, doch wann sie beim Menschen einsetzt, ist kaum bekannt. Hör auf deinen Körper.",
+ "We keep daily fasts to 16 hours or less in perimenopause, when long fasts are often harder.": "In der Perimenopause halten wir tägliches Fasten bei höchstens 16 Stunden, weil langes Fasten dann oft schwerer fällt.",
 }
 
 def main():

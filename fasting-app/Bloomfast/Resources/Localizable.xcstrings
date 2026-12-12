@@ -901,12 +901,12 @@
         }
       }
     },
-    "Energy often rises after your period. Many women find longer fasts feel easiest now.": {
+    "Energy often rises after your period. Many women find fasting feels easier now.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nach der Periode steigt oft die Energie. Vielen Frauen fällt längeres Fasten jetzt am leichtesten."
+            "value": "Nach der Periode steigt oft die Energie. Vielen Frauen fällt Fasten jetzt leichter."
           }
         }
       }
@@ -941,12 +941,12 @@
         }
       }
     },
-    "Estrogen rises and energy usually follows. Many women find this the easiest time for their regular or longer fasts.": {
+    "Estrogen rises and energy usually follows. Many women find fasting easiest in this phase.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Das Östrogen steigt und die Energie meist mit. Für viele Frauen ist das die leichteste Zeit für ihr normales oder längeres Fasten."
+            "value": "Das Östrogen steigt und die Energie meist mit. Vielen Frauen fällt Fasten in dieser Phase am leichtesten."
           }
         }
       }
@@ -1057,16 +1057,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fasten und dein Zyklus"
-          }
-        }
-      }
-    },
-    "Fasting can support steady energy after menopause. Pair it with protein at every meal and strength training.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fasten kann nach der Menopause für stabile Energie sorgen. Kombiniere es mit Eiweiß zu jeder Mahlzeit und Krafttraining."
           }
         }
       }
@@ -1611,6 +1601,16 @@
         }
       }
     },
+    "I'm trying to get pregnant": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich versuche, schwanger zu werden"
+          }
+        }
+      }
+    },
     "I'm under 18": {
       "localizations": {
         "de": {
@@ -1751,12 +1751,12 @@
         }
       }
     },
-    "Ketone levels may be clearly elevated. Some people report steady energy and focus here.": {
+    "Ketone levels keep rising. For most people, full ketosis takes longer than a day. Some report steady energy and focus here.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Ketonwerte können deutlich erhöht sein. Manche berichten hier von stabiler Energie und Konzentration."
+            "value": "Die Ketonwerte steigen weiter. Bei den meisten Menschen dauert eine echte Ketose länger als einen Tag. Manche berichten hier von gleichmäßiger Energie und Konzentration."
           }
         }
       }
@@ -1771,12 +1771,12 @@
         }
       }
     },
-    "Ketosis": {
+    "Ketones rising": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ketose"
+            "value": "Ketone steigen"
           }
         }
       }
@@ -1907,6 +1907,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Abo verwalten"
+          }
+        }
+      }
+    },
+    "Many women find a steady fasting routine helps after menopause. Pair it with protein at every meal and strength training.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vielen Frauen hilft nach der Menopause eine feste Fastenroutine. Kombiniere sie mit Eiweiß zu jeder Mahlzeit und Krafttraining."
           }
         }
       }
@@ -2371,12 +2381,12 @@
         }
       }
     },
-    "Researchers study cellular clean-up (autophagy) in this range. Listen to your body.": {
+    "Researchers study cellular clean-up (autophagy) in longer fasts, but its timing in humans isn't well known. Listen to your body.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "In diesem Bereich wird die zelluläre Selbstreinigung (Autophagie) erforscht. Hör auf deinen Körper."
+            "value": "Forschende untersuchen die zelluläre Selbstreinigung (Autophagie) bei längerem Fasten, doch wann sie beim Menschen einsetzt, ist kaum bekannt. Hör auf deinen Körper."
           }
         }
       }
@@ -2961,12 +2971,12 @@
         }
       }
     },
-    "We keep fasts moderate in perimenopause to protect sleep and energy.": {
+    "We keep daily fasts to 16 hours or less in perimenopause, when long fasts are often harder.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "In der Perimenopause halten wir das Fasten moderat, um Schlaf und Energie zu schonen."
+            "value": "In der Perimenopause halten wir tägliches Fasten bei höchstens 16 Stunden, weil langes Fasten dann oft schwerer fällt."
           }
         }
       }

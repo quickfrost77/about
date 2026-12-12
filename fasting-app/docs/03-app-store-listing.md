@@ -20,7 +20,7 @@ Character limits: name 30, subtitle 30, keywords 100, promotional text 170 (all 
 > Tell Bloomfast where you are in life: a regular cycle, an irregular one, perimenopause or menopause. Each day it shows your phase and suggests today's fast. In the week before your period, for example, it may suggest 12:12 instead of 16:8. It never suggests more than your plan, and you can always keep your plan.
 >
 > **A PLAN MADE FOR YOU**
-> A few quick questions and Bloomfast recommends a plan, from a gentle 12:12 to 14:10, 16:8, 18:6, 20:4 and OMAD. In perimenopause, it keeps daily fasts moderate to protect sleep and energy.
+> A few quick questions and Bloomfast recommends a plan, from a gentle 12:12 to 14:10, 16:8, 18:6, 20:4 and OMAD. In perimenopause, it keeps daily fasts to 16 hours or less, because long fasts are often harder then.
 >
 > **A TIMER YOU'LL ACTUALLY USE**
 > • One-tap start, and "I started earlier" for when you forget
@@ -77,22 +77,20 @@ Character limits: name 30, subtitle 30, keywords 100, promotional text 170 (all 
 >
 > Bloomfast ist für gesunde Erwachsene gedacht und ersetzt keine ärztliche Beratung. Zyklusschätzungen sind keine Verhütungsmethode.
 
-## Screenshots (6.9" required; 6.5" optional)
+## Screenshots (6.9" iPhone, 1320×2868)
 
-`scripts/capture_screenshots.sh` produces these from the DEBUG build (the CI job uploads them as an artifact). Add a short caption above each in a design tool (Figma, or App Store Connect's own screenshot tools):
+Ready to upload. Every push runs the CI job "Capture screenshots", which takes the screens from the app's DEBUG screenshot mode, adds the captions below (`scripts/frame_screenshots.py`), and uploads them in the `bloomfast-screenshots` artifact under `appstore/en-US/` and `appstore/de-DE/`, numbered in upload order. App Store Connect scales the 6.9" set down for smaller iPhones, so this one set is enough.
 
-| # | File | Caption (EN) | Caption (DE) |
+| # | Screen | Caption (EN) | Caption (DE) |
 |---|---|---|---|
-| 1 | `01-welcome` | Fasting designed around a woman's body | Fasten, gemacht für den weiblichen Körper |
-| 2 | `02-today-suggestion` | Gentler fasts on harder days | Sanfter fasten an schwereren Tagen |
-| 3 | `03-life-stage` | For your cycle, perimenopause or menopause | Für Zyklus, Perimenopause und Wechseljahre |
-| 4 | `04-timer` | A timer that keeps you going | Ein Timer, der dich motiviert |
-| 5 | `07-progress` | See your progress | Sieh deine Fortschritte |
-| 6 | `08-learn` | Understand your body | Versteh deinen Körper |
-| 7 | `05-plan` | A plan made for you | Ein Plan nur für dich |
-| 8 | `10-profile` | Private by design. No account, no ads. | Privat. Kein Konto, keine Werbung. |
-
-German shots: run the same scenes with `-AppleLanguages "(de)"` (the script already does this for the Timer and Welcome).
+| 1 | Welcome | Intermittent fasting, made for women | Intervallfasten, gemacht für Frauen |
+| 2 | Today's suggestion and 7-day forecast | Gentler fasts on harder days | Sanfter fasten an schwereren Tagen |
+| 3 | Life stage question | For your cycle, perimenopause or menopause | Für Zyklus, Perimenopause und Wechseljahre |
+| 4 | Running timer | A timer that keeps you going | Ein Timer, der dich motiviert |
+| 5 | Progress | See your progress add up | Sieh deine Fortschritte wachsen |
+| 6 | Learn: your cycle | Understand your cycle | Versteh deinen Zyklus |
+| 7 | Recommended plan | A plan made for you | Ein Plan nur für dich |
+| 8 | Me (privacy) | No account. No ads. Your data stays yours. | Kein Konto. Keine Werbung. Deine Daten bleiben bei dir. |
 
 ## App Store Connect settings
 

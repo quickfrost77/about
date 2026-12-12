@@ -103,6 +103,10 @@ jobs:
             -quiet
       - name: Capture screenshots
         run: scripts/capture_screenshots.sh build/Build/Products/Debug-iphonesimulator/Bloomfast.app screenshots
+      - name: Add captions for the App Store (EN + DE)
+        run: |
+          python3 -m venv /tmp/venv && /tmp/venv/bin/pip install -q pillow
+          /tmp/venv/bin/python scripts/frame_screenshots.py screenshots screenshots/appstore
       - uses: actions/upload-artifact@v4
         with:
           name: bloomfast-screenshots

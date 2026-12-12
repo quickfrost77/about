@@ -77,7 +77,7 @@ public enum CyclePhase: String, CaseIterable, Codable, Sendable {
     public var detail: String {
         switch self {
         case .menstrual: "Hormones are at their lowest. Energy can dip, so many women prefer shorter fasts, more rest and iron-rich meals."
-        case .follicular: "Estrogen rises and energy usually follows. Many women find this the easiest time for their regular or longer fasts."
+        case .follicular: "Estrogen rises and energy usually follows. Many women find fasting easiest in this phase."
         case .ovulatory: "Estrogen peaks around ovulation. A flexible window for many women; keep protein and hydration up."
         case .earlyLuteal: "Progesterone rises and appetite can climb. Balanced, protein-rich meals help keep fasting comfortable."
         case .lateLuteal: "Hormones fall before your period. Cravings, low mood and poor sleep are common, so a shorter fast is still a win."
@@ -228,7 +228,7 @@ public enum HormoneAwareGuide {
             return gentler ? "Many women prefer a gentler fast during their period. Rest, hydrate and eat iron-rich foods."
                            : "Go easy on yourself this week. Rest, hydrate and eat iron-rich foods."
         case (.cycling, .follicular?):
-            return "Energy often rises after your period. Many women find longer fasts feel easiest now."
+            return "Energy often rises after your period. Many women find fasting feels easier now."
         case (.cycling, .ovulatory?):
             return "Your most flexible window for many women. Keep protein up in your eating window."
         case (.cycling, .earlyLuteal?):
@@ -242,7 +242,7 @@ public enum HormoneAwareGuide {
             return gentler ? "Shorter, consistent fasts tend to be easier on sleep and stress. Prioritise protein and strength training."
                            : "Consistency beats length. Prioritise protein, strength training and sleep."
         case (.menopause, _):
-            return "Fasting can support steady energy after menopause. Pair it with protein at every meal and strength training."
+            return "Many women find a steady fasting routine helps after menopause. Pair it with protein at every meal and strength training."
         case (.irregular, _):
             return "Your cycle varies, so follow your energy. Shorten your fast on harder days. That's still progress."
         case (.notTracking, _):

@@ -118,6 +118,8 @@ final class CycleTests: XCTestCase {
     func testPerimenopauseCapsRecommendation() {
         XCTAssertEqual(PlanRecommender.recommend(goal: .longevity, experience: .experienced, cautions: [], lifeStage: .perimenopause).id, "16-8")
         XCTAssertEqual(PlanRecommender.recommend(goal: .longevity, experience: .experienced, cautions: []).id, "20-4")
+        XCTAssertEqual(PlanRecommender.recommend(goal: .longevity, experience: .experienced, cautions: [.tryingToConceive],
+                                                 lifeStage: .cycling).id, "12-12", "trying to conceive gets the gentlest plan")
     }
 
     func testPeriodStartsGroupsFlowDays() {
