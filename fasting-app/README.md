@@ -11,6 +11,7 @@ A subscription intermittent fasting app for iPhone, designed around a woman's bo
 | **App Store listing (EN/DE)** | [docs/03-app-store-listing.md](docs/03-app-store-listing.md) |
 | **Steps to ship** | [docs/04-launch-checklist.md](docs/04-launch-checklist.md) |
 | **Launch kit** | [docs/06-launch-kit.md](docs/06-launch-kit.md): who does what, expert review brief ([review pack](docs/review-pack.md)), tester and creator messages, Search Ads plan, launch week |
+| **Test plan** | [docs/07-test-plan.md](docs/07-test-plan.md): what CI tests on every push (unit, purchase and robot user-flow tests) and the checklist for real iPhones |
 | **Women's health basics** | [docs/05-womens-health-primer.md](docs/05-womens-health-primer.md): cycles, perimenopause and menopause explained, support replies, claims to avoid |
 | **Legal pages** | [legal/privacy.html](legal/privacy.html), [legal/terms.html](legal/terms.html), served by GitHub Pages |
 
@@ -42,7 +43,8 @@ fasting-app/
 │   ├── Features/               Onboarding, Timer, Cycle, Plans, History, Weight, Learn, Profile, Paywall
 │   └── Resources/              Assets (icon), Localizable.xcstrings (en, de), StoreKit config, privacy manifest
 ├── BloomfastWidgets/            Home and Lock Screen widget + Live Activity
-├── BloomfastTests/              Unit tests (shared by Xcode and SwiftPM)
+├── BloomfastTests/              Unit tests (shared by Xcode and SwiftPM) and StoreKit purchase tests
+├── BloomfastUITests/            Robot user-flow tests on the simulator (screenshots every step)
 ├── scripts/                    Icon generator, string extraction, string catalog builder, screenshot capture
 ├── docs/                       Research, monetization, ASO, launch checklist
 └── legal/                      Privacy policy and terms (HTML)
@@ -56,6 +58,8 @@ cd fasting-app && xcodegen generate && open Bloomfast.xcodeproj
 ```
 
 Use Xcode 26 or later (required for App Store uploads). Pick the **Bloomfast** scheme and run. The local StoreKit configuration is already attached, so purchases work in the simulator without App Store Connect.
+
+All tests in Xcode: Product → Test (⌘U). The user-flow tests take about 8 minutes.
 
 Core tests without Xcode (Linux or macOS):
 
