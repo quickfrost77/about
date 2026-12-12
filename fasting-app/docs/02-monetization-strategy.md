@@ -24,15 +24,15 @@ The paywall comes up again at these points, each tagged with a `source` for anal
 
 ## Products
 
-The App Store Connect IDs are defined in `Fastwell/Core/Monetization.swift` and `Fastwell/Resources/Fastwell.storekit`.
+The App Store Connect IDs are defined in `Bloomfast/Core/Monetization.swift` and `Bloomfast/Resources/Bloomfast.storekit`.
 
 | Product ID | Type | US price | Trial | Purpose |
 |---|---|---|---|---|
-| `app.fastwell.premium.yearly` | Auto-renewable, 1 year, group level 1 | **$49.99** | **7 days free** | Main plan. Pre-selected. Shows "Save 58%". |
-| `app.fastwell.premium.monthly` | Auto-renewable, 1 month, group level 2 | **$9.99** | none | Price anchor and for people who won't commit for a year |
-| `app.fastwell.premium.lifetime` | Non-consumable | **$99.99** | n/a | For subscription-averse buyers, common in DACH |
+| `app.bloomfast.premium.yearly` | Auto-renewable, 1 year, group level 1 | **$49.99** | **7 days free** | Main plan. Pre-selected. Shows "Save 58%". |
+| `app.bloomfast.premium.monthly` | Auto-renewable, 1 month, group level 2 | **$9.99** | none | Price anchor and for people who won't commit for a year |
+| `app.bloomfast.premium.lifetime` | Non-consumable | **$99.99** | n/a | For subscription-averse buyers, common in DACH |
 
-Subscription group: **Fastwell Premium**. Turn on **Family Sharing**: it's a selling point and costs little.
+Subscription group: **Bloomfast Premium**. Turn on **Family Sharing**: it's a selling point and costs little.
 
 **Why $49.99 a year:**
 

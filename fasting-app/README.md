@@ -1,4 +1,4 @@
-# Fastwell: intermittent fasting for iOS
+# Bloomfast: intermittent fasting for iOS
 
 A subscription-based intermittent fasting app for iPhone: SwiftUI, SwiftData, StoreKit 2 and WidgetKit. No backend, no account, no ads.
 
@@ -26,7 +26,7 @@ A subscription-based intermittent fasting app for iPhone: SwiftUI, SwiftData, St
 fasting-app/
 ├── project.yml                 XcodeGen spec (app, widget extension, tests)
 ├── Package.swift               SwiftPM package for the core logic (runs `swift test` on Linux or macOS)
-├── Fastwell/
+├── Bloomfast/
 │   ├── App/                    App entry, root tabs, router
 │   ├── Core/                   Platform-independent logic: plans, stages, engine, free-tier rules, product IDs
 │   ├── Data/                   SwiftData models, FastingController, settings keys
@@ -35,8 +35,8 @@ fasting-app/
 │   ├── Design/                 Theme, ring, buttons
 │   ├── Features/               Onboarding, Timer, Plans, History, Weight, Learn, Profile, Paywall
 │   └── Resources/              Assets (icon), Localizable.xcstrings (en, de), StoreKit config, privacy manifest
-├── FastwellWidgets/            Home and Lock Screen widget + Live Activity
-├── FastwellTests/              Unit tests (shared by Xcode and SwiftPM)
+├── BloomfastWidgets/            Home and Lock Screen widget + Live Activity
+├── BloomfastTests/              Unit tests (shared by Xcode and SwiftPM)
 ├── scripts/                    Icon generator, string extraction, string catalog builder
 ├── docs/                       Research, monetization, ASO, launch checklist
 └── legal/                      Privacy policy and terms (HTML)
@@ -46,10 +46,10 @@ fasting-app/
 
 ```bash
 brew install xcodegen
-cd fasting-app && xcodegen generate && open Fastwell.xcodeproj
+cd fasting-app && xcodegen generate && open Bloomfast.xcodeproj
 ```
 
-Pick the **Fastwell** scheme and run. The local StoreKit configuration is already attached, so purchases work in the simulator without App Store Connect.
+Pick the **Bloomfast** scheme and run. The local StoreKit configuration is already attached, so purchases work in the simulator without App Store Connect.
 
 Core tests without Xcode (Linux or macOS):
 

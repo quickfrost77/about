@@ -3,11 +3,14 @@ interpolations to String Catalog format specifiers. Used by build_catalog.py."""
 import re, pathlib, json, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-CALLS = r'(?:Text|Button|Label|Toggle|Section|navigationTitle|DatePicker|Picker|LocalizedStringKey|String\(localized:|Link|TextField|ContentUnavailableView|confirmationDialog|alert|configurationDisplayName|description|PremiumLockedCard\(title:|message:|title:|unit:|label:|ChoiceRow\(title:|question|stat\(value:[^,]*, label:)'
+CALLS = r'(?:Text|Button|Label|Toggle|Stepper|Section|navigationTitle|DatePicker|Picker|LocalizedStringKey|String\(localized:|Link|TextField|ContentUnavailableView|confirmationDialog|alert|configurationDisplayName|description|PremiumLockedCard\(title:|message:|title:|unit:|label:|ChoiceRow\(title:|question|stat\(value:[^,]*, label:)'
 LIT = re.compile(CALLS + r'\s*\(?\s*"((?:[^"\\]|\\.|\\\((?:[^()]|\([^()]*\))*\))*)"')
 CORE = re.compile(r'(?:case \.\w+:|summary:|title:|"\s*,\s*paragraphs:|^\s*)\s*"([A-Z][^"\\]*(?:\\.[^"\\]*)*)"', re.M)
+# Core holds the model's user-facing copy (plan, stage, phase and suggestion text);
+# every capitalised literal there is UI text.
+CORE_ALL = re.compile(r'"([A-Z][^"\\]*(?:\\.[^"\\]*)*)"')
 
-INT_HINTS = ('count', 'streak', 'percent', 'value', 'Int(', 'hiddenCount', 'stats.')
+INT_HINTS = ('count', 'streak', 'percent', 'value', 'Int(', 'hiddenCount', 'stats.', 'cycleDay', 'Length')
 
 def spec(expr):
     e = expr.strip()
@@ -31,14 +34,17 @@ def to_key(lit):
 
 def collect():
     keys = set()
-    for path in list((ROOT / 'Fastwell').rglob('*.swift')) + list((ROOT / 'FastwellWidgets').rglob('*.swift')):
+    for path in list((ROOT / 'Bloomfast').rglob('*.swift')) + list((ROOT / 'BloomfastWidgets').rglob('*.swift')):
         src = path.read_text()
         for m in LIT.finditer(src):
             keys.add(to_key(m.group(1)))
-        if '/Core/' in str(path) or 'Learn' in path.name:
+        if '/Core/' in str(path):
+            for m in CORE_ALL.finditer(src):
+                keys.add(to_key(m.group(1)))
+        if '/Core/' in str(path) or 'Learn' in path.name or 'Onboarding' in path.name:
             for m in CORE.finditer(src):
                 keys.add(to_key(m.group(1)))
-    return sorted(k for k in keys if re.search(r'[A-Za-z]{2}', k) and not k.startswith(('app.', 'group.', 'http', 'mailto', 'fastwell')))
+    return sorted(k for k in keys if re.search(r'[A-Za-z]{2}', k) and not k.startswith(('app.', 'group.', 'http', 'mailto', 'bloomfast')))
 
 if __name__ == '__main__':
     keys = collect()

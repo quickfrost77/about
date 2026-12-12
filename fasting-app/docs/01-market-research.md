@@ -22,8 +22,8 @@ _Research date: December 2026. Sources are linked inline; figures marked **(est.
 **Gaps I'd exploit:**
 
 1. **Price.** Everyone big sits at $70–90 a year. At $49.99 we're roughly 30–40% cheaper and still above the category's median yearly price of **$39.94** ([Sahha, citing RevenueCat 2026](https://sahha.ai/blog/health-app-monetization-first-month/)).
-2. **Privacy.** Competitors need accounts and push AI food logging. Fastwell needs no account, keeps data on the device and shows "Data Not Collected" on its privacy label. That's a real selling point in DACH and the Nordics.
-3. **Focus.** Fastwell is a fasting app first. A well-made timer, widgets, a Live Activity and body stages are what users praise in reviews. Calorie tracking is crowded and expensive to build.
+2. **Privacy.** Competitors need accounts and push AI food logging. Bloomfast needs no account, keeps data on the device and shows "Data Not Collected" on its privacy label. That's a real selling point in DACH and the Nordics.
+3. **Focus.** Bloomfast is a fasting app first. A well-made timer, widgets, a Live Activity and body stages are what users praise in reviews. Calorie tracking is crowded and expensive to build.
 4. **16:8 is free.** Searchers want "16 8 fasting". Keeping the most-searched plan free gets better ratings than paywalling everything, and the upgrade sells itself through longer plans, insights and the Lock Screen timer.
 
 ## Where demand is: Google Trends, last 12 months
@@ -49,7 +49,7 @@ Interest in "intermittent fasting" by country, scaled 0–100 ([Google Trends da
 
 \*These are English search terms, so they undercount non-English markets. Germans search "Intervallfasten". Two of the five biggest fasting apps (Fastic and BodyFast) are German, which tells you the DACH market pays.
 
-High interest also shows up in the Philippines, Nigeria, Ghana, Kenya, Bangladesh and Pakistan. **Willingness to pay is much lower there.** RevenueCat reports Latin America converting at 1.5% versus much higher rates in North America and Western Europe, and IN/SEA sits lower still ([RevenueCat 2026](https://www.revenuecat.com/state-of-subscription-apps)). Fastwell can still be available in those countries with Apple's automatic lower prices, but marketing money shouldn't go there.
+High interest also shows up in the Philippines, Nigeria, Ghana, Kenya, Bangladesh and Pakistan. **Willingness to pay is much lower there.** RevenueCat reports Latin America converting at 1.5% versus much higher rates in North America and Western Europe, and IN/SEA sits lower still ([RevenueCat 2026](https://www.revenuecat.com/state-of-subscription-apps)). Bloomfast can still be available in those countries with Apple's automatic lower prices, but marketing money shouldn't go there.
 
 ## Ability and habit to pay
 
@@ -92,7 +92,7 @@ From RevenueCat's _State of Subscription Apps_ ([2025](https://www.revenuecat.co
 
 **What this means for the design:**
 
-1. **82% of trials start on day 1**, so the paywall belongs at the end of onboarding. Fastwell does this.
-2. **Hard paywalls convert ~5× better than freemium**, but they cost ratings and organic reach. Fastwell uses a **soft paywall**: a full-screen offer after a personalised quiz, which can be dismissed into a useful free tier. Test a hard paywall later (see the monetization doc).
+1. **82% of trials start on day 1**, so the paywall belongs at the end of onboarding. Bloomfast does this.
+2. **Hard paywalls convert ~5× better than freemium**, but they cost ratings and organic reach. Bloomfast uses a **soft paywall**: a full-screen offer after a personalised quiz, which can be dismissed into a useful free tier. Test a hard paywall later (see the monetization doc).
 3. **Yearly plans are about two-thirds of revenue**, so the yearly plan is pre-selected, carries the trial and shows "Save X%".
 4. **Longer trials convert better.** 17–32-day trials converted at 42.5% versus 25.5% for trials of 4 days or less ([RevenueCat trial-length study](https://www.revenuecat.com/blog/growth/free-trial-length)). Start with 7 days, since most of the category uses it and users understand it, then A/B test 14 days.

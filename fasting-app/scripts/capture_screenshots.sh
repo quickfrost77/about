@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Captures App Store screenshots from a simulator build using the app's DEBUG
-# screenshot mode (Fastwell/App/ScreenshotMode.swift).
-# Usage: scripts/capture_screenshots.sh <path/to/Fastwell.app> <output-dir>
+# screenshot mode (Bloomfast/App/ScreenshotMode.swift).
+# Usage: scripts/capture_screenshots.sh <path/to/Bloomfast.app> <output-dir>
 set -euo pipefail
 APP="$1"
 OUT="$2"
-BUNDLE="app.fastwell.ios"
+BUNDLE="app.bloomfast.ios"
 mkdir -p "$OUT"
 
 # Prefer the 6.9" iPhone (App Store's required screenshot size), else any iPhone.
@@ -35,17 +35,20 @@ shot() {
 }
 
 xcrun simctl ui "$UDID" appearance light
-shot 01-onboarding-welcome welcome
-shot 02-onboarding-plan plan
-shot 03-timer timer
-shot 04-paywall paywall
-shot 05-progress progress
-shot 06-plans plans
-shot 07-learn learn
-shot 08-goal-reached summary
-shot 09-profile profile
-shot 10-timer-german timer -AppleLanguages "(de)" -AppleLocale de_DE
+shot 01-welcome welcome
+shot 02-today-suggestion today
+shot 03-life-stage lifestage
+shot 04-timer timer
+shot 05-plan plan
+shot 06-paywall paywall
+shot 07-progress progress
+shot 08-learn learn
+shot 09-goal-reached summary
+shot 10-profile profile
+shot 11-plans plans
+shot 12-today-german today -AppleLanguages "(de)" -AppleLocale de_DE
+shot 13-welcome-german welcome -AppleLanguages "(de)" -AppleLocale de_DE
 xcrun simctl ui "$UDID" appearance dark
-shot 11-timer-dark timer
-shot 12-progress-dark progress
+shot 14-today-dark today
+shot 15-timer-dark timer
 xcrun simctl ui "$UDID" appearance light

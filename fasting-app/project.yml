@@ -1,15 +1,21 @@
 # XcodeGen spec. Generate the Xcode project with:
-#   brew install xcodegen && xcodegen generate && open Fastwell.xcodeproj
+#   brew install xcodegen && xcodegen generate && open Bloomfast.xcodeproj
 # Before shipping, set DEVELOPMENT_TEAM and, if you change the bundle prefix,
-# update the App Group in AppConfig.appGroup, FastwellWidgets.swift and below.
-name: Fastwell
+# update the App Group in AppConfig.appGroup, BloomfastWidgets.swift and below.
+name: Bloomfast
 options:
-  bundleIdPrefix: app.fastwell
+  bundleIdPrefix: app.bloomfast
   deploymentTarget:
     iOS: "17.0"
   developmentLanguage: en
   createIntermediateGroups: true
   groupSortPosition: top
+
+packages:
+  # Privacy-friendly analytics (anonymous, no tracking). v3 needs Xcode 26; v2 builds on both.
+  TelemetryDeck:
+    url: https://github.com/TelemetryDeck/SwiftSDK
+    from: 2.14.3
 
 settings:
   base:
@@ -23,19 +29,19 @@ settings:
     ENABLE_USER_SCRIPT_SANDBOXING: YES
 
 targets:
-  Fastwell:
+  Bloomfast:
     type: application
     platform: iOS
     sources:
-      - path: Fastwell
+      - path: Bloomfast
         excludes:
           - "**/*.storekit"
-      - path: Fastwell/Resources/Fastwell.storekit
+      - path: Bloomfast/Resources/Bloomfast.storekit
         buildPhase: none
     info:
-      path: Fastwell/App/Info.plist
+      path: Bloomfast/App/Info.plist
       properties:
-        CFBundleDisplayName: Fastwell
+        CFBundleDisplayName: Bloomfast
         CFBundleDevelopmentRegion: en
         CFBundleLocalizations: [en, de]
         LSApplicationCategoryType: public.app-category.healthcare-fitness
@@ -44,64 +50,66 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSSupportsLiveActivities: true
         ITSAppUsesNonExemptEncryption: false
-        NSHealthShareUsageDescription: Fastwell reads your weight from Apple Health to show your progress alongside your fasts.
-        NSHealthUpdateUsageDescription: Fastwell saves the weight entries you log to Apple Health.
+        NSHealthShareUsageDescription: Bloomfast reads your weight to show your progress and, if you turn on cycle sync, your period dates to suggest fasts for each phase of your cycle. This data stays on your device.
+        NSHealthUpdateUsageDescription: Bloomfast saves the weight entries you log to Apple Health.
         CFBundleURLTypes:
-          - CFBundleURLName: app.fastwell.ios
-            CFBundleURLSchemes: [fastwell]
+          - CFBundleURLName: app.bloomfast.ios
+            CFBundleURLSchemes: [bloomfast]
     entitlements:
-      path: Fastwell/App/Fastwell.entitlements
+      path: Bloomfast/App/Bloomfast.entitlements
       properties:
         com.apple.developer.healthkit: true
         com.apple.developer.healthkit.access: []
-        com.apple.security.application-groups: [group.app.fastwell]
+        com.apple.security.application-groups: [group.app.bloomfast]
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: app.fastwell.ios
+        PRODUCT_BUNDLE_IDENTIFIER: app.bloomfast.ios
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
     dependencies:
-      - target: FastwellWidgets
+      - target: BloomfastWidgets
       - sdk: HealthKit.framework
+      - package: TelemetryDeck
+        product: TelemetryDeck
     scheme:
       testTargets:
-        - FastwellTests
-      storeKitConfiguration: Fastwell/Resources/Fastwell.storekit
+        - BloomfastTests
+      storeKitConfiguration: Bloomfast/Resources/Bloomfast.storekit
       gatherCoverageData: true
 
-  FastwellWidgets:
+  BloomfastWidgets:
     type: app-extension
     platform: iOS
     sources:
-      - FastwellWidgets
-      - Fastwell/Core/FastRecord.swift
-      - Fastwell/Core/FastingEngine.swift
-      - Fastwell/Core/FastingStage.swift
-      - Fastwell/Shared
-      - Fastwell/Resources/Localizable.xcstrings
+      - BloomfastWidgets
+      - Bloomfast/Core/FastRecord.swift
+      - Bloomfast/Core/FastingEngine.swift
+      - Bloomfast/Core/FastingStage.swift
+      - Bloomfast/Shared
+      - Bloomfast/Resources/Localizable.xcstrings
     info:
-      path: FastwellWidgets/Info.plist
+      path: BloomfastWidgets/Info.plist
       properties:
-        CFBundleDisplayName: Fastwell
+        CFBundleDisplayName: Bloomfast
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     entitlements:
-      path: FastwellWidgets/FastwellWidgets.entitlements
+      path: BloomfastWidgets/BloomfastWidgets.entitlements
       properties:
-        com.apple.security.application-groups: [group.app.fastwell]
+        com.apple.security.application-groups: [group.app.bloomfast]
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: app.fastwell.ios.widgets
+        PRODUCT_BUNDLE_IDENTIFIER: app.bloomfast.ios.widgets
         SKIP_INSTALL: YES
 
-  FastwellTests:
+  BloomfastTests:
     type: bundle.unit-test
     platform: iOS
     sources:
-      - FastwellTests
+      - BloomfastTests
     dependencies:
-      - target: Fastwell
+      - target: Bloomfast
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: app.fastwell.ios.tests
+        PRODUCT_BUNDLE_IDENTIFIER: app.bloomfast.ios.tests
         GENERATE_INFOPLIST_FILE: YES

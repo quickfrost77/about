@@ -4,7 +4,7 @@ import math, os
 from PIL import Image, ImageDraw, ImageFilter
 
 S = 1024
-OUT = os.path.join(os.path.dirname(__file__), "..", "Fastwell", "Resources", "Assets.xcassets", "AppIcon.appiconset", "AppIcon.png")
+OUT = os.path.join(os.path.dirname(__file__), "..", "Bloomfast", "Resources", "Assets.xcassets", "AppIcon.appiconset", "AppIcon.png")
 
 def lerp(a, b, t): return tuple(int(a[i] + (b[i] - a[i]) * t) for i in range(3))
 

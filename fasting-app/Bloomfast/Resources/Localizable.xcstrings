@@ -1,0 +1,3416 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "%@ free trial": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ gratis testen"
+          }
+        }
+      }
+    },
+    "%@ free trial, then %@ per %@. Cancel anytime in Settings at least 24 hours before the trial ends.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ gratis testen, danach %2$@ pro %3$@. Jederzeit in den Einstellungen kündbar, spätestens 24 Stunden vor Ende des Testzeitraums."
+          }
+        }
+      }
+    },
+    "%@ left": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "noch %@"
+          }
+        }
+      }
+    },
+    "%@ once. Yours forever, no subscription.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einmalig %@. Für immer deins, kein Abo."
+          }
+        }
+      }
+    },
+    "%@ per %@. Renews automatically. Cancel anytime in Settings.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ pro %2$@. Verlängert sich automatisch. Jederzeit in den Einstellungen kündbar."
+          }
+        }
+      }
+    },
+    "%@ per week": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ pro Woche"
+          }
+        }
+      }
+    },
+    "%lld day streak": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Tage in Folge"
+          }
+        }
+      }
+    },
+    "%lld older fasts": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld ältere Fastenzeiten"
+          }
+        }
+      }
+    },
+    "%lld-day": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Tage"
+          }
+        }
+      }
+    },
+    "%lld-month": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Monat(e)"
+          }
+        }
+      }
+    },
+    "%lld-year": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Jahr(e)"
+          }
+        }
+      }
+    },
+    "%lldh+": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ab %lld Std."
+          }
+        }
+      }
+    },
+    "18:6, 20:4, OMAD and 36h plans": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "18:6-, 20:4-, OMAD- und 36h-Pläne"
+          }
+        }
+      }
+    },
+    "2 days before it ends": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2 Tage vor Ablauf"
+          }
+        }
+      }
+    },
+    "A gentle start: fast overnight and skip late-night snacks.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein sanfter Einstieg: über Nacht fasten und auf späte Snacks verzichten."
+          }
+        }
+      }
+    },
+    "A longer daily fast for steadier fat-burning hours.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Längeres tägliches Fasten für mehr Fettverbrennungsstunden."
+          }
+        }
+      }
+    },
+    "Adapt fasts to my body": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fasten an meinen Körper anpassen"
+          }
+        }
+      }
+    },
+    "Add last period date": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datum der letzten Periode hinzufügen"
+          }
+        }
+      }
+    },
+    "Add period date": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Periodendatum hinzufügen"
+          }
+        }
+      }
+    },
+    "Add the start date of your last period to get suggestions for each phase of your cycle.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trag den Beginn deiner letzten Periode ein, um Vorschläge für jede Zyklusphase zu bekommen."
+          }
+        }
+      }
+    },
+    "Add weight": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gewicht hinzufügen"
+          }
+        }
+      }
+    },
+    "Add your first entry to start your trend.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Füge deinen ersten Eintrag hinzu, um deinen Verlauf zu starten."
+          }
+        }
+      }
+    },
+    "Add your last period": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letzte Periode eintragen"
+          }
+        }
+      }
+    },
+    "Advanced": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fortgeschritten"
+          }
+        }
+      }
+    },
+    "After a week of comfortable fasts, add an hour. Repeat until you reach the plan you chose.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach einer Woche entspannten Fastens verlängerst du um eine Stunde. Wiederhole das, bis du deinen Plan erreichst."
+          }
+        }
+      }
+    },
+    "After longer fasts, start with a smaller portion and eat slowly. Very large, sugary meals can leave you tired.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beginne nach längerem Fasten mit einer kleinen Portion und iss langsam. Sehr große, zuckerreiche Mahlzeiten machen oft müde."
+          }
+        }
+      }
+    },
+    "After menopause, many women notice changes in weight around the middle and in blood sugar. A steady routine like 14:10 or 16:8 can help with structure and late-night snacking.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach der Menopause bemerken viele Frauen Veränderungen beim Bauchgewicht und beim Blutzucker. Eine feste Routine wie 14:10 oder 16:8 gibt Struktur und hilft gegen spätes Naschen."
+          }
+        }
+      }
+    },
+    "Aim for protein at every meal in your eating window: eggs, yoghurt, fish, poultry, tofu, beans or lentils. Many women find a protein-rich first meal keeps hunger steady.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iss in deinem Essensfenster zu jeder Mahlzeit Eiweiß: Eier, Joghurt, Fisch, Geflügel, Tofu, Bohnen oder Linsen. Vielen Frauen hilft eine eiweißreiche erste Mahlzeit, den Hunger stabil zu halten."
+          }
+        }
+      }
+    },
+    "All features unlocked. Thank you!": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Funktionen freigeschaltet. Danke!"
+          }
+        }
+      }
+    },
+    "Appetite can climb after ovulation. A slightly shorter fast keeps things sustainable.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach dem Eisprung kann der Appetit steigen. Etwas kürzeres Fasten macht es leichter durchzuhalten."
+          }
+        }
+      }
+    },
+    "Appetite can climb after ovulation. Keep meals balanced and protein-rich.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach dem Eisprung kann der Appetit steigen. Iss ausgewogen und eiweißreich."
+          }
+        }
+      }
+    },
+    "Around ovulation": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rund um den Eisprung"
+          }
+        }
+      }
+    },
+    "As glycogen runs lower, your body tends to lean more on fat for fuel.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn das Glykogen sinkt, nutzt dein Körper zunehmend Fett als Energiequelle."
+          }
+        }
+      }
+    },
+    "Average": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Durchschnitt"
+          }
+        }
+      }
+    },
+    "Beginner": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einsteiger"
+          }
+        }
+      }
+    },
+    "Best streak": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beste Serie"
+          }
+        }
+      }
+    },
+    "Blood sugar settling": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blutzucker normalisiert sich"
+          }
+        }
+      }
+    },
+    "Bloomfast Premium": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloomfast Premium"
+          }
+        }
+      }
+    },
+    "Bloomfast is a wellness app and does not provide medical advice. Consult a doctor before fasting if you have a medical condition, are pregnant or breastfeeding, are under 18, or have a history of eating disorders.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloomfast ist eine Wellness-App und bietet keine medizinische Beratung. Sprich vor dem Fasten mit einer Ärztin oder einem Arzt, wenn du eine Erkrankung hast, schwanger bist oder stillst, unter 18 bist oder eine Essstörung hattest."
+          }
+        }
+      }
+    },
+    "Bloomfast is for healthy adults and doesn't replace medical advice.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloomfast ist für gesunde Erwachsene gedacht und ersetzt keine ärztliche Beratung."
+          }
+        }
+      }
+    },
+    "Bloomfast provides general wellness information, not medical advice. Talk to a healthcare professional before starting any fasting routine, especially if you are pregnant, under 18, have diabetes, take medication, or have a history of eating disorders.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloomfast bietet allgemeine Wellness-Informationen, keine medizinische Beratung. Sprich vor dem Fasten mit medizinischem Fachpersonal, besonders wenn du schwanger bist, unter 18 bist, Diabetes hast, Medikamente nimmst oder eine Essstörung hattest."
+          }
+        }
+      }
+    },
+    "Body stage": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Körperphase"
+          }
+        }
+      }
+    },
+    "Body stages": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Körperphasen"
+          }
+        }
+      }
+    },
+    "Body-stage alerts": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hinweise zu Körperphasen"
+          }
+        }
+      }
+    },
+    "Break your fast with a balanced meal: protein, vegetables, healthy fats and some fibre-rich carbohydrates.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brich dein Fasten mit einer ausgewogenen Mahlzeit: Eiweiß, Gemüse, gesunde Fette und ballaststoffreiche Kohlenhydrate."
+          }
+        }
+      }
+    },
+    "Build a healthy routine": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine gesunde Routine aufbauen"
+          }
+        }
+      }
+    },
+    "Buy once": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einmal kaufen"
+          }
+        }
+      }
+    },
+    "Cancel": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abbrechen"
+          }
+        }
+      }
+    },
+    "Change since %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Veränderung seit %@"
+          }
+        }
+      }
+    },
+    "Check what you eat in your window. Fasting works best alongside whole foods and enough protein.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Achte darauf, was du im Essensfenster isst. Fasten wirkt am besten mit unverarbeiteten Lebensmitteln und genug Eiweiß."
+          }
+        }
+      }
+    },
+    "Choose a plan": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plan wählen"
+          }
+        }
+      }
+    },
+    "Close": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schließen"
+          }
+        }
+      }
+    },
+    "Consistency beats length. Prioritise protein, strength training and sleep.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regelmäßigkeit schlägt Länge. Setz auf Eiweiß, Krafttraining und Schlaf."
+          }
+        }
+      }
+    },
+    "Contact support": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Support kontaktieren"
+          }
+        }
+      }
+    },
+    "Continue": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weiter"
+          }
+        }
+      }
+    },
+    "Couldn't reach the App Store. Check your connection and try again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der App Store ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut."
+          }
+        }
+      }
+    },
+    "Counts like \"a fast was started\" help us improve Bloomfast. Never your health or cycle data, never linked to you, never used for ads.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zählungen wie „ein Fasten wurde gestartet“ helfen uns, Bloomfast zu verbessern. Nie deine Gesundheits- oder Zyklusdaten, nie mit dir verknüpft, nie für Werbung."
+          }
+        }
+      }
+    },
+    "Cravings and low energy are common in the week before a period. A shorter fast is still a win.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heißhunger und wenig Energie sind in der Woche vor der Periode häufig. Auch kürzeres Fasten ist ein Erfolg."
+          }
+        }
+      }
+    },
+    "Current streak": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktuelle Serie"
+          }
+        }
+      }
+    },
+    "Current streak: %lld days": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktuelle Serie: %lld Tage"
+          }
+        }
+      }
+    },
+    "Custom": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eigener Plan"
+          }
+        }
+      }
+    },
+    "Custom fast lengths": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eigene Fastendauer"
+          }
+        }
+      }
+    },
+    "Cycle": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zyklus"
+          }
+        }
+      }
+    },
+    "Cycle & life stage": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zyklus & Lebensphase"
+          }
+        }
+      }
+    },
+    "Cycle estimates are for wellness only. They are not a method of contraception and do not diagnose any condition.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zyklusschätzungen dienen nur deinem Wohlbefinden. Sie sind keine Verhütungsmethode und stellen keine Diagnosen."
+          }
+        }
+      }
+    },
+    "Cycle length: %lld days": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zykluslänge: %lld Tage"
+          }
+        }
+      }
+    },
+    "Daily start reminder": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tägliche Start-Erinnerung"
+          }
+        }
+      }
+    },
+    "Date": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datum"
+          }
+        }
+      }
+    },
+    "Days 13–15": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tag 13–15"
+          }
+        }
+      }
+    },
+    "Days 16–21": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tag 16–21"
+          }
+        }
+      }
+    },
+    "Days 1–5": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tag 1–5"
+          }
+        }
+      }
+    },
+    "Days 22–28": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tag 22–28"
+          }
+        }
+      }
+    },
+    "Days 6–12": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tag 6–12"
+          }
+        }
+      }
+    },
+    "Days are for a typical 28-day cycle. Yours may differ.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Tage gelten für einen typischen 28-Tage-Zyklus. Deiner kann abweichen."
+          }
+        }
+      }
+    },
+    "Deep fast": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiefes Fasten"
+          }
+        }
+      }
+    },
+    "Delete fast": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fasten löschen"
+          }
+        }
+      }
+    },
+    "Digesting": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verdauung"
+          }
+        }
+      }
+    },
+    "Discard this fast": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Fasten verwerfen"
+          }
+        }
+      }
+    },
+    "Does any of this apply to you?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trifft etwas davon auf dich zu?"
+          }
+        }
+      }
+    },
+    "Done": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fertig"
+          }
+        }
+      }
+    },
+    "Drink water throughout your fast. Thirst is often mistaken for hunger.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trinke während des Fastens regelmäßig Wasser. Durst wird oft mit Hunger verwechselt."
+          }
+        }
+      }
+    },
+    "During your period and the week before it, a shorter fast is still a win. Focus on sleep, hydration and meals with protein, iron and fibre.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Während deiner Periode und in der Woche davor ist auch kürzeres Fasten ein Erfolg. Achte auf Schlaf, genug Trinken und Mahlzeiten mit Eiweiß, Eisen und Ballaststoffen."
+          }
+        }
+      }
+    },
+    "Eating for": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Essensfenster seit"
+          }
+        }
+      }
+    },
+    "Edit fast": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fasten bearbeiten"
+          }
+        }
+      }
+    },
+    "Edit start time": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Startzeit bearbeiten"
+          }
+        }
+      }
+    },
+    "Elapsed": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vergangen"
+          }
+        }
+      }
+    },
+    "End": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ende"
+          }
+        }
+      }
+    },
+    "End fast": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fasten beenden"
+          }
+        }
+      }
+    },
+    "End fast early": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fasten vorzeitig beenden"
+          }
+        }
+      }
+    },
+    "End your fast early?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fasten vorzeitig beenden?"
+          }
+        }
+      }
+    },
+    "Energy often rises after your period. Many women find longer fasts feel easiest now.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach der Periode steigt oft die Energie. Vielen Frauen fällt längeres Fasten jetzt am leichtesten."
+          }
+        }
+      }
+    },
+    "Entries": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einträge"
+          }
+        }
+      }
+    },
+    "Estimates based on your cycle. Real cycles vary, so listen to your body.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schätzungen auf Basis deines Zyklus. Echte Zyklen schwanken, also hör auf deinen Körper."
+          }
+        }
+      }
+    },
+    "Estrogen peaks around ovulation. A flexible window for many women; keep protein and hydration up.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rund um den Eisprung erreicht das Östrogen seinen Höhepunkt. Für viele Frauen eine flexible Zeit; achte auf Eiweiß und genug Flüssigkeit."
+          }
+        }
+      }
+    },
+    "Estrogen rises and energy usually follows. Many women find this the easiest time for their regular or longer fasts.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Östrogen steigt und die Energie meist mit. Für viele Frauen ist das die leichteste Zeit für ihr normales oder längeres Fasten."
+          }
+        }
+      }
+    },
+    "Every fast counts. Try a slightly shorter goal next time if this felt hard.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jedes Fasten zählt. Wenn es schwer war, probiere nächstes Mal ein etwas kürzeres Ziel."
+          }
+        }
+      }
+    },
+    "Exercise while fasting": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sport beim Fasten"
+          }
+        }
+      }
+    },
+    "Expert": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Experte"
+          }
+        }
+      }
+    },
+    "Extended fast": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Langzeitfasten"
+          }
+        }
+      }
+    },
+    "Extended fasts (24h+) are not for everyone. Check with your doctor first.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Langes Fasten (24 h+) ist nicht für alle geeignet. Sprich vorher mit deiner Ärztin oder deinem Arzt."
+          }
+        }
+      }
+    },
+    "Fast": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fasten"
+          }
+        }
+      }
+    },
+    "Fast for %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ fasten"
+          }
+        }
+      }
+    },
+    "Fast progress": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fastenfortschritt"
+          }
+        }
+      }
+    },
+    "Fast saved": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fasten gespeichert"
+          }
+        }
+      }
+    },
+    "Fasting": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fasten läuft"
+          }
+        }
+      }
+    },
+    "Fasting and your cycle": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fasten und dein Zyklus"
+          }
+        }
+      }
+    },
+    "Fasting can support steady energy after menopause. Pair it with protein at every meal and strength training.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fasten kann nach der Menopause für stabile Energie sorgen. Kombiniere es mit Eiweiß zu jeder Mahlzeit und Krafttraining."
+          }
+        }
+      }
+    },
+    "Fasting designed around a woman's body": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fasten, gemacht für den weiblichen Körper"
+          }
+        }
+      }
+    },
+    "Fasting in perimenopause and menopause": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fasten in Perimenopause und Menopause"
+          }
+        }
+      }
+    },
+    "Fasting is one tool. Strength training, enough protein and good sleep matter at least as much in this stage of life.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fasten ist ein Werkzeug. Krafttraining, genug Eiweiß und guter Schlaf sind in dieser Lebensphase mindestens genauso wichtig."
+          }
+        }
+      }
+    },
+    "Fasting timer": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fasten-Timer"
+          }
+        }
+      }
+    },
+    "Fasting · %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fasten · %@"
+          }
+        }
+      }
+    },
+    "Fasts": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fastenzeiten"
+          }
+        }
+      }
+    },
+    "Fasts this long should be cleared with a doctor first. Stop if you feel unwell.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "So lange Fastenzeiten solltest du vorher ärztlich abklären. Brich ab, wenn du dich unwohl fühlst."
+          }
+        }
+      }
+    },
+    "Fat burning ramps up": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fettverbrennung steigt"
+          }
+        }
+      }
+    },
+    "Feeling %lld of 5": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gefühl %lld von 5"
+          }
+        }
+      }
+    },
+    "Finish your last meal and tap Start when you're ready.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beende deine letzte Mahlzeit und tippe auf Start, wenn du bereit bist."
+          }
+        }
+      }
+    },
+    "Finished fasts will appear here.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abgeschlossene Fastenzeiten erscheinen hier."
+          }
+        }
+      }
+    },
+    "First day of your last period": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erster Tag deiner letzten Periode"
+          }
+        }
+      }
+    },
+    "Follicular phase": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Follikelphase"
+          }
+        }
+      }
+    },
+    "For hard workouts, many people prefer to train near the end of a fast and eat shortly afterwards.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für harte Workouts trainieren viele gegen Ende des Fastens und essen kurz danach."
+          }
+        }
+      }
+    },
+    "Free accounts show the last 7 days. Premium keeps your full history.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kostenlos siehst du die letzten 7 Tage. Mit Premium bleibt dein gesamter Verlauf erhalten."
+          }
+        }
+      }
+    },
+    "Gentle plans that adapt to your cycle, perimenopause or menopause, with a timer and progress you can see.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sanfte Pläne, die sich deinem Zyklus, der Perimenopause oder der Menopause anpassen, mit Timer und sichtbaren Fortschritten."
+          }
+        }
+      }
+    },
+    "Get full access to every Premium feature.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voller Zugriff auf alle Premium-Funktionen."
+          }
+        }
+      }
+    },
+    "Get started": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los geht's"
+          }
+        }
+      }
+    },
+    "Getting past a plateau": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Plateau überwinden"
+          }
+        }
+      }
+    },
+    "Go easy on yourself this week. Rest, hydrate and eat iron-rich foods.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sei diese Woche nachsichtig mit dir. Ruh dich aus, trink genug und iss eisenreich."
+          }
+        }
+      }
+    },
+    "Go further with Premium": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mehr erreichen mit Premium"
+          }
+        }
+      }
+    },
+    "Goal": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ziel"
+          }
+        }
+      }
+    },
+    "Goal %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ziel %@"
+          }
+        }
+      }
+    },
+    "Goal at %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ziel um %@"
+          }
+        }
+      }
+    },
+    "Goal reached": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ziel erreicht"
+          }
+        }
+      }
+    },
+    "Goal reached!": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ziel erreicht!"
+          }
+        }
+      }
+    },
+    "Goal success": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zielquote"
+          }
+        }
+      }
+    },
+    "Great work. Break your fast gently with protein and vegetables.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Super gemacht. Brich dein Fasten sanft mit Eiweiß und Gemüse."
+          }
+        }
+      }
+    },
+    "Guides": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ratgeber"
+          }
+        }
+      }
+    },
+    "Halfway there": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Halbzeit"
+          }
+        }
+      }
+    },
+    "Have more energy": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mehr Energie haben"
+          }
+        }
+      }
+    },
+    "Health": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gesundheit"
+          }
+        }
+      }
+    },
+    "Healthy aging": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gesund älter werden"
+          }
+        }
+      }
+    },
+    "Hormones are at their lowest. Energy can dip, so many women prefer shorter fasts, more rest and iron-rich meals.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Hormone sind auf ihrem Tiefpunkt. Die Energie kann sinken, daher bevorzugen viele Frauen kürzeres Fasten, mehr Ruhe und eisenreiche Mahlzeiten."
+          }
+        }
+      }
+    },
+    "Hormones change how fasting feels. Your answer stays on this device.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hormone verändern, wie sich Fasten anfühlt. Deine Antwort bleibt auf diesem Gerät."
+          }
+        }
+      }
+    },
+    "Hormones fall before your period. Cravings, low mood and poor sleep are common, so a shorter fast is still a win.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vor der Periode sinken die Hormone. Heißhunger, gedrückte Stimmung und schlechter Schlaf sind häufig, daher ist auch kürzeres Fasten ein Erfolg."
+          }
+        }
+      }
+    },
+    "How did it go?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie lief es?"
+          }
+        }
+      }
+    },
+    "How do you feel?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie fühlst du dich?"
+          }
+        }
+      }
+    },
+    "How familiar are you with fasting?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie viel Erfahrung hast du mit Fasten?"
+          }
+        }
+      }
+    },
+    "How to break a fast": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Fasten richtig brechen"
+          }
+        }
+      }
+    },
+    "How your free trial works": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "So funktioniert dein Gratis-Test"
+          }
+        }
+      }
+    },
+    "Hunger comes in waves and usually passes within 20 minutes. Water, sparkling water, black coffee and plain tea are fine during a fast.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hunger kommt in Wellen und vergeht meist innerhalb von 20 Minuten. Wasser, Sprudel, schwarzer Kaffee und ungesüßter Tee sind beim Fasten erlaubt."
+          }
+        }
+      }
+    },
+    "Hydration and electrolytes": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trinken und Elektrolyte"
+          }
+        }
+      }
+    },
+    "I don't remember": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weiß ich nicht mehr"
+          }
+        }
+      }
+    },
+    "I fast regularly": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich faste regelmäßig"
+          }
+        }
+      }
+    },
+    "I have a regular cycle": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich habe einen regelmäßigen Zyklus"
+          }
+        }
+      }
+    },
+    "I have diabetes or take medication that affects blood sugar": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich habe Diabetes oder nehme Medikamente, die den Blutzucker beeinflussen"
+          }
+        }
+      }
+    },
+    "I have or had an eating disorder": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich habe oder hatte eine Essstörung"
+          }
+        }
+      }
+    },
+    "I started earlier": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich habe früher angefangen"
+          }
+        }
+      }
+    },
+    "I'd rather not track this": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das möchte ich nicht erfassen"
+          }
+        }
+      }
+    },
+    "I'm in perimenopause": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich bin in der Perimenopause"
+          }
+        }
+      }
+    },
+    "I'm new to fasting": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich bin neu beim Fasten"
+          }
+        }
+      }
+    },
+    "I'm past menopause": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich bin nach der Menopause"
+          }
+        }
+      }
+    },
+    "I'm pregnant or breastfeeding": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich bin schwanger oder stille"
+          }
+        }
+      }
+    },
+    "I'm under 18": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich bin unter 18"
+          }
+        }
+      }
+    },
+    "I've tried it a few times": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich habe es ein paar Mal probiert"
+          }
+        }
+      }
+    },
+    "If you take hormone therapy or medication, or have a condition like diabetes, check with your doctor before changing how you eat.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn du eine Hormontherapie machst, Medikamente nimmst oder eine Erkrankung wie Diabetes hast, sprich mit deiner Ärztin oder deinem Arzt, bevor du deine Ernährung umstellst."
+          }
+        }
+      }
+    },
+    "If your periods stop, become irregular or change a lot after you start fasting, take a break and talk to your doctor.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn deine Periode nach Beginn des Fastens ausbleibt, unregelmäßig wird oder sich stark verändert, leg eine Pause ein und sprich mit deiner Ärztin oder deinem Arzt."
+          }
+        }
+      }
+    },
+    "Improve metabolic health": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stoffwechsel verbessern"
+          }
+        }
+      }
+    },
+    "In perimenopause, hormones can swing from week to week. Sleep, hot flushes and stress often make long fasts harder, so shorter fasts done consistently usually work better.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In der Perimenopause können die Hormone von Woche zu Woche schwanken. Schlafprobleme, Hitzewallungen und Stress machen langes Fasten oft schwerer, daher funktioniert kürzeres, regelmäßiges Fasten meist besser."
+          }
+        }
+      }
+    },
+    "Insulin falls back toward baseline. Many people notice fewer cravings once this passes.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Insulin sinkt wieder auf den Grundwert. Viele haben danach weniger Heißhunger."
+          }
+        }
+      }
+    },
+    "Intermediate": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mittel"
+          }
+        }
+      }
+    },
+    "Irregular cycle": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unregelmäßiger Zyklus"
+          }
+        }
+      }
+    },
+    "Keep %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ beibehalten"
+          }
+        }
+      }
+    },
+    "Keep Premium to stay on track, or cancel anytime in Settings.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Behalte Premium, um dranzubleiben, oder kündige jederzeit in den Einstellungen."
+          }
+        }
+      }
+    },
+    "Keep going": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weitermachen"
+          }
+        }
+      }
+    },
+    "Keep going. A glass of water helps.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weiter so. Ein Glas Wasser hilft."
+          }
+        }
+      }
+    },
+    "Keeping %@ today": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heute bei %@"
+          }
+        }
+      }
+    },
+    "Ketone levels may be clearly elevated. Some people report steady energy and focus here.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Ketonwerte können deutlich erhöht sein. Manche berichten hier von stabiler Energie und Konzentration."
+          }
+        }
+      }
+    },
+    "Ketone production starts to rise for many people. Stay hydrated and keep electrolytes up.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bei vielen steigt jetzt die Ketonproduktion. Trinke genug und achte auf Elektrolyte."
+          }
+        }
+      }
+    },
+    "Ketosis": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ketose"
+          }
+        }
+      }
+    },
+    "Last 30 days": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letzte 30 Tage"
+          }
+        }
+      }
+    },
+    "Last 7 days": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letzte 7 Tage"
+          }
+        }
+      }
+    },
+    "Last period": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letzte Periode"
+          }
+        }
+      }
+    },
+    "Last period started": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letzte Periode begann"
+          }
+        }
+      }
+    },
+    "Learn": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wissen"
+          }
+        }
+      }
+    },
+    "Life stage": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lebensphase"
+          }
+        }
+      }
+    },
+    "Listen to your body": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hör auf deinen Körper"
+          }
+        }
+      }
+    },
+    "Lock Screen Live Activity": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Live-Aktivität auf dem Sperrbildschirm"
+          }
+        }
+      }
+    },
+    "Lock Screen timer": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Timer auf dem Sperrbildschirm"
+          }
+        }
+      }
+    },
+    "Longest": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Längstes"
+          }
+        }
+      }
+    },
+    "Lose weight": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abnehmen"
+          }
+        }
+      }
+    },
+    "Luteal phase": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lutealphase"
+          }
+        }
+      }
+    },
+    "Manage subscription": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abo verwalten"
+          }
+        }
+      }
+    },
+    "Many women prefer a gentler fast during their period. Rest, hydrate and eat iron-rich foods.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viele Frauen fasten während der Periode lieber sanfter. Ruh dich aus, trink genug und iss eisenreich."
+          }
+        }
+      }
+    },
+    "Me": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich"
+          }
+        }
+      }
+    },
+    "Menopause": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menopause"
+          }
+        }
+      }
+    },
+    "Metabolic switch": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stoffwechsel-Umschaltung"
+          }
+        }
+      }
+    },
+    "Most of your fast happens while you sleep. Finish dinner a little earlier and push breakfast back a little later.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den Großteil des Fastens verschläfst du. Iss etwas früher zu Abend und frühstücke etwas später."
+          }
+        }
+      }
+    },
+    "Muscle naturally declines with age, and the drop in estrogen around menopause can speed it up. Keeping muscle helps your metabolism, your bones and your balance.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muskeln bauen sich mit dem Alter natürlich ab, und der Östrogenabfall rund um die Menopause kann das beschleunigen. Muskeln zu erhalten hilft deinem Stoffwechsel, deinen Knochen und deinem Gleichgewicht."
+          }
+        }
+      }
+    },
+    "My cycle is irregular": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mein Zyklus ist unregelmäßig"
+          }
+        }
+      }
+    },
+    "Next period (estimate)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nächste Periode (geschätzt)"
+          }
+        }
+      }
+    },
+    "Next: %@ in %@h": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als Nächstes: %1$@ in %2$@ Std."
+          }
+        }
+      }
+    },
+    "No fasts yet": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch keine Fastenzeiten"
+          }
+        }
+      }
+    },
+    "No previous purchases were found for this Apple ID.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für diese Apple-ID wurden keine früheren Käufe gefunden."
+          }
+        }
+      }
+    },
+    "No weigh-ins yet": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch keine Gewichtseinträge"
+          }
+        }
+      }
+    },
+    "Not fasting": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein Fasten aktiv"
+          }
+        }
+      }
+    },
+    "Not now": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht jetzt"
+          }
+        }
+      }
+    },
+    "Not sure? 28 days is a good place to start. You can change it any time in Me.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht sicher? 28 Tage sind ein guter Start. Du kannst es jederzeit unter „Ich“ ändern."
+          }
+        }
+      }
+    },
+    "Not tracking": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht erfasst"
+          }
+        }
+      }
+    },
+    "Note": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notiz"
+          }
+        }
+      }
+    },
+    "OK": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        }
+      }
+    },
+    "OMAD": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OMAD"
+          }
+        }
+      }
+    },
+    "On days many women find harder, Bloomfast suggests a gentler fast. It never suggests more than your plan.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An Tagen, die viele Frauen als schwerer empfinden, schlägt Bloomfast sanfteres Fasten vor. Nie mehr als dein Plan."
+          }
+        }
+      }
+    },
+    "On days many women find harder, like your period or the week before, we'll suggest a gentler fast.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An Tagen, die viele Frauen als schwerer empfinden, etwa während der Periode oder in der Woche davor, schlagen wir sanfteres Fasten vor."
+          }
+        }
+      }
+    },
+    "On longer fasts, headaches or light-headedness can be a sign you need salt. A pinch of salt in water often helps.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bei längerem Fasten können Kopfschmerzen oder Schwindel auf Salzmangel hindeuten. Eine Prise Salz im Wasser hilft oft."
+          }
+        }
+      }
+    },
+    "One meal a day. For experienced fasters.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Mahlzeit am Tag. Für Erfahrene."
+          }
+        }
+      }
+    },
+    "Perimenopause": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perimenopause"
+          }
+        }
+      }
+    },
+    "Period": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Periode"
+          }
+        }
+      }
+    },
+    "Period dates from Apple Health": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Periodendaten aus Apple Health"
+          }
+        }
+      }
+    },
+    "Period length: %lld days": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Periodendauer: %lld Tage"
+          }
+        }
+      }
+    },
+    "Plans are unavailable right now. Please try again later.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Abos sind gerade nicht verfügbar. Bitte versuche es später erneut."
+          }
+        }
+      }
+    },
+    "Please talk to your doctor before fasting. We'll start you on the gentlest plan.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bitte sprich vor dem Fasten mit deiner Ärztin oder deinem Arzt. Wir starten mit dem sanftesten Plan."
+          }
+        }
+      }
+    },
+    "Pre-period week": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Woche vor der Periode"
+          }
+        }
+      }
+    },
+    "Premium": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Premium"
+          }
+        }
+      }
+    },
+    "Prioritise protein in your eating window to protect muscle while you lose fat.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setze im Essensfenster auf Eiweiß, um beim Fettabbau Muskeln zu schützen."
+          }
+        }
+      }
+    },
+    "Privacy": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datenschutz"
+          }
+        }
+      }
+    },
+    "Privacy Policy": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datenschutzerklärung"
+          }
+        }
+      }
+    },
+    "Progesterone rises and appetite can climb. Balanced, protein-rich meals help keep fasting comfortable.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Progesteron steigt und der Appetit kann zunehmen. Ausgewogene, eiweißreiche Mahlzeiten halten das Fasten angenehm."
+          }
+        }
+      }
+    },
+    "Progress": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fortschritt"
+          }
+        }
+      }
+    },
+    "Protein and strength after 40": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eiweiß und Kraft ab 40"
+          }
+        }
+      }
+    },
+    "Purchase failed": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kauf fehlgeschlagen"
+          }
+        }
+      }
+    },
+    "Push breakfast back a little. Easy to keep every day.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frühstücke etwas später. Leicht jeden Tag durchzuhalten."
+          }
+        }
+      }
+    },
+    "Rate Bloomfast": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloomfast bewerten"
+          }
+        }
+      }
+    },
+    "Reads the period days you log in Apple Health to keep your cycle up to date. Your cycle data never leaves this device.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liest die Periodentage, die du in Apple Health einträgst, damit dein Zyklus aktuell bleibt. Deine Zyklusdaten verlassen nie dieses Gerät."
+          }
+        }
+      }
+    },
+    "Ready": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bereit"
+          }
+        }
+      }
+    },
+    "Ready to fast": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bereit zum Fasten"
+          }
+        }
+      }
+    },
+    "Regular cycle": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regelmäßiger Zyklus"
+          }
+        }
+      }
+    },
+    "Reminders": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erinnerungen"
+          }
+        }
+      }
+    },
+    "Research on cycle-synced fasting is still early, so Bloomfast treats it as a gentle guide, not a rule. We never suggest a longer fast than your plan, only shorter ones on days that are often harder.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Forschung zum zyklusbasierten Fasten steht noch am Anfang. Deshalb ist es bei Bloomfast eine sanfte Orientierung, keine Regel. Wir schlagen nie längeres Fasten als deinen Plan vor, nur kürzeres an Tagen, die oft schwerer fallen."
+          }
+        }
+      }
+    },
+    "Researchers study cellular clean-up (autophagy) in this range. Listen to your body.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In diesem Bereich wird die zelluläre Selbstreinigung (Autophagie) erforscht. Hör auf deinen Körper."
+          }
+        }
+      }
+    },
+    "Restart onboarding": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einführung neu starten"
+          }
+        }
+      }
+    },
+    "Restore": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wiederherstellen"
+          }
+        }
+      }
+    },
+    "Restore purchases": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Käufe wiederherstellen"
+          }
+        }
+      }
+    },
+    "Restoring…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wird wiederhergestellt…"
+          }
+        }
+      }
+    },
+    "Save": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sichern"
+          }
+        }
+      }
+    },
+    "Save %lld%%": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld %% sparen"
+          }
+        }
+      }
+    },
+    "See how fasting moves the scale with a clear trend chart, synced with Apple Health.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sieh in einem klaren Verlaufsdiagramm, wie Fasten dein Gewicht verändert – synchron mit Apple Health."
+          }
+        }
+      }
+    },
+    "See your fast at a glance.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Fasten auf einen Blick."
+          }
+        }
+      }
+    },
+    "Select all that apply. Your answers stay on this device.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wähle alles Zutreffende. Deine Antworten bleiben auf diesem Gerät."
+          }
+        }
+      }
+    },
+    "Share anonymous usage data": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anonyme Nutzungsdaten teilen"
+          }
+        }
+      }
+    },
+    "Shorten your fast whenever your body asks. It still counts.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verkürze dein Fasten, wann immer dein Körper es braucht. Es zählt trotzdem."
+          }
+        }
+      }
+    },
+    "Shorter, consistent fasts tend to be easier on sleep and stress. Prioritise protein and strength training.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kürzeres, regelmäßiges Fasten schont meist Schlaf und Nerven. Setz auf Eiweiß und Krafttraining."
+          }
+        }
+      }
+    },
+    "Skip a full day of eating, once a week at most.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einen ganzen Tag nichts essen – höchstens einmal pro Woche."
+          }
+        }
+      }
+    },
+    "Sleep and stress matter. A consistent bedtime often makes fasting easier and more effective.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schlaf und Stress spielen mit. Feste Schlafenszeiten machen Fasten oft leichter und wirksamer."
+          }
+        }
+      }
+    },
+    "Start": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Starten"
+          }
+        }
+      }
+    },
+    "Start %@ fast": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@-Fasten starten"
+          }
+        }
+      }
+    },
+    "Start %@ free trial": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ gratis testen"
+          }
+        }
+      }
+    },
+    "Start earlier": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Früher starten"
+          }
+        }
+      }
+    },
+    "Start my fast at": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fasten beginnen um"
+          }
+        }
+      }
+    },
+    "Start with a plan that feels almost too easy, like 12:12 or 14:10. Consistency matters more than length.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beginne mit einem Plan, der fast zu leicht wirkt, etwa 12:12 oder 14:10. Regelmäßigkeit zählt mehr als Dauer."
+          }
+        }
+      }
+    },
+    "Started": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gestartet"
+          }
+        }
+      }
+    },
+    "Started at": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gestartet um"
+          }
+        }
+      }
+    },
+    "Stay on track with reminders": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit Erinnerungen dranbleiben"
+          }
+        }
+      }
+    },
+    "Stick with your plan and adjust when you need to.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bleib bei deinem Plan und pass ihn an, wenn nötig."
+          }
+        }
+      }
+    },
+    "Stop your fast if you feel dizzy, faint or unwell, and speak to a doctor if it keeps happening.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beende das Fasten, wenn dir schwindelig wird oder du dich unwohl fühlst, und sprich mit einer Ärztin oder einem Arzt, wenn das öfter passiert."
+          }
+        }
+      }
+    },
+    "Streak: %lld days": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serie: %lld Tage"
+          }
+        }
+      }
+    },
+    "Suggested today: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heute empfohlen: %@"
+          }
+        }
+      }
+    },
+    "Support": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hilfe"
+          }
+        }
+      }
+    },
+    "Sync period dates from Apple Health": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Periodendaten aus Apple Health übernehmen"
+          }
+        }
+      }
+    },
+    "Sync weight with Apple Health": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gewicht mit Apple Health synchronisieren"
+          }
+        }
+      }
+    },
+    "Tap to start your %@ fast": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippe, um dein %@-Fasten zu starten"
+          }
+        }
+      }
+    },
+    "Terms": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AGB"
+          }
+        }
+      }
+    },
+    "Terms of Use": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nutzungsbedingungen"
+          }
+        }
+      }
+    },
+    "The most popular plan. Eat within an 8-hour window.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der beliebteste Plan. Iss innerhalb von 8 Stunden."
+          }
+        }
+      }
+    },
+    "Time": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uhrzeit"
+          }
+        }
+      }
+    },
+    "Time to start your fast": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeit, dein Fasten zu beginnen"
+          }
+        }
+      }
+    },
+    "Today": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heute"
+          }
+        }
+      }
+    },
+    "Today · Day %lld": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heute · Tag %lld"
+          }
+        }
+      }
+    },
+    "Today's fast": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heutiges Fasten"
+          }
+        }
+      }
+    },
+    "Track your weight": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gewicht verfolgen"
+          }
+        }
+      }
+    },
+    "Trends, streaks and insights": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trends, Serien und Auswertungen"
+          }
+        }
+      }
+    },
+    "Try again": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erneut versuchen"
+          }
+        }
+      }
+    },
+    "Turn on reminders": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erinnerungen aktivieren"
+          }
+        }
+      }
+    },
+    "Two compact meals in a 4-hour window.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zwei Mahlzeiten in einem 4-Stunden-Fenster."
+          }
+        }
+      }
+    },
+    "Two or three short strength sessions a week, with weights, bands or your own body weight, make a real difference over time.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zwei oder drei kurze Krafteinheiten pro Woche, mit Gewichten, Bändern oder dem eigenen Körpergewicht, machen mit der Zeit einen echten Unterschied."
+          }
+        }
+      }
+    },
+    "Unlimited history": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unbegrenzter Verlauf"
+          }
+        }
+      }
+    },
+    "Unlock Bloomfast Premium": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloomfast Premium freischalten"
+          }
+        }
+      }
+    },
+    "Unlock averages, best streaks and goal success": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Durchschnitte, beste Serien und Zielquote freischalten"
+          }
+        }
+      }
+    },
+    "Unlock every plan, insights and alerts.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Pläne, Auswertungen und Hinweise freischalten."
+          }
+        }
+      }
+    },
+    "Unlock with Premium": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit Premium freischalten"
+          }
+        }
+      }
+    },
+    "Unlock your 7-day cycle forecast, period sync with Apple Health, longer plans and body-stage alerts.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schalte deine 7-Tage-Zyklusvorschau, Periodendaten aus Apple Health, längere Pläne und Hinweise zu Körperphasen frei."
+          }
+        }
+      }
+    },
+    "Unlock your cycle forecast": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zyklusvorschau freischalten"
+          }
+        }
+      }
+    },
+    "Upgrade to Premium": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf Premium upgraden"
+          }
+        }
+      }
+    },
+    "Use %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ verwenden"
+          }
+        }
+      }
+    },
+    "Use custom plan": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eigenen Plan verwenden"
+          }
+        }
+      }
+    },
+    "Use this plan": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diesen Plan verwenden"
+          }
+        }
+      }
+    },
+    "Using stored energy": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Energiespeicher werden genutzt"
+          }
+        }
+      }
+    },
+    "Walking, yoga and light training are well tolerated by most people during a fast.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spazierengehen, Yoga und leichtes Training vertragen die meisten beim Fasten gut."
+          }
+        }
+      }
+    },
+    "We keep fasts moderate in perimenopause to protect sleep and energy.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In der Perimenopause halten wir das Fasten moderat, um Schlaf und Energie zu schonen."
+          }
+        }
+      }
+    },
+    "We use it to estimate your cycle phase and suggest gentler fasts on harder days.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Damit schätzen wir deine Zyklusphase und schlagen an schwereren Tagen sanfteres Fasten vor."
+          }
+        }
+      }
+    },
+    "We'll pair your fasts with protein and strength tips for after menopause.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wir ergänzen dein Fasten um Eiweiß- und Krafttipps für die Zeit nach der Menopause."
+          }
+        }
+      }
+    },
+    "We'll send you a reminder.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wir erinnern dich rechtzeitig."
+          }
+        }
+      }
+    },
+    "We'll tell you when your fast is complete and remind you when it's time to start.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wir sagen dir, wenn dein Fasten geschafft ist, und erinnern dich an den Start."
+          }
+        }
+      }
+    },
+    "Weight": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gewicht"
+          }
+        }
+      }
+    },
+    "Weight naturally moves up and down from day to day. Look at the trend over two to three weeks, not single weigh-ins.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Gewicht schwankt von Tag zu Tag. Achte auf den Trend über zwei bis drei Wochen, nicht auf einzelne Messungen."
+          }
+        }
+      }
+    },
+    "Weight tracking with Apple Health": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gewichtsverlauf mit Apple Health"
+          }
+        }
+      }
+    },
+    "Weight unit": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gewichtseinheit"
+          }
+        }
+      }
+    },
+    "What's your main goal?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was ist dein wichtigstes Ziel?"
+          }
+        }
+      }
+    },
+    "When did your last period start?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wann hat deine letzte Periode begonnen?"
+          }
+        }
+      }
+    },
+    "When the trial ends": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn der Test endet"
+          }
+        }
+      }
+    },
+    "Where are you in life right now?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In welcher Lebensphase bist du gerade?"
+          }
+        }
+      }
+    },
+    "With no new food coming in, your body draws on glycogen stored in the liver.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ohne neue Nahrung greift dein Körper auf das in der Leber gespeicherte Glykogen zurück."
+          }
+        }
+      }
+    },
+    "You completed your %@ fast. Open Bloomfast to log it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du hast dein %@-Fasten geschafft. Öffne Bloomfast, um es zu speichern."
+          }
+        }
+      }
+    },
+    "You haven't reached your goal yet. Ending now still saves your progress.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du hast dein Ziel noch nicht erreicht. Wenn du jetzt beendest, wird dein Fortschritt trotzdem gespeichert."
+          }
+        }
+      }
+    },
+    "Your body": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Körper"
+          }
+        }
+      }
+    },
+    "Your body is processing your last meal. Blood sugar and insulin rise, then begin to settle.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Körper verarbeitet die letzte Mahlzeit. Blutzucker und Insulin steigen und pendeln sich dann ein."
+          }
+        }
+      }
+    },
+    "Your cycle": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Zyklus"
+          }
+        }
+      }
+    },
+    "Your cycle forecast, every plan, and insights that keep you on track.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Zyklusvorschau, alle Pläne und Auswertungen, die dich auf Kurs halten."
+          }
+        }
+      }
+    },
+    "Your cycle varies, so follow your energy. Shorten your fast on harder days. That's still progress.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Zyklus schwankt, also folge deiner Energie. Verkürze dein Fasten an schwereren Tagen. Auch das ist Fortschritt."
+          }
+        }
+      }
+    },
+    "Your eating window is not a race. Aim for regular meals that keep you satisfied until your next fast.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Essensfenster ist kein Wettrennen. Iss regelmäßige Mahlzeiten, die bis zum nächsten Fasten satt machen."
+          }
+        }
+      }
+    },
+    "Your first fast": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein erstes Fasten"
+          }
+        }
+      }
+    },
+    "Your first week of fasting": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine erste Fastenwoche"
+          }
+        }
+      }
+    },
+    "Your free trial ends in 2 days": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Gratis-Test endet in 2 Tagen"
+          }
+        }
+      }
+    },
+    "Your hormones change across your cycle, and so can how fasting feels. Many women find fasting easiest in the two weeks after their period and harder in the week before it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Hormone verändern sich im Laufe des Zyklus und damit auch, wie sich Fasten anfühlt. Vielen Frauen fällt Fasten in den zwei Wochen nach der Periode am leichtesten und in der Woche davor schwerer."
+          }
+        }
+      }
+    },
+    "Your most flexible window for many women. Keep protein up in your eating window.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für viele Frauen die flexibelste Zeit. Achte im Essensfenster auf genug Eiweiß."
+          }
+        }
+      }
+    },
+    "Your next 7 days": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine nächsten 7 Tage"
+          }
+        }
+      }
+    },
+    "Your own fasting length.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine eigene Fastendauer."
+          }
+        }
+      }
+    },
+    "Your plan": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Plan"
+          }
+        }
+      }
+    },
+    "Your purchase has been restored. Welcome back!": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Kauf wurde wiederhergestellt. Willkommen zurück!"
+          }
+        }
+      }
+    },
+    "Your recommended plan": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein empfohlener Plan"
+          }
+        }
+      }
+    },
+    "Your subscription starts unless you cancel.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Abo beginnt, sofern du nicht kündigst."
+          }
+        }
+      }
+    },
+    "day": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tag"
+          }
+        }
+      }
+    },
+    "days": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tage"
+          }
+        }
+      }
+    },
+    "eating": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "essen"
+          }
+        }
+      }
+    },
+    "fasting": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "fasten"
+          }
+        }
+      }
+    },
+    "hours": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Std."
+          }
+        }
+      }
+    },
+    "level": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Level"
+          }
+        }
+      }
+    },
+    "month": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monat"
+          }
+        }
+      }
+    },
+    "one-time": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "einmalig"
+          }
+        }
+      }
+    },
+    "per %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pro %@"
+          }
+        }
+      }
+    },
+    "total": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "gesamt"
+          }
+        }
+      }
+    },
+    "week": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Woche"
+          }
+        }
+      }
+    },
+    "year": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jahr"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

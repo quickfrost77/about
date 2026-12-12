@@ -5,11 +5,11 @@
 import PackageDescription
 
 let package = Package(
-    name: "FastwellCore",
+    name: "BloomfastCore",
     platforms: [.iOS(.v17), .macOS(.v14)],
-    products: [.library(name: "FastwellCore", targets: ["FastwellCore"])],
+    products: [.library(name: "BloomfastCore", targets: ["BloomfastCore"])],
     targets: [
-        .target(name: "FastwellCore", path: "Fastwell/Core"),
-        .testTarget(name: "FastwellCoreTests", dependencies: ["FastwellCore"], path: "FastwellTests"),
+        .target(name: "BloomfastCore", path: "Bloomfast/Core"),
+        .testTarget(name: "BloomfastCoreTests", dependencies: ["BloomfastCore"], path: "BloomfastTests"),
     ]
 )
