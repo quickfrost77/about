@@ -36,16 +36,20 @@ def background():
 
 
 def wrap(draw, text, font, max_width):
-    lines, line = [], ""
-    for word in text.split():
-        trial = f"{line} {word}".strip()
-        if draw.textlength(trial, font=font) <= max_width:
-            line = trial
-        else:
-            lines.append(line)
-            line = word
-    lines.append(line)
-    return lines
+    """Fewest lines that fit, with line lengths as even as possible (no lone last word)."""
+    from itertools import combinations
+    words = text.split()
+    for count in range(1, len(words) + 1):
+        best = None
+        for cuts in combinations(range(1, len(words)), count - 1):
+            bounds = (0, *cuts, len(words))
+            lines = [" ".join(words[a:b]) for a, b in zip(bounds, bounds[1:])]
+            widest = max(draw.textlength(line, font=font) for line in lines)
+            if widest <= max_width and (best is None or widest < best[0]):
+                best = (widest, lines)
+        if best:
+            return best[1]
+    return words
 
 
 def frame(raw_path, caption, out_path):
