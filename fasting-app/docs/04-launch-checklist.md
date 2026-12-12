@@ -8,18 +8,22 @@ Steps that need **your** accounts, Mac or money are marked 👤. Everything else
 - [ ] Sign the **Paid Apps agreement** and fill in tax and banking in App Store Connect → Business. Subscriptions can't be sold until it shows "Active".
 - [ ] Enrol in the **App Store Small Business Program**, which cuts Apple's commission from 30% to 15% under $1M a year.
 - [ ] Set up a support mailbox and replace `support@bloomfast.app` in `Bloomfast/Data/Settings.swift` and `legal/*.html`.
-- [ ] Optional: register a domain, then update `AppConfig.privacyURL` and `termsURL`.
+- [ ] Register `bloomfast.app` (it looked free in December 2026), then update `AppConfig.privacyURL`, `termsURL` and the support email.
+- [ ] Do a trademark search for "Bloomfast" (USPTO, and EUIPO/DPMA for Germany) before spending on marketing. My web search found no conflict, but that isn't a legal clearance.
+- [ ] Create a free **TelemetryDeck** account, add an app, and paste its App ID into `AppConfig.telemetryDeckAppID` in `Bloomfast/Data/Settings.swift`. Leave it empty to ship with no analytics; then answer "Data Not Collected" in App Privacy.
 
 ## Identifiers and capabilities 👤
 
 1. In Certificates, Identifiers & Profiles, create:
-   - App ID `app.bloomfast.ios` with **HealthKit** and **App Groups** (`group.app.bloomfast`)
+   - App ID `app.bloomfast.ios` with **HealthKit** and **App Groups** (`group.app.bloomfast`). The app reads weight and menstrual flow and writes weight; no clinical records or background delivery needed.
    - App ID `app.bloomfast.ios.widgets` with **App Groups** (`group.app.bloomfast`)
    - App Group `group.app.bloomfast`
 2. If any of these IDs is taken, change the prefix in `project.yml`, `AppConfig.appGroup`, `BloomfastWidgets.swift` (`appGroup`) and `ProductID`.
 3. Put your Team ID in `DEVELOPMENT_TEAM` in `project.yml`.
 
-## Build 👤 (Mac with Xcode 16+)
+## Build 👤 (Mac with Xcode 26+)
+
+Since April 2026, App Store uploads must be built with the iOS 26 SDK, which means **Xcode 26 or later**. CI already proves the app compiles with Xcode 26.3 (job "Compile with newest Xcode").
 
 ```bash
 brew install xcodegen
@@ -41,7 +45,8 @@ open Bloomfast.xcodeproj
   - Set the per-country prices from `02-monetization-strategy.md`
 - [ ] **In-App Purchases** → non-consumable `app.bloomfast.premium.lifetime`, $99.99, Family Sharing on.
 - [ ] Fill in the listing, keywords, screenshots and review notes from `03-app-store-listing.md`, in English and German.
-- [ ] App Privacy: "Data Not Collected". Privacy Policy URL: the GitHub Pages URL in `AppConfig.privacyURL`. It goes live once this branch is merged to `main`.
+- [ ] App Privacy: Device ID and Product Interaction, both "not linked" and "not used for tracking", purpose Analytics (see `03-app-store-listing.md`). Use "Data Not Collected" only if you leave the TelemetryDeck App ID empty. Privacy Policy URL: the GitHub Pages URL in `AppConfig.privacyURL`. It goes live once this branch is merged to `main`.
+- [ ] Support URL (required): https://quickfrost77.github.io/about/fasting-app/legal/support.html (FAQ on cancelling, restoring, refunds, cycle sync, safety).
 - [ ] Age rating, category and pricing (app: Free).
 - [ ] Availability: **all countries**. Marketing focuses on Tier-1 and Tier-2, but the reach costs nothing.
 
@@ -50,28 +55,30 @@ open Bloomfast.xcodeproj
 - [ ] In Xcode: Product → Archive → Distribute → App Store Connect.
 - [ ] Do an internal TestFlight round with a sandbox Apple ID. Buy, cancel, restore, let the trial expire (sandbox years last about 1 hour), and check the widget and Live Activity on a real device.
 - [ ] Check that onboarding and paywall copy fit on iPhone SE and Pro Max, in English and German.
+- [ ] Cycle features on a real device: log a few period days in the Health app, turn on "Sync period dates from Apple Health" (Premium) and check that the date and cycle length update. Change the date by hand and check the Timer's suggestion and the 7-day forecast.
 
 ## Submit 👤
 
 - [ ] Submit the app version **together with** the three IAP products.
 - [ ] Common rejection causes and how Bloomfast already handles them:
   - **3.1.2 subscriptions:** the paywall shows price, period, trial terms, Restore, Terms and Privacy ✅
-  - **1.4.1 health claims:** stage copy uses "may", "tends to" and "many people"; disclaimers in three places ✅
-  - **5.1.1 data:** no account, HealthKit only with consent, usage strings present ✅
+  - **1.4.1 health claims:** stage and cycle copy uses "may", "tends to" and "many women"; suggestions only ever shorten a fast; "not contraception" notice; disclaimers in four places ✅
+  - **5.1.1 / 27.x HealthKit and data:** no account; HealthKit only with consent; menstrual data read-only, on device, never used for ads; usage strings present; privacy policy covers it ✅
   - **2.1 completeness:** the products must be "Ready to Submit" and attached to the version ❗
 
 ## First 30 days after launch
 
-- [ ] Apple Search Ads Basic or Advanced on the US, UK, CA, AU and DE storefronts, using exact-match terms from the keyword lists.
+- [ ] Apple Search Ads Advanced, **$300–500 test budget**, on the US, UK and DE storefronts, exact-match women's terms first ("fasting for women", "menopause fasting", "perimenopause", "cycle syncing", "Intervallfasten Frauen", "Wechseljahre"). Judge by cost per trial start, not installs.
 - [ ] Reply to every review in the first month.
-- [ ] Add an analytics provider in `Analytics.send` and update the privacy label and policy if you do.
+- [ ] Check the TelemetryDeck dashboard weekly: onboarding completion, paywall views by source, `suggestionUsed` vs `suggestionOverridden`.
 - [ ] Week 4: compare the funnel with the benchmarks in `01-market-research.md` and start experiment #1 (trial length).
 
 ## Roadmap ideas, ranked by revenue impact
 
-1. **Ramadan mode** (suhoor and iftar times by location) for Gulf and MENA storefronts
-2. **Apple Watch app and complication**: a frequent request in fasting-app reviews
-3. **Japanese and Korean localisation** plus market-specific ASO
-4. **Win-back offers** and an "annual for lapsed monthly" upgrade offer
-5. **Water tracking and electrolyte reminders**
-6. **iCloud sync** (CloudKit) across devices
+1. **Symptom check-in** (energy, cravings, sleep, hot flushes) after each fast, to personalise suggestions from her own data instead of population averages
+2. **Ramadan mode** (suhoor and iftar times by location) for Gulf and MENA storefronts
+3. **Apple Watch app and complication**: a frequent request in fasting-app reviews
+4. **French, Spanish and Dutch localisation**, then Japanese and Korean with market-specific ASO
+5. **Win-back offers** and an "annual for lapsed monthly" upgrade offer
+6. **Water tracking and electrolyte reminders**
+7. **iCloud sync** (CloudKit) across devices

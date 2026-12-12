@@ -100,7 +100,9 @@ final class CycleTests: XCTestCase {
 
     func testOtherStages() {
         let twenty = FastingPlan.plan(withID: "20-4")!
-        XCTAssertEqual(HormoneAwareGuide.suggestion(stage: .perimenopause, cycle: cycle, basePlan: twenty, on: day(5), calendar: calendar).plan.id, "14-10")
+        XCTAssertEqual(HormoneAwareGuide.suggestion(stage: .perimenopause, cycle: cycle, basePlan: twenty, on: day(5), calendar: calendar).plan.id, "16-8")
+        XCTAssertFalse(HormoneAwareGuide.suggestion(stage: .perimenopause, cycle: cycle, basePlan: .defaultPlan, on: day(5), calendar: calendar).isGentler,
+                       "a perimenopausal 16:8 plan is left alone, so she isn't nudged every day")
         XCTAssertEqual(HormoneAwareGuide.suggestion(stage: .menopause, cycle: cycle, basePlan: twenty, on: day(5), calendar: calendar).plan.id, "20-4")
         XCTAssertNil(HormoneAwareGuide.suggestion(stage: .menopause, cycle: cycle, basePlan: twenty, on: day(5), calendar: calendar).phase,
                      "cycle phases are only shown to people who track a cycle")

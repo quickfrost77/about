@@ -1,42 +1,50 @@
 # 3. App Store listing (ASO), English and German
 
-Character limits: name 30, subtitle 30, keywords 100, promotional text 170. Don't use competitors' trademarks (such as "Zero" or "Fastic") in keywords; Apple rejects that.
+Character limits: name 30, subtitle 30, keywords 100, promotional text 170 (all checked). Don't put competitors' trademarks (such as "Zero" or "Fastic") in keywords; Apple rejects that. Apple indexes the name, subtitle and keywords together, so a word only needs to appear once across them.
+
+**Positioning:** intermittent fasting designed around a woman's body. It adapts to her cycle, perimenopause or menopause, and suggests a gentler fast on harder days, never a longer one. Private: health and cycle data stay on the iPhone.
 
 ## English (US, UK, CA, AU)
 
-**Name (30):** `Bloomfast: Intermittent Fasting`
-**Subtitle (30):** `16:8 Fasting Timer & Tracker`
-**Keywords (100):** `fast,tracker,16 8,diet,weight loss,omad,keto,timer,autophagy,eating window,18 6,water,ketosis,coach`
+**Name (28):** `Bloomfast: Fasting for Women`
+**Subtitle (25):** `Cycle Syncing & Menopause`
+**Keywords (96):** `intermittent,16:8,perimenopause,hormone,period,female,timer,tracker,weight loss,luteal,omad,keto`
 
-**Promotional text (170):**
-> New: a Lock Screen timer and body-stage alerts. Start a 16:8 fast in one tap, and see when your body switches to fat burning. Try Premium free for 7 days.
+**Promotional text (164):**
+> New: gentler fasts on harder days. Bloomfast reads your cycle phase or life stage and suggests today's fast, never more than your plan. Try Premium free for 7 days.
 
 **Description:**
-> Fasting that fits your life. Bloomfast is the simple, private way to do intermittent fasting: tap Start, live your day, and watch your progress add up.
+> Fasting designed around a woman's body. Your hormones change through your cycle and through perimenopause and menopause, and so does how fasting feels. Bloomfast adapts to you.
+>
+> **A GENTLER FAST ON HARDER DAYS**
+> Tell Bloomfast where you are in life: a regular cycle, an irregular one, perimenopause or menopause. Each day it shows your phase and suggests today's fast. In the week before your period, for example, it may suggest 12:12 instead of 16:8. It never suggests more than your plan, and you can always keep your plan.
 >
 > **A PLAN MADE FOR YOU**
-> Answer four quick questions and Bloomfast recommends a plan, from a gentle 12:12 to 16:8, 18:6, 20:4 and OMAD.
+> A few quick questions and Bloomfast recommends a plan, from a gentle 12:12 to 14:10, 16:8, 18:6, 20:4 and OMAD. In perimenopause, it keeps daily fasts moderate to protect sleep and energy.
 >
 > **A TIMER YOU'LL ACTUALLY USE**
 > • One-tap start, and "I started earlier" for when you forget
-> • A beautiful progress ring with time elapsed and time left
+> • A progress ring with time elapsed and time left
 > • Reminders when your fast is complete and when it's time to start
+> • Home Screen and Lock Screen widgets
 >
-> **KNOW WHAT YOUR BODY IS DOING**
-> Follow 8 body stages, from digesting to fat burning to ketosis, with clear, science-informed explanations.
+> **KNOW YOUR BODY**
+> Learn what each cycle phase means for fasting, how to fast in perimenopause and menopause, and why protein and strength matter after 40. Follow 8 body stages during each fast.
 >
 > **SEE YOUR PROGRESS**
-> Streaks, weekly charts and a full history of your fasts. Log how you felt after each one.
+> Streaks, weekly charts and a history of your fasts. Log how you felt after each one.
 >
 > **PRIVATE BY DESIGN**
-> No account. No ads. Your fasts stay on your iPhone.
+> No account. No ads. Your fasts, weight and cycle data stay on your iPhone.
 >
 > **BLOOMFAST PREMIUM**
-> • All plans: 18:6, 20:4, OMAD, 36h, and custom lengths
+> • 7-day cycle forecast: see which fast suits each day ahead
+> • Period dates from Apple Health, so your cycle stays up to date automatically
+> • All plans: 18:6, 20:4, OMAD, 36h and custom lengths
 > • Lock Screen Live Activity and Dynamic Island timer
 > • Body-stage alerts as you reach each stage
 > • Insights: averages, best streaks, goal success, 30-day trends
-> • Weight tracking with Apple Health sync
+> • Weight tracking with Apple Health
 > • Unlimited history
 >
 > Premium is available as a monthly or yearly subscription (the yearly plan includes a 7-day free trial), or as a one-time lifetime purchase. Payment is charged to your Apple ID at confirmation of purchase, or when a free trial ends. Subscriptions renew automatically unless cancelled at least 24 hours before the end of the current period. Manage or cancel in your App Store account settings.
@@ -44,48 +52,57 @@ Character limits: name 30, subtitle 30, keywords 100, promotional text 170. Don'
 > Terms: https://quickfrost77.github.io/about/fasting-app/legal/terms.html
 > Privacy: https://quickfrost77.github.io/about/fasting-app/legal/privacy.html
 >
-> Bloomfast is for healthy adults and is not medical advice. Talk to your doctor before fasting if you are pregnant or breastfeeding, under 18, have diabetes or another medical condition, or have a history of eating disorders.
+> Bloomfast is a wellness app for healthy adults and is not medical advice. Cycle estimates are not a method of contraception. Talk to your doctor before fasting if you are pregnant or breastfeeding, under 18, have diabetes or another medical condition, take medication, or have a history of eating disorders.
 
 ## German (Germany, Austria, Switzerland)
 
-**Name (30):** `Bloomfast: Intervallfasten`
-**Subtitle (30):** `16:8 Fasten-Timer & Tracker`
-**Keywords (100):** `fasten,16 8,abnehmen,timer,diät,omad,keto,ketose,autophagie,essensfenster,tracker,intervall,18 6`
+**Name (28):** `Bloomfast: Fasten für Frauen`
+**Subtitle (30):** `Intervallfasten & Wechseljahre`
+**Keywords (92):** `16:8,zyklus,perimenopause,hormone,periode,abnehmen,timer,menstruation,menopause,omad,tracker`
 
-**Promotional text:**
-> Neu: Timer auf dem Sperrbildschirm und Hinweise zu Körperphasen. Starte dein 16:8-Fasten mit einem Tipp. Teste Premium 7 Tage gratis.
+**Promotional text (162):**
+> Neu: sanfteres Fasten an schwereren Tagen. Bloomfast erkennt deine Zyklusphase oder Lebensphase und schlägt dein heutiges Fasten vor. Teste Premium 7 Tage gratis.
 
 **Description (short version; translate the full English text for launch):**
-> Fasten, das zu deinem Leben passt. Bloomfast ist der einfache, private Weg zum Intervallfasten: Start tippen, Tag genießen, Fortschritt sehen.
+> Fasten, gemacht für den weiblichen Körper. Deine Hormone verändern sich im Zyklus, in der Perimenopause und in den Wechseljahren, und damit auch, wie sich Fasten anfühlt. Bloomfast passt sich dir an.
 >
-> • Persönlicher Plan nach 4 kurzen Fragen: 12:12, 14:10, 16:8, 18:6, 20:4 oder OMAD
-> • Timer mit Fortschrittsring, Erinnerungen und „Ich habe früher angefangen"
-> • 8 Körperphasen, verständlich erklärt
+> • Tägliche Zyklusphase und ein Vorschlag für dein heutiges Fasten, an schwereren Tagen sanfter, nie länger als dein Plan
+> • Persönlicher Plan: 12:12, 14:10, 16:8, 18:6, 20:4 oder OMAD
+> • Timer mit Fortschrittsring, Erinnerungen, „Ich habe früher angefangen“ und Widgets
+> • Wissen zu Zyklusphasen, Perimenopause, Menopause und Eiweiß und Kraft ab 40
 > • Serien, Wochendiagramme und Verlauf
-> • Kein Konto, keine Werbung. Deine Daten bleiben auf deinem iPhone.
+> • Kein Konto, keine Werbung. Fasten-, Gewichts- und Zyklusdaten bleiben auf deinem iPhone.
 >
-> Bloomfast Premium: alle Pläne, Live-Aktivität auf dem Sperrbildschirm, Hinweise zu Körperphasen, Auswertungen, Gewichtsverlauf mit Apple Health, unbegrenzter Verlauf. Monatlich oder jährlich (mit 7 Tagen gratis) oder einmalig auf Lebenszeit. Das Abo verlängert sich automatisch, wenn es nicht spätestens 24 Stunden vor Ablauf gekündigt wird.
+> Bloomfast Premium: 7-Tage-Zyklusvorschau, Periodendaten aus Apple Health, alle Pläne, Live-Aktivität auf dem Sperrbildschirm, Hinweise zu Körperphasen, Auswertungen, Gewichtsverlauf mit Apple Health, unbegrenzter Verlauf. Monatlich oder jährlich (mit 7 Tagen gratis) oder einmalig auf Lebenszeit. Das Abo verlängert sich automatisch, wenn es nicht spätestens 24 Stunden vor Ablauf gekündigt wird.
 >
-> Bloomfast ist für gesunde Erwachsene gedacht und ersetzt keine ärztliche Beratung.
+> Bloomfast ist für gesunde Erwachsene gedacht und ersetzt keine ärztliche Beratung. Zyklusschätzungen sind keine Verhütungsmethode.
 
-## Screenshots (6.9" and 6.5")
+## Screenshots (6.9" required; 6.5" optional)
 
-Use the same story in every language:
+`scripts/capture_screenshots.sh` produces these from the DEBUG build (the CI job uploads them as an artifact). Add a short caption above each in a design tool (Figma, or App Store Connect's own screenshot tools):
 
-1. **"Fasting that fits your life"**: the running timer at 62% with the "Fat burning ramps up" stage card
-2. **"A plan made for you"**: the onboarding plan recommendation
-3. **"Know what your body is doing"**: the body-stages list
-4. **"See your progress"**: Progress with streak tiles and the 7-day chart
-5. **"Your fast on the Lock Screen"**: Live Activity and Dynamic Island (Premium)
-6. **"Private by design. No account, no ads."**: the widget on the Home Screen
+| # | File | Caption (EN) | Caption (DE) |
+|---|---|---|---|
+| 1 | `01-welcome` | Fasting designed around a woman's body | Fasten, gemacht für den weiblichen Körper |
+| 2 | `02-today-suggestion` | Gentler fasts on harder days | Sanfter fasten an schwereren Tagen |
+| 3 | `03-life-stage` | For your cycle, perimenopause or menopause | Für Zyklus, Perimenopause und Wechseljahre |
+| 4 | `04-timer` | A timer that keeps you going | Ein Timer, der dich motiviert |
+| 5 | `07-progress` | See your progress | Sieh deine Fortschritte |
+| 6 | `08-learn` | Understand your body | Versteh deinen Körper |
+| 7 | `05-plan` | A plan made for you | Ein Plan nur für dich |
+| 8 | `10-profile` | Private by design. No account, no ads. | Privat. Kein Konto, keine Werbung. |
 
-Capture with the StoreKit config active and sample data. The simplest route is to fast for real for a few days on a test device.
+German shots: run the same scenes with `-AppleLanguages "(de)"` (the script already does this for the Timer and Welcome).
 
 ## App Store Connect settings
 
 - **Category:** Health & Fitness (primary), Lifestyle (secondary)
-- **Age rating:** answer "Medical/Treatment Information: Infrequent/Mild". That gives 12+/13+, consistent with the 18+ guidance inside the app.
-- **App Privacy:** "Data Not Collected". Accurate as long as no analytics SDK is added. Update it if one is.
+- **Age rating:** answer yes to health and wellness topics, and "Infrequent/Mild" to medical or treatment information. The result is consistent with the 18+ guidance inside the app.
+- **App Privacy** (because of TelemetryDeck):
+  - *Identifiers → Device ID*: collected, **not linked** to the user, **not used for tracking**, purpose **Analytics**
+  - *Usage Data → Product Interaction*: collected, **not linked**, **not used for tracking**, purpose **Analytics**
+  - Health and Fitness data: **not collected**. It is read and written on the device and never sent anywhere. Apple counts data as "collected" only when it leaves the device.
+  - If you leave `AppConfig.telemetryDeckAppID` empty, no analytics are sent and you can answer "Data Not Collected" instead.
 - **Review notes:**
-  > Bloomfast is a wellness timer for intermittent fasting. No login is required. To test Premium, use the sandbox account provided or the in-app purchase products in the subscription group "Bloomfast Premium". The paywall appears at the end of onboarding and can be closed with ✕ (top right) to use the free tier. Health data (weight) is only written to and read from Apple Health with the user's permission, and is never sent off the device. Medical disclaimers are shown in onboarding, in Learn and in Me.
+  > Bloomfast is a wellness timer for intermittent fasting for women. No login is required. To test Premium, use the sandbox account provided or the in-app purchase products in the subscription group "Bloomfast Premium". The paywall appears at the end of onboarding and can be closed with ✕ (top right) to use the free tier. Cycle features: in onboarding choose "I have a regular cycle" and enter a period date; the Fast tab then shows today's phase and a suggested fast. HealthKit: with the user's permission, the app writes and reads weight, and (Premium, opt-in in Me → Cycle & life stage) reads menstrual flow days to estimate the last period start. Health data is never sent off the device or used for advertising. Anonymous usage statistics (TelemetryDeck) contain no health data and can be turned off in Me → Privacy. Medical disclaimers are shown in onboarding, in Learn, in Me and in Cycle settings.
 - **In-app purchase review:** attach a paywall screenshot to each product. Submit the products **with** the first app version.

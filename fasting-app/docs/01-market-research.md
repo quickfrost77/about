@@ -2,6 +2,47 @@
 
 _Research date: December 2026. Sources are linked inline; figures marked **(est.)** are my assumptions, not sourced data._
 
+## Decision: Bloomfast is fasting for women, adapted to cycle and life stage
+
+The first version of this research looked at "intermittent fasting" as a whole. That market pays, but it's saturated. A new generic fasting app would have to outrank apps with hundreds of thousands of ratings. So the app now targets a niche where demand is growing, buyers pay, and the App Store results are still weak.
+
+**1. The generic category is locked up.** Top US App Store results for "intermittent fasting", from the iTunes Search API on 12 Dec 2026:
+
+| App | Ratings (US) |
+|---|---|
+| Zero | ~445,000 |
+| Simple | ~413,000 |
+| Fastic | ~246,000 |
+| BodyFast | ~147,000 |
+
+Every top-10 result had more than 30,000 ratings. A new app has almost no chance of ranking there in its first year.
+
+**2. The women's niche is wide open.** Top US results for "fasting for women", "menopause fasting" and "cycle syncing fasting" included **Vida (15 ratings), Mochi (0), Nuray (0), Fasted Harmony (1) and FastSyncer (18)**. Only one established women-focused fasting app showed up: **WeFast (~9,000 ratings)**. When the top results have under 20 ratings, a well-made app with good ASO can rank within weeks.
+
+**3. The audience pays, and the segment is growing.**
+- Women's health apps: about **$1.42 bn in 2026**, and **menopause and perimenopause apps are the fastest-growing segment at ~21% CAGR** ([Future Market Insights](https://www.futuremarketinsights.com/reports/womens-health-app-market)).
+- Peri- and post-menopausal women spend a median **$84 a month** on longevity and wellness products, and BCG calls this an under-served market gap ([BCG, 2026](https://www.bcg.com/publications/2026/womens-longevity-health-market-gap)).
+- Big players are moving in: Flo added a perimenopause product in 2025. That confirms the demand, but none of them is a fasting app.
+
+**4. The product angle is real but must be honest.** Many women report that fasting feels harder in the week before their period and in perimenopause. Clinicians commonly advise shorter fasts then ([Cleveland Clinic](https://health.clevelandclinic.org/intermittent-fasting-for-women)). **The hard evidence is thin:** most studies of fasting in women are small, and "cycle syncing" rests mostly on physiology and expert consensus rather than trials ([review, PMC9182756](https://pmc.ncbi.nlm.nih.gov/articles/PMC9182756), [luteal-phase study, BMC Women's Health](https://link.springer.com/article/10.1186/s12905-015-0224-z)). So Bloomfast:
+- only ever suggests a **shorter** fast than the user's own plan, never a longer one;
+- frames everything as "many women find…", never as a promise;
+- says in the app that cycle estimates are not contraception or diagnosis;
+- keeps the generic features (timer, plans, stages, progress) strong, so the app works for anyone.
+
+**5. Name.** "Fastwell" was taken (four App Store apps). **Bloomfast** had no App Store matches and no conflicting trademark in my web search (only unrelated marks like BLOOM FRESH and BLOOMING FAST). `bloomfast.com` is taken and `bloomfast.app` looked unregistered. **Run a proper USPTO/EUIPO search before you spend money on the brand.**
+
+**6. What this changes.**
+- Onboarding asks about life stage (regular cycle, irregular, perimenopause, menopause, or not tracking) and the last period date.
+- The Timer shows **today's phase and a suggested fast**, for free. That free feature is the hook.
+- **Premium** adds a 7-day cycle forecast, period sync from Apple Health, and everything Premium had before.
+- The Learn tab covers cycle phases, perimenopause and menopause, and protein and strength after 40.
+- ASO targets "fasting for women", "menopause", "perimenopause", "cycle syncing" and "hormone". See `03-app-store-listing.md`.
+
+**Considered and parked:** *Ramadan fasting.* App Store competitors are weak, but demand is seasonal (about 6 weeks a year). It's on the roadmap as a Gulf/MENA add-on, not the core positioning.
+
+_The rest of this document is the original market research. The country tiers, prices and benchmarks still apply._
+
 ## TL;DR
 
 - **The category pays.** Health & Fitness is the best-monetising subscription category in the early days of an install: median revenue per install at day 14 is **$0.48**, about 6× gaming ([RevenueCat, State of Subscription Apps 2026](https://www.revenuecat.com/state-of-subscription-apps)). Health & fitness apps took **$4.5 bn** in in-app revenue in 2025, up 13% year on year ([Sensor Tower via rirlift.com](https://www.rirlift.com/blog/fitness-app-statistics/)).
@@ -22,7 +63,7 @@ _Research date: December 2026. Sources are linked inline; figures marked **(est.
 **Gaps I'd exploit:**
 
 1. **Price.** Everyone big sits at $70–90 a year. At $49.99 we're roughly 30–40% cheaper and still above the category's median yearly price of **$39.94** ([Sahha, citing RevenueCat 2026](https://sahha.ai/blog/health-app-monetization-first-month/)).
-2. **Privacy.** Competitors need accounts and push AI food logging. Bloomfast needs no account, keeps data on the device and shows "Data Not Collected" on its privacy label. That's a real selling point in DACH and the Nordics.
+2. **Privacy.** Competitors need accounts and push AI food logging. Bloomfast needs no account, and health and cycle data never leave the device. Only anonymous usage counts go to TelemetryDeck, and users can switch that off. For a women's health app, that matters even more: period-tracking privacy is a known worry.
 3. **Focus.** Bloomfast is a fasting app first. A well-made timer, widgets, a Live Activity and body stages are what users praise in reviews. Calorie tracking is crowded and expensive to build.
 4. **16:8 is free.** Searchers want "16 8 fasting". Keeping the most-searched plan free gets better ratings than paywalling everything, and the upgrade sells itself through longer plans, insights and the Lock Screen timer.
 

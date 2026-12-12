@@ -182,7 +182,8 @@ public enum HormoneAwareGuide {
             case .earlyLuteal: return 15
             case .follicular, .ovulatory, .none: return nil
             }
-        case .perimenopause: return 14
+        // Matches the onboarding cap: daily fasts beyond 16h tend to hurt sleep and stress.
+        case .perimenopause: return 16
         case .irregular, .menopause, .notTracking: return nil
         }
     }

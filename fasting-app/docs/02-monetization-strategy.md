@@ -3,10 +3,12 @@
 ## Model: freemium with a soft paywall in onboarding
 
 ```
-Install → 6-step quiz (goal, experience, safety, recommended plan, reminders)
+Install → quiz (life stage, last period if cycling, goal, experience, safety,
+                recommended plan, reminders)
         → Paywall: Yearly with 7-day free trial pre-selected
            ├── Subscribe → Premium
-           └── ✕ close → Free tier (12:12, 14:10, 16:8 timer, 7-day history)
+           └── ✕ close → Free tier (12:12, 14:10, 16:8 timer, today's cycle
+                         suggestion, 7-day history)
                          └── contextual paywalls when a locked feature is tapped
 ```
 
@@ -14,6 +16,8 @@ The paywall comes up again at these points, each tagged with a `source` for anal
 
 | Trigger | `source` |
 |---|---|
+| The blurred 7-day cycle forecast on the Timer | `cycle_forecast` |
+| "Sync period dates from Apple Health" toggle | `cycle_sync` |
 | Tapping a locked plan (18:6, 20:4, OMAD, 36h, custom) | `plan_<id>` |
 | History older than 7 days | `history_locked` |
 | Insights tiles (averages, best streak, goal success) | `insights` |
@@ -33,6 +37,8 @@ The App Store Connect IDs are defined in `Bloomfast/Core/Monetization.swift` and
 | `app.bloomfast.premium.lifetime` | Non-consumable | **$99.99** | n/a | For subscription-averse buyers, common in DACH |
 
 Subscription group: **Bloomfast Premium**. Turn on **Family Sharing**: it's a selling point and costs little.
+
+**What's free and what's Premium.** The daily cycle-phase suggestion is free, because it's the reason to download the app and the thing people will talk about. Premium sells *planning ahead* (the 7-day forecast), *less effort* (period dates from Apple Health), and the existing power features (longer plans, alerts, Live Activity, insights, weight, full history).
 
 **Why $49.99 a year:**
 
@@ -80,11 +86,11 @@ The base case breaks down as 30 yearly × $49.99, plus 8 monthly × $9.99 × 3.5
 **What you can afford to pay per install:** paid installs make sense only while CPI stays below about 80% of net year-1 value plus expected renewals. In the base case that's **about $2.00 per install**. Health & fitness CPIs on Meta and Apple Search Ads in the US often run higher **(est.)**, so:
 
 1. Lead with **ASO and organic**: keywords and screenshots in `03-app-store-listing.md`.
-2. Run **Apple Search Ads** on high-intent terms ("16 8 fasting", "intermittent fasting app", "Intervallfasten") with a target of **$17–24 per trial start** ($1.68 net per install ÷ a 7–10% install-to-trial rate).
-3. Use **creator content** on TikTok, Instagram and YouTube Shorts aimed at Tier-1 countries; cost per install is usually lowest there.
+2. Run **Apple Search Ads** on niche, high-intent terms first: "fasting for women", "intermittent fasting for women", "menopause fasting", "perimenopause", "cycle syncing", "Intervallfasten Frauen", "Wechseljahre". These cost less than the generic terms and match the product. Target **$17–24 per trial start** ($1.68 net per install ÷ a 7–10% install-to-trial rate). Start with a **$300–500 test** across US, UK and DE and judge it on cost per trial, not installs.
+3. Use **creator content** on TikTok, Instagram and YouTube Shorts aimed at Tier-1 countries; cost per install is usually lowest there. Perimenopause and "cycle syncing" creators are a natural fit: the "gentler fast on harder days" story is easy to film.
 4. Scale paid user acquisition only once actual cohort data beats the model.
 
-**Rough path to $10k MRR (base case):** about $10k a month of net revenue needs about 6,000 installs a month from Tier-1 and Tier-2 countries, around 200 a day. That's realistic for a top-50 ranking on "intermittent fasting" in the US plus modest search-ads spend. This is an estimate; check it against the first 60 days of real data.
+**Rough path to $10k MRR (base case):** about $10k a month of net revenue needs about 6,000 installs a month from Tier-1 and Tier-2 countries, around 200 a day. Ranking in the top 3 for the women's fasting searches, where today's leaders have fewer than 20 ratings, gets part of the way. The rest has to come from search ads and creators. This is an estimate, not a forecast; check it against the first 60 days of real data.
 
 ## Experiments, in order
 
@@ -93,13 +99,15 @@ The base case breaks down as 30 yearly × $49.99, plus 8 monthly × $9.99 × 3.5
 3. **Price:** $49.99 vs $39.99 vs $59.99 yearly in the US, one storefront at a time.
 4. **Lifetime on or off the main paywall.** It may cannibalise yearly; it may lift DACH conversion.
 5. **Win-back offer:** StoreKit win-back offers for lapsed subscribers. A `winbackOffers` slot is ready in the StoreKit config.
-6. **Ramadan mode** for UAE and Saudi Arabia: suhoor and iftar based timer, timed to launch 6 weeks before Ramadan.
+6. **Paywall headline:** "Your cycle forecast, every plan…" (current) vs a life-stage-specific headline ("Fasting that works with perimenopause").
+7. **Ramadan mode** for UAE and Saudi Arabia: suhoor and iftar based timer, timed to launch 6 weeks before Ramadan.
 
 ## What to measure
 
-The `Analytics` enum already logs every funnel event. Connect a provider (TelemetryDeck is privacy-friendly; RevenueCat adds subscription analytics) in `Analytics.send`. Watch:
+`Bloomfast/Services/Analytics.swift` sends every funnel event to **TelemetryDeck** (anonymous, EU-hosted, free tier covers launch). It does nothing until you paste your TelemetryDeck App ID into `AppConfig.telemetryDeckAppID`. Users can switch it off in Me → Privacy. It never sends health or cycle data. Watch:
 
-- onboarding completion, paywall views by source, and trial-start rate
+- onboarding completion, paywall views by source (especially `cycle_forecast`), and trial-start rate
+- how often the cycle suggestion is used vs overridden (`suggestionUsed`, `suggestionOverridden`)
 - trial → paid (from App Store Connect or RevenueCat)
 - refunds and cancellation reasons (App Store Connect)
 - D1, D7 and D30 retention, and completed fasts per active user
