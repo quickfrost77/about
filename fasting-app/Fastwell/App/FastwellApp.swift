@@ -10,6 +10,8 @@ struct FastwellApp: App {
     @State private var router = AppRouter()
 
     init() {
+        // SwiftData's default store lives in Application Support, which doesn't exist on first launch.
+        try? FileManager.default.createDirectory(at: .applicationSupportDirectory, withIntermediateDirectories: true)
         do {
             container = try ModelContainer(for: FastSession.self, WeightEntry.self)
         } catch {
