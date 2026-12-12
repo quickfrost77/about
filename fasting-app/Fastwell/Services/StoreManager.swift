@@ -17,7 +17,16 @@ final class StoreManager {
 
     @ObservationIgnored private var updatesTask: Task<Void, Never>?
 
-    var isPremium: Bool { !purchasedProductIDs.isEmpty }
+    var isPremium: Bool { debugPremium ?? !purchasedProductIDs.isEmpty }
+
+    /// Debug-only overrides used by screenshot mode (see ScreenshotMode.swift).
+    var debugPremium: Bool?
+    var debugOptions: [PaywallOption]?
+
+    /// What the paywall shows: real App Store products, or sample data in screenshot mode.
+    var paywallOptions: [PaywallOption] {
+        debugOptions ?? products.map { PaywallOption(product: $0, hasTrial: hasFreeTrial($0)) }
+    }
 
     var yearly: Product? { products.first { $0.id == ProductID.yearly } }
     var monthly: Product? { products.first { $0.id == ProductID.monthly } }
@@ -112,6 +121,53 @@ final class StoreManager {
         case .verified(let value): return value
         }
     }
+}
+
+// MARK: - Paywall display model
+
+/// A purchasable plan as the paywall displays it. Built from a StoreKit `Product`,
+/// or from sample values so the paywall can be previewed without the App Store.
+struct PaywallOption: Identifiable, Equatable {
+    let id: String
+    let name: String
+    let price: String
+    let priceValue: Decimal
+    /// "year" / "month"; nil for one-time purchases.
+    let period: String?
+    let weeklyPrice: String?
+    let trialLength: String?
+    let hasTrial: Bool
+
+    init(id: String, name: String, price: String, priceValue: Decimal, period: String?,
+         weeklyPrice: String?, trialLength: String?, hasTrial: Bool) {
+        self.id = id
+        self.name = name
+        self.price = price
+        self.priceValue = priceValue
+        self.period = period
+        self.weeklyPrice = weeklyPrice
+        self.trialLength = trialLength
+        self.hasTrial = hasTrial
+    }
+
+    init(product: Product, hasTrial: Bool) {
+        let isMonthly = product.subscription?.subscriptionPeriod.unit == .month
+            && product.subscription?.subscriptionPeriod.value == 1
+        self.init(id: product.id, name: product.displayName, price: product.displayPrice, priceValue: product.price,
+                  period: product.subscription == nil ? nil : product.periodLabel,
+                  weeklyPrice: isMonthly ? nil : product.weeklyEquivalent,
+                  trialLength: product.trialLength, hasTrial: hasTrial)
+    }
+
+    /// US prices from docs/02-monetization-strategy.md.
+    static let samples: [PaywallOption] = [
+        PaywallOption(id: ProductID.yearly, name: "Yearly", price: "$49.99", priceValue: 49.99, period: String(localized: "year"),
+                      weeklyPrice: "$0.96", trialLength: String(localized: "\(Int(7))-day"), hasTrial: true),
+        PaywallOption(id: ProductID.monthly, name: "Monthly", price: "$9.99", priceValue: 9.99, period: String(localized: "month"),
+                      weeklyPrice: nil, trialLength: nil, hasTrial: false),
+        PaywallOption(id: ProductID.lifetime, name: "Lifetime", price: "$99.99", priceValue: 99.99, period: nil,
+                      weeklyPrice: nil, trialLength: nil, hasTrial: false),
+    ]
 }
 
 // MARK: - Price formatting helpers used by the paywall

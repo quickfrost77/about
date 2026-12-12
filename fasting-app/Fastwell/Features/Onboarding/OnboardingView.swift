@@ -13,9 +13,17 @@ struct OnboardingView: View {
     @AppStorage(SettingsKey.reminderEnabled) private var reminderEnabled = false
     @AppStorage(SettingsKey.reminderMinutes) private var reminderMinutes = 20 * 60
 
-    @State private var step: Step = .welcome
-    @State private var goal: FastingGoal?
-    @State private var experience: FastingExperience?
+    @State private var step: Step = Self.initialStep
+    @State private var goal: FastingGoal? = Self.initialStep == .welcome ? nil : .loseWeight
+    @State private var experience: FastingExperience? = Self.initialStep == .welcome ? nil : FastingExperience.some
+
+    private static var initialStep: Step {
+        #if DEBUG
+        return ScreenshotMode.onboardingStep ?? .welcome
+        #else
+        return .welcome
+        #endif
+    }
     @State private var cautions: Set<HealthCaution> = []
 
     private var recommended: FastingPlan {

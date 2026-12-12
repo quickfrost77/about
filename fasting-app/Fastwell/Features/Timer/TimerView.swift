@@ -12,7 +12,6 @@ struct TimerView: View {
     @Query(filter: #Predicate<FastSession> { $0.end != nil }, sort: \FastSession.start, order: .reverse)
     private var finished: [FastSession]
 
-    @State private var showPlans = false
     @State private var showStartEditor = false
     @State private var confirmEndEarly = false
 
@@ -41,7 +40,7 @@ struct TimerView: View {
                     streakBadge
                 }
             }
-            .sheet(isPresented: $showPlans) { PlansView() }
+            .sheet(isPresented: Binding(get: { router.showPlans }, set: { router.showPlans = $0 })) { PlansView() }
             .sheet(isPresented: $showStartEditor) {
                 StartTimeEditor(initial: controller.activeFast?.start ?? Date(), isActive: controller.activeFast != nil) { date in
                     if controller.activeFast != nil {
@@ -136,7 +135,7 @@ struct TimerView: View {
         .frame(width: 290, height: 290)
         .padding(.top, 8)
 
-        Button { showPlans = true } label: {
+        Button { router.showPlans = true } label: {
             HStack {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Plan").font(.caption).foregroundStyle(.secondary)

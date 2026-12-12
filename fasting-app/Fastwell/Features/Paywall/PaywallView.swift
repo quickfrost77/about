@@ -18,7 +18,8 @@ struct PaywallView: View {
     @State private var errorMessage: String?
     @State private var didClose = false
 
-    private var selected: Product? { store.products.first { $0.id == selectedID } }
+    private var options: [PaywallOption] { store.paywallOptions }
+    private var selected: PaywallOption? { options.first { $0.id == selectedID } }
 
     var body: some View {
         ZStack(alignment: .topTrailing) {
@@ -27,7 +28,7 @@ struct PaywallView: View {
                     header
                     features
                     plans
-                    if let selected, store.hasFreeTrial(selected) {
+                    if let selected, selected.hasTrial {
                         TrialTimeline(trialLength: selected.trialLength ?? "")
                     }
                 }
@@ -50,7 +51,7 @@ struct PaywallView: View {
             .padding()
         }
         .task {
-            if store.products.isEmpty { await store.loadProducts() }
+            if options.isEmpty { await store.loadProducts() }
         }
         .alert("Purchase failed", isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })) {
             Button("OK", role: .cancel) {}
@@ -93,7 +94,7 @@ struct PaywallView: View {
 
     @ViewBuilder
     private var plans: some View {
-        if store.products.isEmpty {
+        if options.isEmpty {
             VStack(spacing: 12) {
                 if let error = store.loadError {
                     Text(error).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
@@ -105,21 +106,19 @@ struct PaywallView: View {
             .frame(maxWidth: .infinity, minHeight: 120)
         } else {
             VStack(spacing: 12) {
-                ForEach(store.products, id: \.id) { product in
-                    PlanOption(product: product,
-                               isSelected: product.id == selectedID,
-                               badge: badge(for: product),
-                               hasTrial: store.hasFreeTrial(product))
-                        .onTapGesture { selectedID = product.id }
+                ForEach(options) { option in
+                    PlanOption(option: option, isSelected: option.id == selectedID, badge: badge(for: option))
+                        .onTapGesture { selectedID = option.id }
                 }
             }
         }
     }
 
-    private func badge(for product: Product) -> String? {
-        guard product.id == ProductID.yearly, let monthly = store.monthly, monthly.price > 0 else { return nil }
-        let yearlyFromMonthly = monthly.price * 12
-        let saving = (yearlyFromMonthly - product.price) / yearlyFromMonthly
+    private func badge(for option: PaywallOption) -> String? {
+        guard option.id == ProductID.yearly,
+              let monthly = options.first(where: { $0.id == ProductID.monthly }), monthly.priceValue > 0 else { return nil }
+        let yearlyFromMonthly = monthly.priceValue * 12
+        let saving = (yearlyFromMonthly - option.priceValue) / yearlyFromMonthly
         let percent = Int(truncating: NSDecimalNumber(decimal: saving * 100))
         return percent > 0 ? String(localized: "Save \(percent)%") : nil
     }
@@ -160,31 +159,31 @@ struct PaywallView: View {
 
     private var ctaTitle: String {
         guard let selected else { return String(localized: "Continue") }
-        if store.hasFreeTrial(selected), let length = selected.trialLength {
+        if selected.hasTrial, let length = selected.trialLength {
             return String(localized: "Start \(length) free trial")
         }
-        return selected.subscription == nil ? String(localized: "Buy once") : String(localized: "Continue")
+        return selected.period == nil ? String(localized: "Buy once") : String(localized: "Continue")
     }
 
     private var billingTerms: String {
         guard let selected else { return "" }
-        if selected.subscription == nil {
-            return String(localized: "\(selected.displayPrice) once. Yours forever, no subscription.")
+        guard let period = selected.period else {
+            return String(localized: "\(selected.price) once. Yours forever, no subscription.")
         }
-        if store.hasFreeTrial(selected), let length = selected.trialLength {
-            return String(localized: "\(length) free trial, then \(selected.displayPrice) per \(selected.periodLabel). Cancel anytime in Settings at least 24 hours before the trial ends.")
+        if selected.hasTrial, let length = selected.trialLength {
+            return String(localized: "\(length) free trial, then \(selected.price) per \(period). Cancel anytime in Settings at least 24 hours before the trial ends.")
         }
-        return String(localized: "\(selected.displayPrice) per \(selected.periodLabel). Renews automatically. Cancel anytime in Settings.")
+        return String(localized: "\(selected.price) per \(period). Renews automatically. Cancel anytime in Settings.")
     }
 
     private func purchase() async {
-        guard let selected else { return }
+        guard let product = store.products.first(where: { $0.id == selectedID }) else { return }
         isPurchasing = true
         defer { isPurchasing = false }
         do {
-            let hadTrial = store.hasFreeTrial(selected)
-            if try await store.purchase(selected) == .purchased {
-                if hadTrial, let offer = selected.subscription?.introductoryOffer {
+            let hadTrial = store.hasFreeTrial(product)
+            if try await store.purchase(product) == .purchased {
+                if hadTrial, let offer = product.subscription?.introductoryOffer {
                     TrialReminder.schedule(trialDays: offer.period.unit == .week ? offer.period.value * 7 : offer.period.value)
                 }
                 close(purchased: true)
@@ -204,10 +203,9 @@ struct PaywallView: View {
 }
 
 private struct PlanOption: View {
-    let product: Product
+    let option: PaywallOption
     let isSelected: Bool
     let badge: String?
-    let hasTrial: Bool
 
     var body: some View {
         HStack(spacing: 14) {
@@ -216,7 +214,7 @@ private struct PlanOption: View {
                 .foregroundStyle(isSelected ? AnyShapeStyle(Theme.fastingGradient) : AnyShapeStyle(.tertiary))
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
-                    Text(product.displayName).font(.headline)
+                    Text(option.name).font(.headline)
                     if let badge {
                         Text(badge)
                             .font(.caption2.weight(.bold))
@@ -225,16 +223,16 @@ private struct PlanOption: View {
                             .background(Theme.fastingGradient, in: Capsule())
                     }
                 }
-                if hasTrial, let length = product.trialLength {
+                if option.hasTrial, let length = option.trialLength {
                     Text("\(length) free trial").font(.caption).foregroundStyle(.secondary)
-                } else if let weekly = product.weeklyEquivalent, product.subscription?.subscriptionPeriod.unit != .month {
+                } else if let weekly = option.weeklyPrice {
                     Text("\(weekly) per week").font(.caption).foregroundStyle(.secondary)
                 }
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {
-                Text(product.displayPrice).font(.headline)
-                Text(product.subscription == nil ? String(localized: "one-time") : String(localized: "per \(product.periodLabel)"))
+                Text(option.price).font(.headline)
+                Text(option.period.map { String(localized: "per \($0)") } ?? String(localized: "one-time"))
                     .font(.caption).foregroundStyle(.secondary)
             }
         }

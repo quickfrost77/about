@@ -5,21 +5,42 @@ import SwiftData
 @MainActor
 struct FastwellApp: App {
     private let container: ModelContainer
-    @State private var store = StoreManager()
+    @State private var store: StoreManager
     @State private var controller: FastingController
-    @State private var router = AppRouter()
+    @State private var router: AppRouter
 
     init() {
         // SwiftData's default store lives in Application Support, which doesn't exist on first launch.
         try? FileManager.default.createDirectory(at: .applicationSupportDirectory, withIntermediateDirectories: true)
-        do {
-            container = try ModelContainer(for: FastSession.self, WeightEntry.self)
-        } catch {
-            // A corrupt store should never brick the app; fall back to memory and log it.
-            container = try! ModelContainer(for: FastSession.self, WeightEntry.self,
-                                            configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+
+        var inMemory = false
+        #if DEBUG
+        inMemory = ScreenshotMode.isActive
+        #endif
+        container = Self.makeContainer(inMemory: inMemory)
+
+        let store = StoreManager()
+        let router = AppRouter()
+        #if DEBUG
+        ScreenshotMode.prepare(context: container.mainContext, store: store, router: router)
+        #endif
+        let controller = FastingController(context: container.mainContext)
+        #if DEBUG
+        controller.justFinished = ScreenshotMode.summarySession(context: container.mainContext)
+        #endif
+
+        _store = State(initialValue: store)
+        _router = State(initialValue: router)
+        _controller = State(initialValue: controller)
+    }
+
+    private static func makeContainer(inMemory: Bool) -> ModelContainer {
+        let schema = Schema([FastSession.self, WeightEntry.self])
+        if !inMemory, let container = try? ModelContainer(for: schema) {
+            return container
         }
-        _controller = State(initialValue: FastingController(context: container.mainContext))
+        // A corrupt store should never brick the app; fall back to memory.
+        return try! ModelContainer(for: schema, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
     }
 
     var body: some Scene {
@@ -40,6 +61,7 @@ struct FastwellApp: App {
 final class AppRouter {
     var paywallSource: String?
     var selectedTab: Tab = .timer
+    var showPlans = false
 
     enum Tab: Hashable { case timer, history, learn, profile }
 

@@ -48,3 +48,32 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             | tee build.log | grep -E "error:|warning: .*(Fastwell|FastwellWidgets)/|Test Suite|Executed|\*\* (BUILD|TEST)" || true
           grep -q "\*\* TEST SUCCEEDED \*\*" build.log
+
+  screenshots:
+    name: Capture screenshots (iOS Simulator)
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: fasting-app
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate Xcode project
+        run: brew install xcodegen && xcodegen generate
+      - name: Build for simulator
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project Fastwell.xcodeproj \
+            -scheme Fastwell \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination "generic/platform=iOS Simulator" \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            -quiet
+      - name: Capture screenshots
+        run: scripts/capture_screenshots.sh build/Build/Products/Debug-iphonesimulator/Fastwell.app screenshots
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fastwell-screenshots
+          path: fasting-app/screenshots
