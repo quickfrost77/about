@@ -52,6 +52,10 @@ open Bloomfast.xcodeproj
 
 ## TestFlight 👤
 
+- [ ] Read `05-womens-health-primer.md`.
+- [ ] Have a registered dietitian or menopause-certified clinician review the Learn guides, suggestion messages and store listing (about $150–400, est.).
+- [ ] Run TestFlight with 5–10 women for 2–3 weeks, including women in their 40s and 50s. Fix anything that feels wrong, confusing or patronising.
+
 - [ ] In Xcode: Product → Archive → Distribute → App Store Connect.
 - [ ] Do an internal TestFlight round with a sandbox Apple ID. Buy, cancel, restore, let the trial expire (sandbox years last about 1 hour), and check the widget and Live Activity on a real device.
 - [ ] Check that onboarding and paywall copy fit on iPhone SE and Pro Max, in English and German.

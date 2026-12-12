@@ -10,6 +10,7 @@ A subscription intermittent fasting app for iPhone, designed around a woman's bo
 | **Pricing and revenue model** | [docs/02-monetization-strategy.md](docs/02-monetization-strategy.md) |
 | **App Store listing (EN/DE)** | [docs/03-app-store-listing.md](docs/03-app-store-listing.md) |
 | **Steps to ship** | [docs/04-launch-checklist.md](docs/04-launch-checklist.md) |
+| **Women's health basics** | [docs/05-womens-health-primer.md](docs/05-womens-health-primer.md): cycles, perimenopause and menopause explained, support replies, claims to avoid |
 | **Legal pages** | [legal/privacy.html](legal/privacy.html), [legal/terms.html](legal/terms.html), served by GitHub Pages |
 
 ## Features
