@@ -60,7 +60,8 @@ struct TimerView: View {
         NavigationStack {
             TimelineView(.periodic(from: .now, by: 1)) { context in
                 ScrollView {
-                    VStack(spacing: 24) {
+                    // The idle screen with a cycle suggestion is tighter so the forecast fits above the tab bar.
+                    VStack(spacing: controller.activeFast == nil && currentSuggestion(on: context.date) != nil ? 18 : 24) {
                         if let fast = controller.activeFast {
                             activeContent(fast: fast.record, now: context.date)
                         } else {
@@ -160,20 +161,23 @@ struct TimerView: View {
         let useSuggestion = usesSuggestion(suggestion, on: now)
         let today = useSuggestion ? suggestion?.plan ?? plan : plan
         let showForecast = suggestion != nil && lifeStage.tracksCycle && cycle.lastPeriodStart != nil
+        let compact = suggestion != nil
         ZStack {
-            ProgressRing(progress: 0, gradient: Theme.eatingGradient)
-            VStack(spacing: 6) {
-                Image(systemName: "fork.knife").font(.title2).foregroundStyle(Theme.eatingGradient)
+            ProgressRing(progress: 0, lineWidth: compact ? 16 : 22, gradient: Theme.eatingGradient)
+            VStack(spacing: compact ? 4 : 6) {
+                Image(systemName: "fork.knife").font(compact ? .title3 : .title2).foregroundStyle(Theme.eatingGradient)
                 if let lastEnd {
                     Text("Eating for").font(.subheadline).foregroundStyle(.secondary)
                     Text(FastingEngine.clock(now.timeIntervalSince(lastEnd)))
-                        .font(.system(size: 40, weight: .bold, design: .rounded)).monospacedDigit()
+                        .font(.system(size: compact ? 32 : 40, weight: .bold, design: .rounded)).monospacedDigit()
+                        .lineLimit(1).minimumScaleFactor(0.6)
                 } else {
                     Text("Your first fast").font(.title3.bold())
                 }
             }
+            .padding(.horizontal, compact ? 20 : 28)
         }
-        .frame(width: suggestion == nil ? 290 : 220, height: suggestion == nil ? 290 : 220)
+        .frame(width: compact ? 170 : 290, height: compact ? 170 : 290)
         .padding(.top, 8)
 
         if let suggestion {

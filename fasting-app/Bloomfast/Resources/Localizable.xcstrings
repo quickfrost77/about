@@ -921,12 +921,12 @@
         }
       }
     },
-    "Estimates based on your cycle. Real cycles vary, so listen to your body.": {
+    "Estimates only. Real cycles vary.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Schätzungen auf Basis deines Zyklus. Echte Zyklen schwanken, also hör auf deinen Körper."
+            "value": "Nur Schätzungen. Echte Zyklen schwanken."
           }
         }
       }

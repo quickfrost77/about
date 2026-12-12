@@ -285,7 +285,7 @@ DE = {
  "Days are for a typical 28-day cycle. Yours may differ.": "Die Tage gelten für einen typischen 28-Tage-Zyklus. Deiner kann abweichen.",
  "During your period and the week before it, a shorter fast is still a win. Focus on sleep, hydration and meals with protein, iron and fibre.": "Während deiner Periode und in der Woche davor ist auch kürzeres Fasten ein Erfolg. Achte auf Schlaf, genug Trinken und Mahlzeiten mit Eiweiß, Eisen und Ballaststoffen.",
  "Energy often rises after your period. Many women find longer fasts feel easiest now.": "Nach der Periode steigt oft die Energie. Vielen Frauen fällt längeres Fasten jetzt am leichtesten.",
- "Estimates based on your cycle. Real cycles vary, so listen to your body.": "Schätzungen auf Basis deines Zyklus. Echte Zyklen schwanken, also hör auf deinen Körper.",
+ "Estimates only. Real cycles vary.": "Nur Schätzungen. Echte Zyklen schwanken.",
  "Estrogen peaks around ovulation. A flexible window for many women; keep protein and hydration up.": "Rund um den Eisprung erreicht das Östrogen seinen Höhepunkt. Für viele Frauen eine flexible Zeit; achte auf Eiweiß und genug Flüssigkeit.",
  "Estrogen rises and energy usually follows. Many women find this the easiest time for their regular or longer fasts.": "Das Östrogen steigt und die Energie meist mit. Für viele Frauen ist das die leichteste Zeit für ihr normales oder längeres Fasten.",
  "Fasting and your cycle": "Fasten und dein Zyklus",

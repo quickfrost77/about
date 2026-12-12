@@ -109,7 +109,7 @@ struct CycleForecastStrip: View {
                     .buttonStyle(.plain)
                 }
             }
-            Text("Estimates based on your cycle. Real cycles vary, so listen to your body.")
+            Text("Estimates only. Real cycles vary.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
