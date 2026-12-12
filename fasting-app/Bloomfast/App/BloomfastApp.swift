@@ -63,11 +63,21 @@ final class AppRouter {
     var paywallSource: String?
     var selectedTab: Tab = .timer
     var showPlans = false
+    /// A paywall requested from inside another sheet. It is shown once that sheet has closed,
+    /// because SwiftUI drops a second sheet presented while the first is still dismissing.
+    var pendingPaywallSource: String?
 
     enum Tab: Hashable { case timer, history, learn, profile }
 
     func showPaywall(from source: String) {
         paywallSource = source
         Analytics.log(.paywallShown, ["source": source])
+    }
+
+    /// Call from a sheet's onDismiss to show a paywall queued with `pendingPaywallSource`.
+    func showPendingPaywall() {
+        guard let source = pendingPaywallSource else { return }
+        pendingPaywallSource = nil
+        showPaywall(from: source)
     }
 }

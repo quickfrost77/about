@@ -74,6 +74,7 @@ targets:
     scheme:
       testTargets:
         - BloomfastTests
+        - BloomfastUITests
       storeKitConfiguration: Bloomfast/Resources/Bloomfast.storekit
       gatherCoverageData: true
 
@@ -107,9 +108,25 @@ targets:
     platform: iOS
     sources:
       - BloomfastTests
+      # StoreTests loads this with SKTestSession.
+      - path: Bloomfast/Resources/Bloomfast.storekit
+        buildPhase: resources
     dependencies:
       - target: Bloomfast
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.bloomfast.ios.tests
+        GENERATE_INFOPLIST_FILE: YES
+
+  # Robot user flows on the simulator (run by the ui-tests CI job).
+  BloomfastUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - BloomfastUITests
+    dependencies:
+      - target: Bloomfast
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.bloomfast.ios.uitests
         GENERATE_INFOPLIST_FILE: YES

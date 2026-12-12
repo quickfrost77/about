@@ -373,6 +373,9 @@ DE = {
  "Many women find a steady fasting routine helps after menopause. Pair it with protein at every meal and strength training.": "Vielen Frauen hilft nach der Menopause eine feste Fastenroutine. Kombiniere sie mit Eiweiß zu jeder Mahlzeit und Krafttraining.",
  "Researchers study cellular clean-up (autophagy) in longer fasts, but its timing in humans isn't well known. Listen to your body.": "Forschende untersuchen die zelluläre Selbstreinigung (Autophagie) bei längerem Fasten, doch wann sie beim Menschen einsetzt, ist kaum bekannt. Hör auf deinen Körper.",
  "We keep daily fasts to 16 hours or less in perimenopause, when long fasts are often harder.": "In der Perimenopause halten wir tägliches Fasten bei höchstens 16 Stunden, weil langes Fasten dann oft schwerer fällt.",
+ # QA fixes (Dec 2026)
+ "Back": "Zurück",
+ "%@ is part of Premium. You can start with %@ for free.": "%@ gehört zu Premium. Du kannst kostenlos mit %@ starten.",
 }
 
 def main():

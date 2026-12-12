@@ -3,12 +3,16 @@ import Foundation
 import SwiftData
 
 /// Debug-only: launch with `-screenshot <scene>` to open a screen with realistic
-/// sample data in an in-memory store. Used by the CI screenshot job
-/// (.github/workflows/bloomfast-ios.yml) to produce App Store screenshots.
+/// sample data in an in-memory store. Used by the CI screenshot job and by the
+/// UI tests (BloomfastUITests), see .github/workflows/bloomfast-ios.yml.
 /// Never compiled into Release builds.
 enum ScreenshotMode {
     enum Scene: String {
         case welcome, lifestage, plan, today, timer, paywall, progress, plans, learn, profile, summary
+        /// UI tests: a brand-new install (no settings, no fasts), starting at the welcome screen.
+        case fresh
+        /// UI tests: an onboarded free user on cycle day 25 with two weeks of history and no fast running.
+        case home
     }
 
     static let scene: Scene? = {
@@ -25,7 +29,7 @@ enum ScreenshotMode {
 
     static var onboardingStep: OnboardingView.Step? {
         switch scene {
-        case .welcome: .welcome
+        case .welcome, .fresh: .welcome
         case .lifestage: .lifeStage
         case .plan: .plan
         default: nil
@@ -36,6 +40,12 @@ enum ScreenshotMode {
     static func prepare(context: ModelContext, store: StoreManager, router: AppRouter) {
         guard let scene else { return }
         let defaults = UserDefaults.standard
+        // Start every run from a clean slate so earlier runs on the same simulator can't leak in.
+        if let bundleID = Bundle.main.bundleIdentifier { defaults.removePersistentDomain(forName: bundleID) }
+        store.debugPremium = isPremium
+        store.debugOptions = PaywallOption.samples
+        if scene == .fresh { return }
+
         defaults.set(onboardingStep == nil, forKey: SettingsKey.hasOnboarded)
         defaults.set(FastingPlan.defaultPlan.id, forKey: SettingsKey.selectedPlanID)
         defaults.set(WeightUnit.kilograms.rawValue, forKey: SettingsKey.weightUnit)
@@ -54,10 +64,7 @@ enum ScreenshotMode {
         defaults.set(true, forKey: SettingsKey.adaptToCycle)
         defaults.removeObject(forKey: SettingsKey.suggestionOverrideDay)
 
-        store.debugPremium = isPremium
-        store.debugOptions = PaywallOption.samples
-
-        seed(context: context, latest: scene == .summary ? .justEnded : scene == .today ? .endedEarlier : .active)
+        seed(context: context, latest: scene == .summary ? .justEnded : [.today, .home].contains(scene) ? .endedEarlier : .active)
 
         switch scene {
         case .progress: router.selectedTab = .history

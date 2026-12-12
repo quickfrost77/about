@@ -65,8 +65,9 @@ struct PlansView: View {
 
     private func choose(_ plan: FastingPlan) {
         guard FreeTier.canUse(plan, isPremium: store.isPremium) else {
+            // The paywall opens after this sheet has gone (see TimerView's onDismiss).
+            router.pendingPaywallSource = "plan_\(plan.id)"
             dismiss()
-            router.showPaywall(from: "plan_\(plan.id)")
             return
         }
         selectedPlanID = plan.id

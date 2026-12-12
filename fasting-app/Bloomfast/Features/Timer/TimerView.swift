@@ -77,7 +77,8 @@ struct TimerView: View {
                     streakBadge
                 }
             }
-            .sheet(isPresented: Binding(get: { router.showPlans }, set: { router.showPlans = $0 })) { PlansView() }
+            .sheet(isPresented: Binding(get: { router.showPlans }, set: { router.showPlans = $0 }),
+                   onDismiss: { router.showPendingPaywall() }) { PlansView() }
             .sheet(isPresented: $showStartEditor) {
                 StartTimeEditor(initial: controller.activeFast?.start ?? Date(), isActive: controller.activeFast != nil) { date in
                     if controller.activeFast != nil {
@@ -217,6 +218,7 @@ struct TimerView: View {
             .card()
         }
         .buttonStyle(.plain)
+        .accessibilityIdentifier("timer.planCard")
 
         if !store.isPremium && !showForecast {
             PremiumLockedCard(title: "Go further with Premium",

@@ -45,9 +45,51 @@ jobs:
             -project Bloomfast.xcodeproj \
             -scheme Bloomfast \
             -destination "id=$SIM_UDID" \
+            -only-testing:BloomfastTests \
             CODE_SIGNING_ALLOWED=NO \
-            | tee build.log | grep -E "error:|warning: .*(Bloomfast|BloomfastWidgets)/|Test Suite|Executed|\*\* (BUILD|TEST)" || true
+            | tee build.log | grep -E "error:|warning: .*(Bloomfast|BloomfastWidgets)/|Test Suite|Test Case .*(failed|skipped)|Executed|\*\* (BUILD|TEST)" || true
           grep -q "\*\* TEST SUCCEEDED \*\*" build.log
+
+  ui-tests:
+    # A robot taps through the app like a new user: onboarding, starting and ending
+    # a fast, plan changes, Premium gates and settings. Each step is screenshotted.
+    name: User-flow tests (iOS Simulator)
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: fasting-app
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate Xcode project
+        run: brew install xcodegen && xcodegen generate
+      - name: Pick a simulator
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k in sorted(d, reverse=True) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')))")
+          echo "SIM_UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl list devices | grep "$UDID"
+      - name: Run user-flow tests
+        run: |
+          set -o pipefail
+          xcodebuild test \
+            -project Bloomfast.xcodeproj \
+            -scheme Bloomfast \
+            -destination "id=$SIM_UDID" \
+            -only-testing:BloomfastUITests \
+            -resultBundlePath UITests.xcresult \
+            CODE_SIGNING_ALLOWED=NO \
+            | tee ui.log | grep -E "error:|Test Case|Executed|\*\* (BUILD|TEST)" || true
+          grep -q "\*\* TEST SUCCEEDED \*\*" ui.log
+      - name: Export step screenshots
+        if: always()
+        run: |
+          mkdir -p ui-shots
+          xcrun xcresulttool export attachments --path UITests.xcresult --output-path ui-shots || true
+          python3 scripts/name_attachments.py ui-shots || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bloomfast-ui-test-steps
+          path: fasting-app/ui-shots/steps
 
   newest-xcode:
     # Since April 2026 App Store uploads must be built with the iOS 26 SDK (Xcode 26+).

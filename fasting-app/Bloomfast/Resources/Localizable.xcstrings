@@ -21,6 +21,16 @@
         }
       }
     },
+    "%@ is part of Premium. You can start with %@ for free.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ gehört zu Premium. Du kannst kostenlos mit %@ starten."
+          }
+        }
+      }
+    },
     "%@ left": {
       "localizations": {
         "de": {
@@ -337,6 +347,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Durchschnitt"
+          }
+        }
+      }
+    },
+    "Back": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zurück"
           }
         }
       }

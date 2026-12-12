@@ -13,3 +13,5 @@ xcuserdata/
 build.log
 __pycache__/
 screenshots/
+ui-shots/
+*.xcresult

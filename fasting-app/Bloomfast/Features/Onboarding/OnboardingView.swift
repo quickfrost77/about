@@ -5,6 +5,7 @@ import SwiftUI
 struct OnboardingView: View {
     enum Step: Int, CaseIterable { case welcome, lifeStage, cycle, goal, experience, safety, plan, reminders, paywall }
 
+    @Environment(StoreManager.self) private var store
     @AppStorage(SettingsKey.hasOnboarded) private var hasOnboarded = false
     @AppStorage(SettingsKey.selectedPlanID) private var selectedPlanID = FastingPlan.defaultPlan.id
     @AppStorage(SettingsKey.goal) private var storedGoal = FastingGoal.loseWeight.rawValue
@@ -39,10 +40,21 @@ struct OnboardingView: View {
     var body: some View {
         VStack(spacing: 0) {
             if step != .welcome && step != .paywall {
-                ProgressView(value: Double(step.rawValue), total: Double(Step.paywall.rawValue))
-                    .tint(Theme.accent)
-                    .padding(.horizontal, 24)
-                    .padding(.top, 12)
+                HStack(spacing: 12) {
+                    Button { back() } label: {
+                        Image(systemName: "chevron.left")
+                            .font(.body.weight(.semibold))
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .accessibilityLabel(Text("Back"))
+                    .accessibilityIdentifier("onboarding.back")
+                    ProgressView(value: Double(step.rawValue), total: Double(Step.paywall.rawValue))
+                        .tint(Theme.accent)
+                }
+                .padding(.leading, 12)
+                .padding(.trailing, 24)
+                .padding(.top, 4)
             }
             Group {
                 switch step {
@@ -98,7 +110,7 @@ struct OnboardingView: View {
 
     private var cycleStep: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("When did your last period start?").font(.largeTitle.bold()).padding(.top, 24)
+            Text("When did your last period start?").font(.largeTitle.bold()).padding(.top, 8)
             Text("We use it to estimate your cycle phase and suggest gentler fasts on harder days.")
                 .foregroundStyle(.secondary)
             ScrollView {
@@ -174,6 +186,13 @@ struct OnboardingView: View {
                 stat(value: String(localized: String.LocalizationValue(recommended.difficulty.label)), label: "level")
             }
             .card()
+            if recommended.isPremium && !store.isPremium {
+                Label("\(recommended.name) is part of Premium. You can start with \(FastingPlan.defaultPlan.name) for free.",
+                      systemImage: "crown")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.leading)
+            }
             if let note = adaptationNote {
                 Label(note, systemImage: "sparkles")
                     .font(.subheadline)
@@ -247,7 +266,7 @@ struct OnboardingView: View {
     private func question<Content: View>(_ title: LocalizedStringKey, subtitle: LocalizedStringKey? = nil,
                                          @ViewBuilder content: () -> Content, canContinue: () -> Bool) -> some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text(title).font(.largeTitle.bold()).padding(.top, 24)
+            Text(title).font(.largeTitle.bold()).padding(.top, 8)
             if let subtitle { Text(subtitle).foregroundStyle(.secondary) }
             ScrollView { VStack(spacing: 12) { content() } }
             Button("Continue") { next() }
@@ -262,7 +281,15 @@ struct OnboardingView: View {
         guard var nextStep = Step(rawValue: step.rawValue + 1) else { return finish() }
         // Only people with a regular cycle are asked for period dates.
         if nextStep == .cycle && lifeStage?.tracksCycle != true { nextStep = .goal }
+        // Someone who already pays (e.g. restarting onboarding) never sees the paywall again.
+        if nextStep == .paywall && store.isPremium { return finish() }
         step = nextStep
+    }
+
+    private func back() {
+        guard var previous = Step(rawValue: step.rawValue - 1) else { return }
+        if previous == .cycle && lifeStage?.tracksCycle != true { previous = .lifeStage }
+        step = previous
     }
 
     private func finish() {
@@ -302,6 +329,8 @@ private struct ChoiceRow: View {
             )
         }
         .buttonStyle(.plain)
+        // Read the choice once, without the decorative symbol and check-mark names.
+        .accessibilityLabel(Text(title))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
