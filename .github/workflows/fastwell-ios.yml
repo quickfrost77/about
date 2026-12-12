@@ -1,0 +1,50 @@
+name: Fastwell iOS
+
+on:
+  push:
+    paths:
+      - "fasting-app/**"
+      - ".github/workflows/fastwell-ios.yml"
+  pull_request:
+    paths:
+      - "fasting-app/**"
+  workflow_dispatch:
+
+jobs:
+  core-tests:
+    name: Core logic tests (Linux)
+    runs-on: ubuntu-latest
+    container: swift:6.0
+    defaults:
+      run:
+        working-directory: fasting-app
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test
+
+  ios:
+    name: Build app + widgets and run tests (iOS Simulator)
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: fasting-app
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check string catalog is complete
+        run: python3 scripts/build_catalog.py && git diff --exit-code Fastwell/Resources/Localizable.xcstrings
+      - name: Generate Xcode project
+        run: brew install xcodegen && xcodegen generate
+      - name: Pick a simulator
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k in sorted(d, reverse=True) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')))")
+          echo "SIM_UDID=$UDID" >> "$GITHUB_ENV"
+      - name: Build and test
+        run: |
+          set -o pipefail
+          xcodebuild test \
+            -project Fastwell.xcodeproj \
+            -scheme Fastwell \
+            -destination "id=$SIM_UDID" \
+            CODE_SIGNING_ALLOWED=NO \
+            | tee build.log | grep -E "error:|warning: .*(Fastwell|FastwellWidgets)/|Test Suite|Executed|\*\* (BUILD|TEST)" || true
+          grep -q "\*\* TEST SUCCEEDED \*\*" build.log

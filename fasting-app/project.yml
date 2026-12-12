@@ -1,0 +1,107 @@
+# XcodeGen spec. Generate the Xcode project with:
+#   brew install xcodegen && xcodegen generate && open Fastwell.xcodeproj
+# Before shipping, set DEVELOPMENT_TEAM and, if you change the bundle prefix,
+# update the App Group in AppConfig.appGroup, FastwellWidgets.swift and below.
+name: Fastwell
+options:
+  bundleIdPrefix: app.fastwell
+  deploymentTarget:
+    iOS: "17.0"
+  developmentLanguage: en
+  createIntermediateGroups: true
+  groupSortPosition: top
+
+settings:
+  base:
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
+    DEVELOPMENT_TEAM: ""
+    TARGETED_DEVICE_FAMILY: "1"
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+    SWIFT_EMIT_LOC_STRINGS: YES
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+
+targets:
+  Fastwell:
+    type: application
+    platform: iOS
+    sources:
+      - path: Fastwell
+        excludes:
+          - "**/*.storekit"
+      - path: Fastwell/Resources/Fastwell.storekit
+        buildPhase: none
+    info:
+      path: Fastwell/App/Info.plist
+      properties:
+        CFBundleDisplayName: Fastwell
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [en, de]
+        LSApplicationCategoryType: public.app-category.healthcare-fitness
+        UILaunchScreen:
+          UIColorName: AccentColor
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        NSSupportsLiveActivities: true
+        ITSAppUsesNonExemptEncryption: false
+        NSHealthShareUsageDescription: Fastwell reads your weight from Apple Health to show your progress alongside your fasts.
+        NSHealthUpdateUsageDescription: Fastwell saves the weight entries you log to Apple Health.
+        CFBundleURLTypes:
+          - CFBundleURLName: app.fastwell.ios
+            CFBundleURLSchemes: [fastwell]
+    entitlements:
+      path: Fastwell/App/Fastwell.entitlements
+      properties:
+        com.apple.developer.healthkit: true
+        com.apple.developer.healthkit.access: []
+        com.apple.security.application-groups: [group.app.fastwell]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.fastwell.ios
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+    dependencies:
+      - target: FastwellWidgets
+      - sdk: HealthKit.framework
+    scheme:
+      testTargets:
+        - FastwellTests
+      storeKitConfiguration: Fastwell/Resources/Fastwell.storekit
+      gatherCoverageData: true
+
+  FastwellWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - FastwellWidgets
+      - Fastwell/Core/FastRecord.swift
+      - Fastwell/Core/FastingEngine.swift
+      - Fastwell/Core/FastingStage.swift
+      - Fastwell/Shared
+      - Fastwell/Resources/Localizable.xcstrings
+    info:
+      path: FastwellWidgets/Info.plist
+      properties:
+        CFBundleDisplayName: Fastwell
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: FastwellWidgets/FastwellWidgets.entitlements
+      properties:
+        com.apple.security.application-groups: [group.app.fastwell]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.fastwell.ios.widgets
+        SKIP_INSTALL: YES
+
+  FastwellTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - FastwellTests
+    dependencies:
+      - target: Fastwell
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.fastwell.ios.tests
+        GENERATE_INFOPLIST_FILE: YES
