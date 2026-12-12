@@ -175,7 +175,7 @@ struct OnboardingView: View {
 
     private func stat(value: String, label: LocalizedStringKey) -> some View {
         VStack(spacing: 4) {
-            Text(value).font(.title3.bold())
+            Text(value).font(.title3.bold()).lineLimit(1).minimumScaleFactor(0.6)
             Text(label).font(.caption).foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity)

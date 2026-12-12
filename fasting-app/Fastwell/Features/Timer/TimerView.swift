@@ -167,7 +167,10 @@ struct TimerView: View {
 
     private var streakBadge: some View {
         let streak = FastingEngine.currentStreak(finished.map(\.record))
-        return Label("\(streak)", systemImage: "flame.fill")
+        return HStack(spacing: 4) {
+            Image(systemName: "flame.fill")
+            Text("\(streak)").monospacedDigit()
+        }
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(streak > 0 ? AnyShapeStyle(Theme.fastingGradient) : AnyShapeStyle(.secondary))
             .accessibilityLabel(Text("Current streak: \(streak) days"))
