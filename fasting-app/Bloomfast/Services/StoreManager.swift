@@ -35,8 +35,10 @@ final class StoreManager {
     init() {
         updatesTask = observeTransactionUpdates()
         Task {
-            await loadProducts()
+            // Entitlements are on-device and fast; check them before the network product fetch
+            // so a paying user never looks free on a slow or offline launch.
             await refreshEntitlements()
+            await loadProducts()
         }
     }
 
@@ -91,8 +93,9 @@ final class StoreManager {
     func refreshEntitlements() async {
         var active = Set<String>()
         for await result in Transaction.currentEntitlements {
+            // currentEntitlements already leaves out expired subscriptions and keeps those in a
+            // billing grace period, so expiry dates aren't checked again here.
             guard case .verified(let transaction) = result, transaction.revocationDate == nil else { continue }
-            if let expiration = transaction.expirationDate, expiration < Date() { continue }
             active.insert(transaction.productID)
         }
         purchasedProductIDs = active

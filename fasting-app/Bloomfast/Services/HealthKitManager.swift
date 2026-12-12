@@ -1,8 +1,8 @@
 import Foundation
 import HealthKit
 
-/// Writes weight entries to Apple Health, reads the latest weight back and, if the
-/// user turns on cycle sync, reads period days to estimate her cycle.
+/// Writes weight entries to Apple Health and, if the user turns on cycle sync,
+/// reads period days to estimate her cycle.
 /// HealthKit has no "fasting" sample type, so fasts stay in the app's own store.
 @MainActor
 final class HealthKitManager {
@@ -14,14 +14,16 @@ final class HealthKitManager {
 
     var isAvailable: Bool { HKHealthStore.isHealthDataAvailable() }
 
+    /// Asks to save weight. Returns whether saving is allowed: the request succeeding
+    /// doesn't mean she said yes.
     func requestAuthorization() async -> Bool {
         guard isAvailable else { return false }
         do {
-            try await store.requestAuthorization(toShare: [bodyMass], read: [bodyMass])
-            return true
+            try await store.requestAuthorization(toShare: [bodyMass], read: [])
         } catch {
             return false
         }
+        return store.authorizationStatus(for: bodyMass) == .sharingAuthorized
     }
 
     func saveWeight(kilograms: Double, date: Date) async {
@@ -29,17 +31,6 @@ final class HealthKitManager {
         let quantity = HKQuantity(unit: .gramUnit(with: .kilo), doubleValue: kilograms)
         let sample = HKQuantitySample(type: bodyMass, quantity: quantity, start: date, end: date)
         try? await store.save(sample)
-    }
-
-    func latestWeightKilograms() async -> Double? {
-        guard isAvailable else { return nil }
-        let descriptor = HKSampleQueryDescriptor(
-            predicates: [.quantitySample(type: bodyMass)],
-            sortDescriptors: [SortDescriptor(\.endDate, order: .reverse)],
-            limit: 1
-        )
-        guard let sample = try? await descriptor.result(for: store).first else { return nil }
-        return sample.quantity.doubleValue(for: .gramUnit(with: .kilo))
     }
 
     /// Read-only access to period data. Asked only when the user turns on cycle sync.

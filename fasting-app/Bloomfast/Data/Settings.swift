@@ -86,6 +86,8 @@ enum CycleSync {
         guard UserDefaults.standard.bool(forKey: SettingsKey.cycleHealthSync),
               let latest = await HealthKitManager.shared.latestCycle() else { return }
         var settings = CycleProfile.settings
+        // Never replace a newer date she entered herself with an older one from Health.
+        if let current = settings.lastPeriodStart, latest.start < current { return }
         settings.lastPeriodStart = latest.start
         if let length = latest.averageLength { settings.cycleLength = length }
         CycleProfile.settings = settings

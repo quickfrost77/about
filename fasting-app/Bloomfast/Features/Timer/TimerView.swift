@@ -22,10 +22,7 @@ struct TimerView: View {
     @State private var confirmEndEarly = false
     @State private var showPeriodSheet = false
 
-    private var plan: FastingPlan {
-        let candidate = FastingPlan.plan(withID: selectedPlanID) ?? .defaultPlan
-        return FreeTier.canUse(candidate, isPremium: store.isPremium) ? candidate : .defaultPlan
-    }
+    private var plan: FastingPlan { FreeTier.effectivePlan(selectedID: selectedPlanID, isPremium: store.isPremium) }
 
     private var lifeStage: LifeStage { LifeStage(rawValue: lifeStageRaw) ?? .notTracking }
 
@@ -92,7 +89,7 @@ struct TimerView: View {
             .sheet(isPresented: $showPeriodSheet) { PeriodDateSheet() }
             .sheet(item: Binding(get: { controller.justFinished }, set: { controller.justFinished = $0 })) { session in
                 FastSummaryView(session: session) {
-                    if controller.shouldRequestReview {
+                    if controller.consumeReviewRequest() {
                         Analytics.log(.reviewRequested)
                         requestReview()
                     }

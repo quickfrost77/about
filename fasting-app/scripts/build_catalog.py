@@ -11,6 +11,7 @@ EXTRA = [
     "Every fast counts. Try a slightly shorter goal next time if this felt hard.",
     "Get full access to every Premium feature.", "We'll send you a reminder.",
     "Your subscription starts unless you cancel.", "18:6, 20:4, OMAD and 36h plans", "Save %lld%%",
+    "7-day cycle forecast",
 ]
 DROP = {"Save %lld%", "%lld"}
 
@@ -375,6 +376,7 @@ DE = {
  "We keep daily fasts to 16 hours or less in perimenopause, when long fasts are often harder.": "In der Perimenopause halten wir tägliches Fasten bei höchstens 16 Stunden, weil langes Fasten dann oft schwerer fällt.",
  # QA fixes (Dec 2026)
  "Back": "Zurück",
+ "7-day cycle forecast": "7-Tage-Zyklusvorschau",
  "%@ is part of Premium. You can start with %@ for free.": "%@ gehört zu Premium. Du kannst kostenlos mit %@ starten.",
 }
 

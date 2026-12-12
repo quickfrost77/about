@@ -91,22 +91,34 @@ struct WeightView: View {
 private struct AddWeightView: View {
     let unit: WeightUnit
     let onSave: (Double, Date) -> Void
-    @State private var value: Double
+    // Text, not a number binding: a number field only updates when editing is committed,
+    // and the decimal keypad has no Return key, so Save could store the old value.
+    @State private var text: String
     @State private var date = Date()
     @Environment(\.dismiss) private var dismiss
 
     init(unit: WeightUnit, last: Double?, onSave: @escaping (Double, Date) -> Void) {
         self.unit = unit
         self.onSave = onSave
-        _value = State(initialValue: last ?? (unit == .kilograms ? 75 : 165))
+        let start = last ?? (unit == .kilograms ? 75 : 165)
+        _text = State(initialValue: start.formatted(.number.precision(.fractionLength(1)).grouping(.never)))
+    }
+
+    /// The typed weight, accepting "79.6" and "79,6" whatever the phone's region.
+    private var value: Double? {
+        // Weights never need thousands separators, so either mark is the decimal point.
+        let normalized = text.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: ".")
+        guard let parsed = Double(normalized), parsed > 0, parsed < 1_000 else { return nil }
+        return parsed
     }
 
     var body: some View {
         NavigationStack {
             Form {
                 HStack {
-                    TextField("Weight", value: $value, format: .number.precision(.fractionLength(1)))
+                    TextField("Weight", text: $text)
                         .keyboardType(.decimalPad)
+                        .accessibilityIdentifier("weight.field")
                         .font(.title.bold())
                     Text(unit.symbol).foregroundStyle(.secondary)
                 }
@@ -117,7 +129,12 @@ private struct AddWeightView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") { onSave(value, date); dismiss() }.disabled(value <= 0)
+                    Button("Save") {
+                        guard let value else { return }
+                        onSave(value, date)
+                        dismiss()
+                    }
+                    .disabled(value == nil)
                 }
             }
         }

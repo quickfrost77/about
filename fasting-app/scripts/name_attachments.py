@@ -39,8 +39,13 @@ def main(folder: str) -> None:
         if not source.exists():
             continue
         name = item.get("suggestedHumanReadableName") or item["exportedFileName"]
+        # Skip XCTest's internal per-tap records; keep screenshots, failure notes and recordings.
+        if name.startswith(("Synthesized Event", "UI Snapshot")):
+            continue
         # "onboarding-01-welcome_0_<UUID>.png" -> "onboarding-01-welcome.png"
         name = re.sub(r"_\d+_[0-9A-Fa-f-]{36}", "", name)
+        # GitHub artifacts refuse " : < > | * ? and line breaks in file names.
+        name = re.sub(r'[":<>|*?\r\n]', "_", name)
         if item.get("isAssociatedWithFailure"):
             name = "FAILURE-" + name
         test_name = re.sub(r"[^A-Za-z0-9_-]+", "-", (test or "unknown").split("/")[-1]).strip("-")

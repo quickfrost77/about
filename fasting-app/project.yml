@@ -50,7 +50,7 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSSupportsLiveActivities: true
         ITSAppUsesNonExemptEncryption: false
-        NSHealthShareUsageDescription: Bloomfast reads your weight to show your progress and, if you turn on cycle sync, your period dates to suggest fasts for each phase of your cycle. This data stays on your device.
+        NSHealthShareUsageDescription: If you turn on cycle sync, Bloomfast reads your period dates to suggest fasts for each phase of your cycle. This data stays on your device.
         NSHealthUpdateUsageDescription: Bloomfast saves the weight entries you log to Apple Health.
         CFBundleURLTypes:
           - CFBundleURLName: app.bloomfast.ios

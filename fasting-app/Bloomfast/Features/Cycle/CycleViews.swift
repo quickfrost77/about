@@ -97,6 +97,8 @@ struct CycleForecastStrip: View {
                 }
             }
             .blur(radius: isLocked ? 7 : 0)
+            // The blur only hides it visually; VoiceOver must not read the locked days either.
+            .accessibilityHidden(isLocked)
             .overlay {
                 if isLocked {
                     Button(action: onUnlock) {

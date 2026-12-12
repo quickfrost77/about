@@ -4,6 +4,13 @@ import ActivityKit
 enum LiveActivityManager {
     static func start(record: FastRecord, planName: String) {
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
+        // Already showing this exact fast: leave it, so re-applying settings doesn't flicker.
+        let current = Activity<FastingActivityAttributes>.activities
+        if current.count == 1, let activity = current.first, activity.activityState == .active,
+           activity.attributes.planName == planName,
+           activity.content.state.start == record.start, activity.content.state.goal == record.goalDate {
+            return
+        }
         endAll()
         let attributes = FastingActivityAttributes(planName: planName)
         let state = FastingActivityAttributes.ContentState(start: record.start, goal: record.goalDate)

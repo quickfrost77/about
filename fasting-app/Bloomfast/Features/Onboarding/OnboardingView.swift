@@ -6,6 +6,8 @@ struct OnboardingView: View {
     enum Step: Int, CaseIterable { case welcome, lifeStage, cycle, goal, experience, safety, plan, reminders, paywall }
 
     @Environment(StoreManager.self) private var store
+    @Environment(FastingController.self) private var controller
+    @Environment(AppRouter.self) private var router
     @AppStorage(SettingsKey.hasOnboarded) private var hasOnboarded = false
     @AppStorage(SettingsKey.selectedPlanID) private var selectedPlanID = FastingPlan.defaultPlan.id
     @AppStorage(SettingsKey.goal) private var storedGoal = FastingGoal.loseWeight.rawValue
@@ -296,6 +298,9 @@ struct OnboardingView: View {
         // Life stage is health-adjacent, so it is not sent to analytics.
         Analytics.log(.onboardingCompleted, ["goal": storedGoal, "plan": selectedPlanID])
         hasOnboarded = true
+        // Land on the Timer, even when onboarding was restarted from Me.
+        router.selectedTab = .timer
+        controller.publishSharedState(isPremium: store.isPremium)
     }
 }
 

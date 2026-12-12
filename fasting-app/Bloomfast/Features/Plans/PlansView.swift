@@ -3,6 +3,7 @@ import SwiftUI
 struct PlansView: View {
     @Environment(StoreManager.self) private var store
     @Environment(AppRouter.self) private var router
+    @Environment(FastingController.self) private var controller
     @Environment(\.dismiss) private var dismiss
     @AppStorage(SettingsKey.selectedPlanID) private var selectedPlanID = FastingPlan.defaultPlan.id
     @State private var customHours: Double = 15
@@ -55,7 +56,7 @@ struct PlansView: View {
                 Text(LocalizedStringKey(plan.summary)).font(.subheadline).foregroundStyle(.secondary)
             }
             Spacer()
-            if plan.id == selectedPlanID {
+            if plan.id == FreeTier.effectivePlan(selectedID: selectedPlanID, isPremium: store.isPremium).id {
                 Image(systemName: "checkmark.circle.fill").font(.title2).foregroundStyle(Theme.fastingGradient)
             }
         }
@@ -71,6 +72,7 @@ struct PlansView: View {
             return
         }
         selectedPlanID = plan.id
+        controller.publishSharedState(isPremium: store.isPremium)
         dismiss()
     }
 }

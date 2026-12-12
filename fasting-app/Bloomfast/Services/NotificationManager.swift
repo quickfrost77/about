@@ -44,11 +44,15 @@ enum NotificationManager {
         }
     }
 
+    /// Every ID `scheduleFast` can use. Removing them by name (not by looking up pending
+    /// requests first) keeps the removal in order with the adds that follow it, so
+    /// rescheduling after a start-time edit can't delete the new alerts.
+    private static var fastIDs: [String] {
+        [fastPrefix + "goal", fastPrefix + "half"] + FastingStage.allCases.map { fastPrefix + "stage.\($0.rawValue)" }
+    }
+
     static func cancelFast() {
-        center.getPendingNotificationRequests { requests in
-            let ids = requests.map(\.identifier).filter { $0.hasPrefix(fastPrefix) }
-            center.removePendingNotificationRequests(withIdentifiers: ids)
-        }
+        center.removePendingNotificationRequests(withIdentifiers: fastIDs)
     }
 
     /// Daily "time to start your fast" reminder at the end of the eating window.

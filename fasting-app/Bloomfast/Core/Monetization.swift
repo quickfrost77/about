@@ -64,6 +64,14 @@ public enum FreeTier {
         isPremium || !plan.isPremium
     }
 
+    /// The plan the app actually runs: her chosen plan, or the default free plan when
+    /// the chosen one is Premium and she isn't (never bought, or the subscription lapsed).
+    /// The Timer, the plan list and the widget all use this so they always agree.
+    public static func effectivePlan(selectedID: String?, isPremium: Bool) -> FastingPlan {
+        let chosen = selectedID.flatMap(FastingPlan.plan(withID:)) ?? .defaultPlan
+        return canUse(chosen, isPremium: isPremium) ? chosen : .defaultPlan
+    }
+
     public static func visibleRecords(_ records: [FastRecord], isPremium: Bool, calendar: Calendar = .current, now: Date = Date()) -> [FastRecord] {
         guard !isPremium else { return records }
         guard let cutoff = calendar.date(byAdding: .day, value: -historyDays, to: calendar.startOfDay(for: now)) else { return records }

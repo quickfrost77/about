@@ -151,6 +151,16 @@
         }
       }
     },
+    "7-day cycle forecast": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7-Tage-Zyklusvorschau"
+          }
+        }
+      }
+    },
     "A gentle start: fast overnight and skip late-night snacks.": {
       "localizations": {
         "de": {

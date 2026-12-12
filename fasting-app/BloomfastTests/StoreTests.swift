@@ -44,8 +44,9 @@ final class StoreTests: XCTestCase {
         XCTAssertTrue(store.isPremium)
 
         try session.expireSubscription(productIdentifier: ProductID.yearly)
-        await store.refreshEntitlements()
-        XCTAssertFalse(store.isPremium, "An expired subscription must lock Premium again")
+        // StoreKit applies the change a moment later; the app re-checks every time it opens.
+        let locked = await eventually { await store.refreshEntitlements(); return !store.isPremium }
+        XCTAssertTrue(locked, "An expired subscription must lock Premium again")
     }
 
     func testLifetimePurchaseUnlocksPremium() async throws {
@@ -64,8 +65,18 @@ final class StoreTests: XCTestCase {
 
         let transaction = try XCTUnwrap(session.allTransactions().first { $0.productIdentifier == ProductID.monthly })
         try session.refundTransaction(identifier: UInt(transaction.identifier))
-        await store.refreshEntitlements()
-        XCTAssertFalse(store.isPremium, "A refunded purchase must lock Premium again")
+        let locked = await eventually { await store.refreshEntitlements(); return !store.isPremium }
+        XCTAssertTrue(locked, "A refunded purchase must lock Premium again")
+    }
+
+    /// Re-checks `condition` for up to `seconds`, for StoreKit changes that land asynchronously.
+    private func eventually(seconds: Double = 20, _ condition: () async -> Bool) async -> Bool {
+        let deadline = Date().addingTimeInterval(seconds)
+        while Date() < deadline {
+            if await condition() { return true }
+            try? await Task.sleep(nanoseconds: 500_000_000)
+        }
+        return await condition()
     }
 }
 #endif

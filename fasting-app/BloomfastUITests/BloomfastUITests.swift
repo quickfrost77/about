@@ -249,6 +249,22 @@ final class BloomfastUITests: XCTestCase {
         XCTAssertTrue(hasText(app, "older fasts"), "Free users should see the history limit")
     }
 
+    /// A Premium user logs a weight: the typed value (not the pre-filled one) is saved.
+    @MainActor
+    func testLogWeight() throws {
+        let app = launch("progress")
+        tapRow(app, containing: "Weight")
+        tap(app.buttons["Add weight"])
+        let field = app.textFields["weight.field"]
+        tap(field)
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 8) + "78.4")
+        snap("weight-01-typed")
+        // Save straight from the keypad, without pressing Return first.
+        tap(app.buttons["Save"])
+        XCTAssertTrue(hasText(app, "78.4 kg"), "The typed weight should be saved")
+        snap("weight-02-saved")
+    }
+
     /// Someone who already pays and restarts onboarding is not shown the paywall again.
     @MainActor
     func testPremiumRestartSkipsPaywall() throws {

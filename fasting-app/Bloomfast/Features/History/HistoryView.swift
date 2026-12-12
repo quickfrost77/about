@@ -173,7 +173,7 @@ private struct EditFastView: View {
     var body: some View {
         NavigationStack {
             Form {
-                DatePicker("Start", selection: $session.start, in: ...Date())
+                DatePicker("Start", selection: $session.start, in: ...(session.end ?? Date()))
                 DatePicker("End", selection: Binding(get: { session.end ?? Date() }, set: { session.end = max($0, session.start) }),
                            in: session.start...Date())
                 Section("Note") {

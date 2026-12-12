@@ -15,7 +15,7 @@ Steps that need **your** accounts, Mac or money are marked 👤. Everything else
 ## Identifiers and capabilities 👤
 
 1. In Certificates, Identifiers & Profiles, create:
-   - App ID `app.bloomfast.ios` with **HealthKit** and **App Groups** (`group.app.bloomfast`). The app reads weight and menstrual flow and writes weight; no clinical records or background delivery needed.
+   - App ID `app.bloomfast.ios` with **HealthKit** and **App Groups** (`group.app.bloomfast`). The app writes weight and reads menstrual flow; no clinical records or background delivery needed.
    - App ID `app.bloomfast.ios.widgets` with **App Groups** (`group.app.bloomfast`)
    - App Group `group.app.bloomfast`
 2. If any of these IDs is taken, change the prefix in `project.yml`, `AppConfig.appGroup`, `BloomfastWidgets.swift` (`appGroup`) and `ProductID`.

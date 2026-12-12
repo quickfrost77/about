@@ -33,11 +33,20 @@ struct RootView: View {
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active else { return }
             controller.reloadActive()
-            controller.publishSharedState()
             Task {
                 await store.refreshEntitlements()
+                controller.publishSharedState(isPremium: store.isPremium)
                 if store.isPremium { await CycleSync.run() }
             }
+        }
+        .onChange(of: store.isPremium) { _, premium in
+            // Buying, a lapse or a refund changes which plan runs and what the widget shows.
+            controller.publishSharedState(isPremium: premium)
+            controller.applySettingsToActiveFast(isPremium: premium)
+        }
+        .onOpenURL { url in
+            // Widgets link to bloomfast://timer.
+            if url.host == "timer" { router.selectedTab = .timer }
         }
     }
 }

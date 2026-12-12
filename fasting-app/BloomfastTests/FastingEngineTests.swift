@@ -145,6 +145,17 @@ final class FastingEngineTests: XCTestCase {
         XCTAssertTrue(FreeTier.canUse(FastingPlan.plan(withID: "20-4")!, isPremium: true))
     }
 
+    func testEffectivePlanFallsBackForFreeUsers() {
+        // A free user whose saved plan is Premium (recommended in onboarding, or a lapsed
+        // subscription) runs 16:8 everywhere; buying again restores her choice.
+        XCTAssertEqual(FreeTier.effectivePlan(selectedID: "18-6", isPremium: false).id, "16-8")
+        XCTAssertEqual(FreeTier.effectivePlan(selectedID: "18-6", isPremium: true).id, "18-6")
+        XCTAssertEqual(FreeTier.effectivePlan(selectedID: "custom-15", isPremium: false).id, "16-8")
+        XCTAssertEqual(FreeTier.effectivePlan(selectedID: "14-10", isPremium: false).id, "14-10")
+        XCTAssertEqual(FreeTier.effectivePlan(selectedID: nil, isPremium: false).id, "16-8")
+        XCTAssertEqual(FreeTier.effectivePlan(selectedID: "nope", isPremium: true).id, "16-8")
+    }
+
     func testRecommendations() {
         XCTAssertEqual(PlanRecommender.recommend(goal: .loseWeight, experience: .experienced, cautions: [.pregnant]).id, "12-12")
         XCTAssertEqual(PlanRecommender.recommend(goal: .loseWeight, experience: .new, cautions: []).id, "14-10")

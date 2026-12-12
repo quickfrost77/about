@@ -4,6 +4,7 @@ import StoreKit
 struct ProfileView: View {
     @Environment(StoreManager.self) private var store
     @Environment(AppRouter.self) private var router
+    @Environment(FastingController.self) private var controller
     @Environment(\.openURL) private var openURL
     @Environment(\.requestReview) private var requestReview
 
@@ -54,7 +55,9 @@ struct ProfileView: View {
                         DatePicker("Time", selection: reminderTime, displayedComponents: .hourAndMinute)
                     }
                     PremiumToggle(title: "Body-stage alerts", isOn: $stageAlerts, source: "stage_alerts")
+                        .onChange(of: stageAlerts) { controller.applySettingsToActiveFast(isPremium: store.isPremium) }
                     PremiumToggle(title: "Lock Screen timer", isOn: $liveActivity, source: "live_activity")
+                        .onChange(of: liveActivity) { controller.applySettingsToActiveFast(isPremium: store.isPremium) }
                 }
 
                 Section("Health") {
@@ -64,6 +67,7 @@ struct ProfileView: View {
                     if HealthKitManager.shared.isAvailable {
                         PremiumToggle(title: "Sync weight with Apple Health", isOn: $healthSync, source: "health_sync")
                             .onChange(of: healthSync) { _, enabled in
+                                // Stays on only if she allowed Bloomfast to save weight in Health.
                                 if enabled { Task { healthSync = await HealthKitManager.shared.requestAuthorization() } }
                             }
                     }
