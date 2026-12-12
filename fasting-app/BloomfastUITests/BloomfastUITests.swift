@@ -243,6 +243,7 @@ final class BloomfastUITests: XCTestCase {
         snap("learn-01-article")
 
         tap(app.tabBars.buttons["Progress"])
+        _ = app.navigationBars["Progress"].waitForExistence(timeout: 5)
         snap("progress-01-free")
         // The history limit card is at the end of the list.
         for _ in 0..<3 { app.swipeUp() }
@@ -253,7 +254,9 @@ final class BloomfastUITests: XCTestCase {
     @MainActor
     func testLogWeight() throws {
         let app = launch("progress")
+        XCTAssertTrue(app.navigationBars["Progress"].waitForExistence(timeout: 10))
         tapRow(app, containing: "Weight")
+        XCTAssertTrue(app.navigationBars["Weight"].waitForExistence(timeout: 5))
         tap(app.buttons["Add weight"])
         let field = app.textFields["weight.field"]
         tap(field)
@@ -311,11 +314,23 @@ final class BloomfastUITests: XCTestCase {
     }
 
     /// Taps a list row by its text, whether SwiftUI exposes it as a button or a cell.
+    /// Scrolls down (up to three times) if the row isn't on screen yet: lists only create visible rows.
     @MainActor
     private func tapRow(_ app: XCUIApplication, containing text: String, file: StaticString = #filePath, line: UInt = #line) {
         let button = element(app.buttons, containing: text)
-        if button.waitForExistence(timeout: 10) { button.tap(); return }
-        tap(element(app.cells, containing: text), file: file, line: line)
+        let cell = element(app.cells, containing: text)
+        // A row under the translucent tab bar reports hittable, but a tap would hit the tab bar.
+        let tabBar = app.tabBars.firstMatch
+        func onScreen(_ row: XCUIElement) -> Bool {
+            row.exists && row.isHittable && (!tabBar.exists || row.frame.maxY < tabBar.frame.minY)
+        }
+        for attempt in 0...3 {
+            _ = button.waitForExistence(timeout: attempt == 0 ? 5 : 2)
+            if onScreen(button) { button.tap(); return }
+            if onScreen(cell) { cell.tap(); return }
+            if attempt < 3 { app.swipeUp() }
+        }
+        XCTFail("Missing row: \(text)", file: file, line: line)
     }
 
     @MainActor

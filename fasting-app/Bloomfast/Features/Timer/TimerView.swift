@@ -97,7 +97,8 @@ struct TimerView: View {
                 .presentationDetents([.large])
             }
             .confirmationDialog("End your fast early?", isPresented: $confirmEndEarly, titleVisibility: .visible) {
-                Button("End fast", role: .destructive) { controller.end() }
+                // Ending early saves the fast, so it isn't styled as destructive; discarding is.
+                Button("End fast") { controller.end() }
                 Button("Discard this fast", role: .destructive) { controller.cancelActive() }
                 Button("Keep going", role: .cancel) {}
             } message: {
