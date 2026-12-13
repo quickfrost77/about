@@ -7,8 +7,10 @@ Character limits: name 30, subtitle 30, keywords 100, promotional text 170 (all 
 ## English (US, UK, CA, AU)
 
 **Name (28):** `Bloomfast: Fasting for Women`
-**Subtitle (25):** `Cycle Syncing & Menopause`
-**Keywords (96):** `intermittent,16:8,perimenopause,hormone,period,female,timer,tracker,weight loss,luteal,omad,keto`
+**Subtitle (29):** `Perimenopause & Cycle Syncing`
+**Keywords (96):** `menopause,intermittent,hormone,period,pms,luteal,female,timer,tracker,weight,loss,16:8,omad,fast`
+
+Why (Sonar, US App Store, 13 Dec 2026; popularity / difficulty, 0–100): "intermittent fasting" 48/73 (too hard for a new app), "perimenopause" 28/17 (top result has no ratings: winnable), "menopause" 28/18 (9 of the top 10 titles use it), "cycle syncing" 27/38 (winnable), "fasting for women" 7/17 (easy but almost no searches). So the subtitle targets perimenopause and cycle syncing, and "menopause" goes in the keyword field. "keto" was dropped: the app has no keto feature and Apple can reject irrelevant keywords. Of the top 30 US results for "fasting for women", only BodyFast and WeFast have more than 15 ratings, and none names perimenopause or menopause.
 
 **Promotional text (164):**
 > New: gentler fasts on harder days. Bloomfast reads your cycle phase or life stage and suggests today's fast, never more than your plan. Try Premium free for 7 days.
@@ -58,7 +60,9 @@ Character limits: name 30, subtitle 30, keywords 100, promotional text 170 (all 
 
 **Name (28):** `Bloomfast: Fasten für Frauen`
 **Subtitle (30):** `Intervallfasten & Wechseljahre`
-**Keywords (92):** `16:8,zyklus,perimenopause,hormone,periode,abnehmen,timer,menstruation,menopause,omad,tracker`
+**Keywords (96):** `zyklus,periode,menstruation,perimenopause,menopause,hormone,pms,abnehmen,16:8,timer,tracker,omad`
+
+German search volumes weren't available from Sonar's free tier; this rests on the German results: most fasting apps there have under 100 ratings (FastEasy 2,881 is the exception), five use "Intervallfasten für Frauen", and none names Wechseljahre. Re-check intervallfasten, fasten für frauen and wechseljahre with a Sonar account before launch.
 
 **Promotional text (162):**
 > Neu: sanfteres Fasten an schwereren Tagen. Bloomfast erkennt deine Zyklusphase oder Lebensphase und schlägt dein heutiges Fasten vor. Teste Premium 7 Tage gratis.
