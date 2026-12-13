@@ -122,9 +122,25 @@ jobs:
             -scheme Bloomfast \
             -configuration Release \
             -destination "generic/platform=iOS" \
+            -derivedDataPath release \
             CODE_SIGNING_ALLOWED=NO \
             | tee build.log | grep -E "error:|\*\* BUILD" || true
           grep -q "\*\* BUILD SUCCEEDED \*\*" build.log
+      - name: Check what App Store Connect will read from the bundle
+        run: |
+          APP=release/Build/Products/Release-iphoneos/Bloomfast.app
+          WIDGET=$APP/PlugIns/BloomfastWidgets.appex
+          WANT_VERSION=$(grep -E '^ +MARKETING_VERSION:' project.yml | sed -E 's/.*"(.*)"/\1/')
+          WANT_BUILD=$(grep -E '^ +CURRENT_PROJECT_VERSION:' project.yml | sed -E 's/.*"(.*)"/\1/')
+          for B in "$APP" "$WIDGET"; do
+            V=$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" "$B/Info.plist")
+            N=$(/usr/libexec/PlistBuddy -c "Print CFBundleVersion" "$B/Info.plist")
+            echo "$(basename "$B"): $V ($N)"
+            test "$V" = "$WANT_VERSION" && test "$N" = "$WANT_BUILD"
+            test -f "$B/PrivacyInfo.xcprivacy" || { echo "missing privacy manifest in $B"; exit 1; }
+          done
+          echo "German permission texts:"; ls "$APP/de.lproj"
+          grep -q . "$APP/de.lproj/InfoPlist.strings"
 
   screenshots:
     name: Capture screenshots (iOS Simulator)

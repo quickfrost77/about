@@ -14,6 +14,7 @@ struct LearnView: View {
                                 .foregroundStyle(.white)
                                 .frame(width: 32, height: 32)
                                 .background(Theme.color(for: phase).gradient, in: Circle())
+                                .accessibilityHidden(true)
                             VStack(alignment: .leading, spacing: 4) {
                                 HStack {
                                     Text(LocalizedStringKey(phase.title)).font(.headline)
@@ -24,6 +25,7 @@ struct LearnView: View {
                             }
                         }
                         .padding(.vertical, 4)
+                        .accessibilityElement(children: .combine)
                     }
                 } header: {
                     Text("Your cycle")
@@ -41,13 +43,14 @@ struct LearnView: View {
                     }
                 }
 
-                Section("Body stages") {
+                Section {
                     ForEach(FastingStage.allCases) { stage in
                         HStack(alignment: .top, spacing: 14) {
                             Image(systemName: stage.symbol)
                                 .font(.title3)
                                 .frame(width: 32)
                                 .foregroundStyle(Theme.fastingGradient)
+                                .accessibilityHidden(true)
                             VStack(alignment: .leading, spacing: 4) {
                                 HStack {
                                     Text(LocalizedStringKey(stage.title)).font(.headline)
@@ -58,7 +61,22 @@ struct LearnView: View {
                             }
                         }
                         .padding(.vertical, 4)
+                        .accessibilityElement(children: .combine)
                     }
+                } header: {
+                    Text("Body stages")
+                } footer: {
+                    Text("Timings are typical and vary from person to person. See Sources below.")
+                }
+
+                Section {
+                    ForEach(HealthSource.all) { source in
+                        SourceLink(source: source)
+                    }
+                } header: {
+                    Text("Sources")
+                } footer: {
+                    Text("Bloomfast's guidance is based on these public health sources and research reviews. Research on fasting in women is still limited.")
                 }
 
                 Section {
@@ -131,11 +149,19 @@ private struct ArticleView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                Image(systemName: article.symbol).font(.system(size: 40)).foregroundStyle(Theme.fastingGradient)
-                Text(LocalizedStringKey(article.title)).font(.largeTitle.bold())
+                Image(systemName: article.symbol).font(.largeTitle).foregroundStyle(Theme.fastingGradient)
+                    .accessibilityHidden(true)
+                Text(LocalizedStringKey(article.title)).font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
                 ForEach(article.paragraphs, id: \.self) { paragraph in
                     Text(LocalizedStringKey(paragraph)).font(.body)
                 }
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("Sources").font(.headline).accessibilityAddTraits(.isHeader)
+                    ForEach(HealthSource.forArticle(article.id)) { source in
+                        SourceLink(source: source)
+                    }
+                }
+                .padding(.top, 8)
             }
             .padding(24)
             .frame(maxWidth: .infinity, alignment: .leading)

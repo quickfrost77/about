@@ -12,6 +12,8 @@ EXTRA = [
     "Get full access to every Premium feature.", "We'll send you a reminder.",
     "Your subscription starts unless you cancel.", "18:6, 20:4, OMAD and 36h plans", "Save %lld%%",
     "7-day cycle forecast",
+    # HistoryView.dayUnit picks one of these by count.
+    "day", "days",
 ]
 DROP = {"Save %lld%", "%lld"}
 
@@ -378,7 +380,71 @@ DE = {
  "Back": "Zurück",
  "7-day cycle forecast": "7-Tage-Zyklusvorschau",
  "%@ is part of Premium. You can start with %@ for free.": "%@ gehört zu Premium. Du kannst kostenlos mit %@ starten.",
+ # Plugin review fixes (Dec 2026): paywall, onboarding, sources, safety
+ "%@ free trial · %@ per week": "%1$@ gratis testen · %2$@ pro Woche",
+ "%@ per %@. Renews automatically.": "%1$@ pro %2$@. Verlängert sich automatisch.",
+ "A health condition applies to me": "Eine gesundheitliche Einschränkung betrifft mich",
+ "A longer daily fast for experienced fasters.": "Längeres tägliches Fasten für Erfahrene.",
+ "A steady routine after menopause": "Eine feste Routine nach der Menopause",
+ "Apple Health access is off": "Kein Zugriff auf Apple Health",
+ "Bloomfast's guidance is based on these public health sources and research reviews. Research on fasting in women is still limited.": "Die Hinweise in Bloomfast beruhen auf diesen öffentlichen Gesundheitsquellen und Forschungsübersichten. Zum Fasten bei Frauen gibt es bisher wenig Forschung.",
+ "Cancel anytime in Settings at least 24 hours before the trial ends.": "Jederzeit in den Einstellungen kündbar, spätestens 24 Stunden vor Ende des Testzeitraums.",
+ "Cancel anytime in Settings.": "Jederzeit in den Einstellungen kündbar.",
+ "Check with your doctor first": "Sprich zuerst mit deiner Ärztin oder deinem Arzt",
+ "day": "Tag",
+ "Delete this fast?": "Diese Fastenzeit löschen?",
+ "Edit this fast": "Diese Fastenzeit bearbeiten",
+ "Ended early": "Vorzeitig beendet",
+ "Every plan, body-stage alerts and insights that keep you on track.": "Alle Pläne, Hinweise zu Körperphasen und Auswertungen, die dich auf Kurs halten.",
+ "Fast length": "Fastendauer",
+ "Fasting that fits perimenopause": "Fasten, das zur Perimenopause passt",
+ "For example pregnancy, diabetes or a history of eating disorders. Bloomfast then asks you to check with your doctor before fasts longer than 14 hours.": "Zum Beispiel Schwangerschaft, Diabetes oder eine frühere Essstörung. Bloomfast bittet dich dann, vor Fastenzeiten über 14 Stunden ärztlichen Rat einzuholen.",
+ "I've checked with my doctor": "Ich habe ärztlichen Rat eingeholt",
+ "Keep your full history": "Behalte deinen ganzen Verlauf",
+ "No fast running": "Kein laufendes Fasten",
+ "No payment today. Free until %@, then %@ per %@.": "Heute keine Zahlung. Gratis bis %1$@, danach %2$@ pro %3$@.",
+ "Notifications are off": "Mitteilungen sind aus",
+ "Open Settings": "Einstellungen öffnen",
+ "Opens in Safari": "Öffnet in Safari",
+ "Plan your fasts around your cycle": "Plane dein Fasten rund um deinen Zyklus",
+ "Premium includes": "Premium enthält",
+ "Restart": "Neu starten",
+ "Restart onboarding?": "Einführung neu starten?",
+ "See all %lld features": "Alle %lld Funktionen ansehen",
+ "See your next 7 days": "Sieh deine nächsten 7 Tage",
+ "See your trends and streaks": "Sieh deine Trends und Serien",
+ "See your weight trend next to your fasts, with each entry saved to Apple Health.": "Sieh deinen Gewichtsverlauf neben deinen Fastenzeiten. Jeder Eintrag wird in Apple Health gespeichert.",
+ "Sources": "Quellen",
+ "Subscribe for %@ per %@": "Für %1$@ pro %2$@ abonnieren",
+ "This can't be undone.": "Das kann nicht rückgängig gemacht werden.",
+ "Timings are typical and vary from person to person. See Sources below.": "Die Zeiten sind typische Werte und von Person zu Person verschieden. Siehe Quellen unten.",
+ "To get reminders, allow notifications for Bloomfast in Settings.": "Um Erinnerungen zu bekommen, erlaube Mitteilungen für Bloomfast in den Einstellungen.",
+ "To save your weight in Apple Health, open the Health app, tap your profile picture, then Apps → Bloomfast, and allow Weight.": "Um dein Gewicht in Apple Health zu speichern, öffne die Health-App, tippe auf dein Profilbild, dann auf Apps → Bloomfast, und erlaube Gewicht.",
+ "Track your weight trend": "Verfolge deinen Gewichtsverlauf",
+ "Turn on notifications for Bloomfast in Settings and we'll remind you before the trial ends.": "Schalte Mitteilungen für Bloomfast in den Einstellungen ein, dann erinnern wir dich vor Ende des Testzeitraums.",
+ "Unlock your %@ plan": "Schalte deinen %@-Plan frei",
+ "Waiting for approval": "Warten auf Bestätigung",
+ "You told us a health condition applies to you. Please talk to your doctor before fasting longer than 14 hours.": "Du hast angegeben, dass dich eine gesundheitliche Einschränkung betrifft. Bitte sprich mit deiner Ärztin oder deinem Arzt, bevor du länger als 14 Stunden fastest.",
+ "Your fasts stay. You'll answer a few questions again and can pick a new plan.": "Deine Fastenzeiten bleiben erhalten. Du beantwortest ein paar Fragen erneut und kannst einen neuen Plan wählen.",
+ "Your purchase is waiting for approval. Premium unlocks as soon as it's confirmed.": "Dein Kauf wartet auf Bestätigung. Premium wird freigeschaltet, sobald er bestätigt ist.",
 }
+
+# Strings whose wording depends on a count ("1 day" vs "2 days"). English and German
+# both have just "one" and "other" forms. Values: language -> (one, other).
+PLURALS = {
+ "%lld older fasts": {"en": ("%lld older fast", "%lld older fasts"),
+                      "de": ("%lld ältere Fastenzeit", "%lld ältere Fastenzeiten")},
+ "Current streak: %lld days": {"en": ("Current streak: %lld day", "Current streak: %lld days"),
+                               "de": ("Aktuelle Serie: %lld Tag", "Aktuelle Serie: %lld Tage")},
+ "Streak: %lld days": {"en": ("Streak: %lld day", "Streak: %lld days"),
+                       "de": ("Serie: %lld Tag", "Serie: %lld Tage")},
+}
+
+def plural_unit(one, other):
+    return {"variations": {"plural": {
+        "one": {"stringUnit": {"state": "translated", "value": one}},
+        "other": {"stringUnit": {"state": "translated", "value": other}},
+    }}}
 
 def main():
     keys = sorted((set(collect()) | set(EXTRA)) - DROP)
@@ -386,7 +452,9 @@ def main():
     missing = []
     for key in keys:
         entry = {}
-        if key in DE:
+        if key in PLURALS:
+            entry["localizations"] = {lang: plural_unit(*forms) for lang, forms in PLURALS[key].items()}
+        elif key in DE:
             entry["localizations"] = {"de": {"stringUnit": {"state": "translated", "value": DE[key]}}}
         else:
             missing.append(key)

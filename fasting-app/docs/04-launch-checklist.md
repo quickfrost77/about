@@ -10,7 +10,7 @@ Steps that need **your** accounts, Mac or money are marked 👤. Everything else
 - [ ] Set up a support mailbox and replace `support@bloomfast.app` in `Bloomfast/Data/Settings.swift` and `legal/*.html`.
 - [ ] Register `bloomfast.app` (it looked free in December 2026), then update `AppConfig.privacyURL`, `termsURL` and the support email.
 - [ ] Do a trademark search for "Bloomfast" (USPTO, and EUIPO/DPMA for Germany) before spending on marketing. My web search found no conflict, but that isn't a legal clearance.
-- [ ] Create a free **TelemetryDeck** account, add an app, and paste its App ID into `AppConfig.telemetryDeckAppID` in `Bloomfast/Data/Settings.swift`. Leave it empty to ship with no analytics; then answer "Data Not Collected" in App Privacy.
+- [ ] Create a free **TelemetryDeck** account, add an app, and paste its App ID into `AppConfig.telemetryDeckAppID` in `Bloomfast/Data/Settings.swift`. While it's empty no events are sent, but the App Privacy answers stay the same (see `03-app-store-listing.md`).
 
 ## Identifiers and capabilities 👤
 
@@ -20,6 +20,10 @@ Steps that need **your** accounts, Mac or money are marked 👤. Everything else
    - App Group `group.app.bloomfast`
 2. If any of these IDs is taken, change the prefix in `project.yml`, `AppConfig.appGroup`, `BloomfastWidgets.swift` (`appGroup`) and `ProductID`.
 3. Put your Team ID in `DEVELOPMENT_TEAM` in `project.yml`.
+
+## Version numbers
+
+`MARKETING_VERSION` (1.0.0) and `CURRENT_PROJECT_VERSION` (1) in `project.yml` are the only place to change them; both the app and the widget read them. Raise `CURRENT_PROJECT_VERSION` before every upload. CI checks that the built app and widget carry these numbers and a privacy manifest each.
 
 ## Build 👤 (Mac with Xcode 26+)
 
@@ -43,9 +47,12 @@ open Bloomfast.xcodeproj
   - `app.bloomfast.premium.monthly`: 1 month, level 2, $9.99
   - Localise the group's display name and each product's name and description in English and German
   - Set the per-country prices from `02-monetization-strategy.md`
-- [ ] **In-App Purchases** → non-consumable `app.bloomfast.premium.lifetime`, $99.99, Family Sharing on.
+- [ ] **In-App Purchases** → non-consumable `app.bloomfast.premium.lifetime`, $99.99.
+- [ ] **Family Sharing: leave it off** for all three products at launch. It can be switched on later but never off again, so turn it on only once you know it doesn't eat into purchases.
+- [ ] **Billing Grace Period: turn it on** (App Store Connect → the app → Subscriptions → Billing Grace Period). Subscribers whose card fails keep Premium while Apple retries; the app already honours it.
+- [ ] Once the app record exists, copy its **Apple ID** (App Information) into `AppConfig.appStoreID` in `Bloomfast/Data/Settings.swift`. That shows "Rate Bloomfast" in Me, linked to the App Store review page.
 - [ ] Fill in the listing, keywords, screenshots and review notes from `03-app-store-listing.md`, in English and German.
-- [ ] App Privacy: Device ID and Product Interaction, both "not linked" and "not used for tracking", purpose Analytics (see `03-app-store-listing.md`). Use "Data Not Collected" only if you leave the TelemetryDeck App ID empty. Privacy Policy URL: the GitHub Pages URL in `AppConfig.privacyURL`. It goes live once this branch is merged to `main`.
+- [ ] App Privacy: Device ID, Product Interaction and Purchase History, all "not linked" and "not used for tracking", purpose Analytics (see `03-app-store-listing.md`). Privacy Policy URL: the GitHub Pages URL in `AppConfig.privacyURL`. It goes live once this branch is merged to `main`.
 - [ ] Support URL (required): https://quickfrost77.github.io/about/fasting-app/legal/support.html (FAQ on cancelling, restoring, refunds, cycle sync, safety).
 - [ ] Age rating, category and pricing (app: Free).
 - [ ] Availability: **all countries**. Marketing focuses on Tier-1 and Tier-2, but the reach costs nothing.

@@ -17,16 +17,24 @@ final class StoreManager {
 
     @ObservationIgnored private var updatesTask: Task<Void, Never>?
 
-    var isPremium: Bool { debugPremium ?? !purchasedProductIDs.isEmpty }
-
-    /// Debug-only overrides used by screenshot mode (see ScreenshotMode.swift).
+    #if DEBUG
+    /// Debug-only overrides used by screenshot mode and UI tests (see ScreenshotMode.swift).
     var debugPremium: Bool?
     var debugOptions: [PaywallOption]?
+
+    var isPremium: Bool { debugPremium ?? !purchasedProductIDs.isEmpty }
 
     /// What the paywall shows: real App Store products, or sample data in screenshot mode.
     var paywallOptions: [PaywallOption] {
         debugOptions ?? products.map { PaywallOption(product: $0, hasTrial: hasFreeTrial($0)) }
     }
+    #else
+    var isPremium: Bool { !purchasedProductIDs.isEmpty }
+
+    var paywallOptions: [PaywallOption] {
+        products.map { PaywallOption(product: $0, hasTrial: hasFreeTrial($0)) }
+    }
+    #endif
 
     var yearly: Product? { products.first { $0.id == ProductID.yearly } }
     var monthly: Product? { products.first { $0.id == ProductID.monthly } }
@@ -50,33 +58,39 @@ final class StoreManager {
         defer { isLoadingProducts = false }
         do {
             let loaded = try await Product.products(for: ProductID.all)
-            products = loaded.sorted { ProductID.sortIndex($0.id) < ProductID.sortIndex($1.id) }
-            loadError = products.isEmpty ? String(localized: "Plans are unavailable right now. Please try again later.") : nil
-            for product in products {
+            // Check trial eligibility before publishing the products, so the paywall never
+            // flashes a no-trial version (and a different button) while this resolves.
+            for product in loaded {
                 if let subscription = product.subscription {
                     introOfferEligibility[product.id] = await subscription.isEligibleForIntroOffer
                 }
             }
+            products = loaded.sorted { ProductID.sortIndex($0.id) < ProductID.sortIndex($1.id) }
+            loadError = products.isEmpty ? String(localized: "Plans are unavailable right now. Please try again later.") : nil
         } catch {
             loadError = String(localized: "Couldn't reach the App Store. Check your connection and try again.")
             Analytics.log(.productsFailed, ["error": error.localizedDescription])
         }
     }
 
-    func purchase(_ product: Product) async throws -> PurchaseOutcome {
-        Analytics.log(.purchaseStarted, ["product": product.id])
+    /// `source` is where the paywall was opened (onboarding, cycle_forecast, ...) so the
+    /// funnel can be read per entry point.
+    func purchase(_ product: Product, source: String = "unknown") async throws -> PurchaseOutcome {
+        let info = ["product": product.id, "source": source, "trial": hasFreeTrial(product) ? "yes" : "no"]
+        Analytics.log(.purchaseStarted, info)
         let result = try await product.purchase()
         switch result {
         case .success(let verification):
             let transaction = try checkVerified(verification)
             await transaction.finish()
             await refreshEntitlements()
-            Analytics.log(.purchaseCompleted, ["product": product.id])
+            Analytics.log(.purchaseCompleted, info)
             return .purchased
         case .pending:
+            Analytics.log(.purchasePending, info)
             return .pending
         case .userCancelled:
-            Analytics.log(.purchaseCancelled, ["product": product.id])
+            Analytics.log(.purchaseCancelled, info)
             return .cancelled
         @unknown default:
             return .cancelled
@@ -139,10 +153,14 @@ struct PaywallOption: Identifiable, Equatable {
     let period: String?
     let weeklyPrice: String?
     let trialLength: String?
+    /// Length of the free trial in days, for the dated trial line and the reminder.
+    let trialDays: Int?
     let hasTrial: Bool
 
+    var isSubscription: Bool { period != nil }
+
     init(id: String, name: String, price: String, priceValue: Decimal, period: String?,
-         weeklyPrice: String?, trialLength: String?, hasTrial: Bool) {
+         weeklyPrice: String?, trialLength: String?, trialDays: Int?, hasTrial: Bool) {
         self.id = id
         self.name = name
         self.price = price
@@ -150,6 +168,7 @@ struct PaywallOption: Identifiable, Equatable {
         self.period = period
         self.weeklyPrice = weeklyPrice
         self.trialLength = trialLength
+        self.trialDays = trialDays
         self.hasTrial = hasTrial
     }
 
@@ -159,17 +178,17 @@ struct PaywallOption: Identifiable, Equatable {
         self.init(id: product.id, name: product.displayName, price: product.displayPrice, priceValue: product.price,
                   period: product.subscription == nil ? nil : product.periodLabel,
                   weeklyPrice: isMonthly ? nil : product.weeklyEquivalent,
-                  trialLength: product.trialLength, hasTrial: hasTrial)
+                  trialLength: product.trialLength, trialDays: product.trialDays, hasTrial: hasTrial)
     }
 
     /// US prices from docs/02-monetization-strategy.md.
     static let samples: [PaywallOption] = [
         PaywallOption(id: ProductID.yearly, name: "Yearly", price: "$49.99", priceValue: 49.99, period: String(localized: "year"),
-                      weeklyPrice: "$0.96", trialLength: String(localized: "\(Int(7))-day"), hasTrial: true),
+                      weeklyPrice: "$0.96", trialLength: String(localized: "\(Int(7))-day"), trialDays: 7, hasTrial: true),
         PaywallOption(id: ProductID.monthly, name: "Monthly", price: "$9.99", priceValue: 9.99, period: String(localized: "month"),
-                      weeklyPrice: nil, trialLength: nil, hasTrial: false),
+                      weeklyPrice: nil, trialLength: nil, trialDays: nil, hasTrial: false),
         PaywallOption(id: ProductID.lifetime, name: "Lifetime", price: "$99.99", priceValue: 99.99, period: nil,
-                      weeklyPrice: nil, trialLength: nil, hasTrial: false),
+                      weeklyPrice: nil, trialLength: nil, trialDays: nil, hasTrial: false),
     ]
 }
 
@@ -200,6 +219,21 @@ extension Product {
         }
         guard weeks > 0 else { return nil }
         return (price / weeks).formatted(priceFormatStyle)
+    }
+
+    var trialDays: Int? {
+        guard let offer = subscription?.introductoryOffer, offer.paymentMode == .freeTrial else { return nil }
+        let value = offer.period.value
+        switch offer.period.unit {
+        case .day: return value
+        case .week: return value * 7
+        case .month, .year:
+            let now = Date()
+            let component: Calendar.Component = offer.period.unit == .month ? .month : .year
+            guard let end = Calendar.current.date(byAdding: component, value: value, to: now) else { return nil }
+            return Calendar.current.dateComponents([.day], from: now, to: end).day
+        @unknown default: return nil
+        }
     }
 
     var trialLength: String? {

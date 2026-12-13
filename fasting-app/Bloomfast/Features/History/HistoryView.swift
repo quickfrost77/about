@@ -28,6 +28,23 @@ struct HistoryView: View {
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
 
+                if !store.isPremium {
+                    Section {
+                        Button { router.showPaywall(from: "insights") } label: {
+                            HStack(spacing: 10) {
+                                Label("Unlock averages, best streaks and goal success", systemImage: "lock.fill")
+                                    .font(.subheadline.weight(.medium))
+                                    .foregroundStyle(.primary)
+                                    .multilineTextAlignment(.leading)
+                                Spacer(minLength: 4)
+                                PremiumBadge()
+                                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+                                    .accessibilityHidden(true)
+                            }
+                        }
+                    }
+                }
+
                 Section("Last 7 days") { WeeklyChart(totals: FastingEngine.dailyTotals(records, days: 7), goal: sessions.first?.goalHours ?? 16) }
 
                 if store.isPremium {
@@ -46,9 +63,12 @@ struct HistoryView: View {
                                                description: Text("Finished fasts will appear here."))
                     }
                     ForEach(visibleSessions) { session in
-                        FastRow(session: session)
-                            .contentShape(Rectangle())
-                            .onTapGesture { editing = session }
+                        Button { editing = session } label: {
+                            FastRow(session: session)
+                                .foregroundStyle(.primary)
+                                .contentShape(Rectangle())
+                        }
+                        .accessibilityHint(Text("Edit this fast"))
                     }
                     .onDelete { offsets in
                         offsets.map { visibleSessions[$0] }.forEach(controller.delete)
@@ -56,7 +76,7 @@ struct HistoryView: View {
                     if hiddenCount > 0 {
                         PremiumLockedCard(title: "\(hiddenCount) older fasts",
                                           message: "Free accounts show the last 7 days. Premium keeps your full history.",
-                                          source: "history_locked")
+                                          source: "history_locked", grouped: true)
                             .listRowInsets(EdgeInsets())
                             .listRowBackground(Color.clear)
                     }
@@ -70,31 +90,21 @@ struct HistoryView: View {
     private var statsGrid: some View {
         VStack(spacing: 12) {
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
-                StatTile(title: "Current streak", value: "\(stats.currentStreak)", unit: "days", symbol: "flame.fill")
+                StatTile(title: "Current streak", value: "\(stats.currentStreak)", unit: dayUnit(stats.currentStreak), symbol: "flame.fill")
                 StatTile(title: "Fasts", value: "\(stats.totalFasts)", unit: "total", symbol: "checkmark.circle")
                 if store.isPremium {
                     StatTile(title: "Average", value: stats.averageHours.formatted(.number.precision(.fractionLength(1))), unit: "hours", symbol: "clock")
                     StatTile(title: "Longest", value: stats.longestHours.formatted(.number.precision(.fractionLength(1))), unit: "hours", symbol: "trophy")
                     StatTile(title: "Goal success", value: stats.completionRate.formatted(.percent.precision(.fractionLength(0))), unit: "", symbol: "target")
-                    StatTile(title: "Best streak", value: "\(stats.longestStreak)", unit: "days", symbol: "star")
+                    StatTile(title: "Best streak", value: "\(stats.longestStreak)", unit: dayUnit(stats.longestStreak), symbol: "star")
                 }
-            }
-            if !store.isPremium {
-                Button { router.showPaywall(from: "insights") } label: {
-                    HStack {
-                        Image(systemName: "lock.fill")
-                        Text("Unlock averages, best streaks and goal success")
-                            .font(.subheadline.weight(.medium))
-                            .multilineTextAlignment(.leading)
-                        Spacer()
-                        PremiumBadge()
-                    }
-                    .card()
-                }
-                .buttonStyle(.plain)
             }
         }
     }
+
+    /// "day" or "days". English and German (the app's two languages) both use the
+    /// singular only for exactly one.
+    private func dayUnit(_ count: Int) -> LocalizedStringKey { count == 1 ? "day" : "days" }
 }
 
 private struct StatTile: View {
@@ -111,7 +121,8 @@ private struct StatTile: View {
                 Text(unit).font(.caption).foregroundStyle(.secondary)
             }
         }
-        .card()
+        .card(grouped: true)
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -151,6 +162,7 @@ private struct FastRow: View {
         HStack(spacing: 12) {
             Image(systemName: record.reachedGoal ? "checkmark.circle.fill" : "circle.dashed")
                 .font(.title2)
+                .accessibilityLabel(record.reachedGoal ? Text("Goal reached") : Text("Ended early"))
                 .foregroundStyle(record.reachedGoal ? AnyShapeStyle(Theme.fastingGradient) : AnyShapeStyle(.secondary))
             VStack(alignment: .leading, spacing: 2) {
                 Text(record.start.formatted(.dateTime.weekday(.wide).day().month())).font(.headline)
@@ -164,38 +176,68 @@ private struct FastRow: View {
     }
 }
 
+/// Changes are kept as a draft and only saved with Save, so swiping the sheet away or
+/// tapping Cancel leaves the fast as it was.
 private struct EditFastView: View {
-    @Bindable var session: FastSession
+    let session: FastSession
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
     @Environment(FastingController.self) private var controller
 
+    @State private var start: Date
+    @State private var end: Date
+    @State private var note: String
+    @State private var confirmDelete = false
+
+    init(session: FastSession) {
+        self.session = session
+        _start = State(initialValue: session.start)
+        _end = State(initialValue: session.end ?? Date())
+        _note = State(initialValue: session.note ?? "")
+    }
+
+    private var hasChanges: Bool {
+        start != session.start || end != (session.end ?? end) || note != (session.note ?? "")
+    }
+
     var body: some View {
         NavigationStack {
             Form {
-                DatePicker("Start", selection: $session.start, in: ...(session.end ?? Date()))
-                DatePicker("End", selection: Binding(get: { session.end ?? Date() }, set: { session.end = max($0, session.start) }),
-                           in: session.start...Date())
+                DatePicker("Start", selection: $start, in: ...end)
+                DatePicker("End", selection: $end, in: start...Date())
                 Section("Note") {
-                    TextField("How did it go?", text: Binding(get: { session.note ?? "" }, set: { session.note = $0.isEmpty ? nil : $0 }), axis: .vertical)
+                    TextField("How did it go?", text: $note, axis: .vertical)
                 }
                 Section {
-                    Button("Delete fast", role: .destructive) {
-                        controller.delete(session)
-                        dismiss()
-                    }
+                    Button("Delete fast", role: .destructive) { confirmDelete = true }
                 }
             }
             .navigationTitle("Edit fast")
             .navigationBarTitleDisplayMode(.inline)
+            .interactiveDismissDisabled(hasChanges)
             .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") {
+                    Button("Save") {
+                        session.start = start
+                        session.end = max(end, start)
+                        session.note = note.isEmpty ? nil : note
                         try? context.save()
                         controller.publishSharedState()
                         dismiss()
                     }
                 }
+            }
+            .confirmationDialog("Delete this fast?", isPresented: $confirmDelete, titleVisibility: .visible) {
+                Button("Delete fast", role: .destructive) {
+                    controller.delete(session)
+                    dismiss()
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("This can't be undone.")
             }
         }
     }

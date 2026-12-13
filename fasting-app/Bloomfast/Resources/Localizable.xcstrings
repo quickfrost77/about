@@ -11,12 +11,12 @@
         }
       }
     },
-    "%@ free trial, then %@ per %@. Cancel anytime in Settings at least 24 hours before the trial ends.": {
+    "%@ free trial · %@ per week": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ gratis testen, danach %2$@ pro %3$@. Jederzeit in den Einstellungen kündbar, spätestens 24 Stunden vor Ende des Testzeitraums."
+            "value": "%1$@ gratis testen · %2$@ pro Woche"
           }
         }
       }
@@ -51,12 +51,12 @@
         }
       }
     },
-    "%@ per %@. Renews automatically. Cancel anytime in Settings.": {
+    "%@ per %@. Renews automatically.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ pro %2$@. Verlängert sich automatisch. Jederzeit in den Einstellungen kündbar."
+            "value": "%1$@ pro %2$@. Verlängert sich automatisch."
           }
         }
       }
@@ -84,9 +84,39 @@
     "%lld older fasts": {
       "localizations": {
         "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld ältere Fastenzeiten"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld ältere Fastenzeit"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld ältere Fastenzeiten"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld older fast"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld older fasts"
+                }
+              }
+            }
           }
         }
       }
@@ -141,16 +171,6 @@
         }
       }
     },
-    "2 days before it ends": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "2 Tage vor Ablauf"
-          }
-        }
-      }
-    },
     "7-day cycle forecast": {
       "localizations": {
         "de": {
@@ -171,12 +191,32 @@
         }
       }
     },
-    "A longer daily fast for steadier fat-burning hours.": {
+    "A health condition applies to me": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Längeres tägliches Fasten für mehr Fettverbrennungsstunden."
+            "value": "Eine gesundheitliche Einschränkung betrifft mich"
+          }
+        }
+      }
+    },
+    "A longer daily fast for experienced fasters.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Längeres tägliches Fasten für Erfahrene."
+          }
+        }
+      }
+    },
+    "A steady routine after menopause": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine feste Routine nach der Menopause"
           }
         }
       }
@@ -331,6 +371,16 @@
         }
       }
     },
+    "Apple Health access is off": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein Zugriff auf Apple Health"
+          }
+        }
+      }
+    },
     "Around ovulation": {
       "localizations": {
         "de": {
@@ -441,6 +491,16 @@
         }
       }
     },
+    "Bloomfast's guidance is based on these public health sources and research reviews. Research on fasting in women is still limited.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Hinweise in Bloomfast beruhen auf diesen öffentlichen Gesundheitsquellen und Forschungsübersichten. Zum Fasten bei Frauen gibt es bisher wenig Forschung."
+          }
+        }
+      }
+    },
     "Body stage": {
       "localizations": {
         "de": {
@@ -511,6 +571,26 @@
         }
       }
     },
+    "Cancel anytime in Settings at least 24 hours before the trial ends.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jederzeit in den Einstellungen kündbar, spätestens 24 Stunden vor Ende des Testzeitraums."
+          }
+        }
+      }
+    },
+    "Cancel anytime in Settings.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jederzeit in den Einstellungen kündbar."
+          }
+        }
+      }
+    },
     "Change since %@": {
       "localizations": {
         "de": {
@@ -527,6 +607,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Achte darauf, was du im Essensfenster isst. Fasten wirkt am besten mit unverarbeiteten Lebensmitteln und genug Eiweiß."
+          }
+        }
+      }
+    },
+    "Check with your doctor first": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sprich zuerst mit deiner Ärztin oder deinem Arzt"
           }
         }
       }
@@ -624,9 +714,39 @@
     "Current streak: %lld days": {
       "localizations": {
         "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aktuelle Serie: %lld Tage"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Aktuelle Serie: %lld Tag"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Aktuelle Serie: %lld Tage"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Current streak: %lld day"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Current streak: %lld days"
+                }
+              }
+            }
           }
         }
       }
@@ -791,6 +911,16 @@
         }
       }
     },
+    "Delete this fast?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Fastenzeit löschen?"
+          }
+        }
+      }
+    },
     "Digesting": {
       "localizations": {
         "de": {
@@ -881,6 +1011,16 @@
         }
       }
     },
+    "Edit this fast": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Fastenzeit bearbeiten"
+          }
+        }
+      }
+    },
     "Elapsed": {
       "localizations": {
         "de": {
@@ -927,6 +1067,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fasten vorzeitig beenden?"
+          }
+        }
+      }
+    },
+    "Ended early": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vorzeitig beendet"
           }
         }
       }
@@ -991,6 +1141,16 @@
         }
       }
     },
+    "Every plan, body-stage alerts and insights that keep you on track.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Pläne, Hinweise zu Körperphasen und Auswertungen, die dich auf Kurs halten."
+          }
+        }
+      }
+    },
     "Exercise while fasting": {
       "localizations": {
         "de": {
@@ -1047,6 +1207,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ fasten"
+          }
+        }
+      }
+    },
+    "Fast length": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fastendauer"
           }
         }
       }
@@ -1117,6 +1287,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fasten ist ein Werkzeug. Krafttraining, genug Eiweiß und guter Schlaf sind in dieser Lebensphase mindestens genauso wichtig."
+          }
+        }
+      }
+    },
+    "Fasting that fits perimenopause": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fasten, das zur Perimenopause passt"
           }
         }
       }
@@ -1217,6 +1397,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Follikelphase"
+          }
+        }
+      }
+    },
+    "For example pregnancy, diabetes or a history of eating disorders. Bloomfast then asks you to check with your doctor before fasts longer than 14 hours.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zum Beispiel Schwangerschaft, Diabetes oder eine frühere Essstörung. Bloomfast bittet dich dann, vor Fastenzeiten über 14 Stunden ärztlichen Rat einzuholen."
           }
         }
       }
@@ -1651,6 +1841,16 @@
         }
       }
     },
+    "I've checked with my doctor": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich habe ärztlichen Rat eingeholt"
+          }
+        }
+      }
+    },
     "I've tried it a few times": {
       "localizations": {
         "de": {
@@ -1767,6 +1967,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Weiter so. Ein Glas Wasser hilft."
+          }
+        }
+      }
+    },
+    "Keep your full history": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Behalte deinen ganzen Verlauf"
           }
         }
       }
@@ -2041,12 +2251,32 @@
         }
       }
     },
+    "No fast running": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein laufendes Fasten"
+          }
+        }
+      }
+    },
     "No fasts yet": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Noch keine Fastenzeiten"
+          }
+        }
+      }
+    },
+    "No payment today. Free until %@, then %@ per %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heute keine Zahlung. Gratis bis %1$@, danach %2$@ pro %3$@."
           }
         }
       }
@@ -2121,6 +2351,16 @@
         }
       }
     },
+    "Notifications are off": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mitteilungen sind aus"
+          }
+        }
+      }
+    },
     "OK": {
       "localizations": {
         "de": {
@@ -2181,6 +2421,26 @@
         }
       }
     },
+    "Open Settings": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einstellungen öffnen"
+          }
+        }
+      }
+    },
+    "Opens in Safari": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffnet in Safari"
+          }
+        }
+      }
+    },
     "Perimenopause": {
       "localizations": {
         "de": {
@@ -2221,6 +2481,16 @@
         }
       }
     },
+    "Plan your fasts around your cycle": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plane dein Fasten rund um deinen Zyklus"
+          }
+        }
+      }
+    },
     "Plans are unavailable right now. Please try again later.": {
       "localizations": {
         "de": {
@@ -2257,6 +2527,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Premium"
+          }
+        }
+      }
+    },
+    "Premium includes": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Premium enthält"
           }
         }
       }
@@ -2421,12 +2701,32 @@
         }
       }
     },
+    "Restart": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neu starten"
+          }
+        }
+      }
+    },
     "Restart onboarding": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Einführung neu starten"
+          }
+        }
+      }
+    },
+    "Restart onboarding?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einführung neu starten?"
           }
         }
       }
@@ -2481,12 +2781,12 @@
         }
       }
     },
-    "See how fasting moves the scale with a clear trend chart, synced with Apple Health.": {
+    "See all %lld features": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sieh in einem klaren Verlaufsdiagramm, wie Fasten dein Gewicht verändert – synchron mit Apple Health."
+            "value": "Alle %lld Funktionen ansehen"
           }
         }
       }
@@ -2497,6 +2797,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dein Fasten auf einen Blick."
+          }
+        }
+      }
+    },
+    "See your next 7 days": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sieh deine nächsten 7 Tage"
+          }
+        }
+      }
+    },
+    "See your trends and streaks": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sieh deine Trends und Serien"
+          }
+        }
+      }
+    },
+    "See your weight trend next to your fasts, with each entry saved to Apple Health.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sieh deinen Gewichtsverlauf neben deinen Fastenzeiten. Jeder Eintrag wird in Apple Health gespeichert."
           }
         }
       }
@@ -2557,6 +2887,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Schlaf und Stress spielen mit. Feste Schlafenszeiten machen Fasten oft leichter und wirksamer."
+          }
+        }
+      }
+    },
+    "Sources": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quellen"
           }
         }
       }
@@ -2674,9 +3014,49 @@
     "Streak: %lld days": {
       "localizations": {
         "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Serie: %lld Tag"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Serie: %lld Tage"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Streak: %lld day"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Streak: %lld days"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Subscribe for %@ per %@": {
+      "localizations": {
+        "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Serie: %lld Tage"
+            "value": "Für %1$@ pro %2$@ abonnieren"
           }
         }
       }
@@ -2761,6 +3141,16 @@
         }
       }
     },
+    "This can't be undone.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das kann nicht rückgängig gemacht werden."
+          }
+        }
+      }
+    },
     "Time": {
       "localizations": {
         "de": {
@@ -2777,6 +3167,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zeit, dein Fasten zu beginnen"
+          }
+        }
+      }
+    },
+    "Timings are typical and vary from person to person. See Sources below.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Zeiten sind typische Werte und von Person zu Person verschieden. Siehe Quellen unten."
+          }
+        }
+      }
+    },
+    "To get reminders, allow notifications for Bloomfast in Settings.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um Erinnerungen zu bekommen, erlaube Mitteilungen für Bloomfast in den Einstellungen."
+          }
+        }
+      }
+    },
+    "To save your weight in Apple Health, open the Health app, tap your profile picture, then Apps → Bloomfast, and allow Weight.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um dein Gewicht in Apple Health zu speichern, öffne die Health-App, tippe auf dein Profilbild, dann auf Apps → Bloomfast, und erlaube Gewicht."
           }
         }
       }
@@ -2821,6 +3241,16 @@
         }
       }
     },
+    "Track your weight trend": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verfolge deinen Gewichtsverlauf"
+          }
+        }
+      }
+    },
     "Trends, streaks and insights": {
       "localizations": {
         "de": {
@@ -2837,6 +3267,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Erneut versuchen"
+          }
+        }
+      }
+    },
+    "Turn on notifications for Bloomfast in Settings and we'll remind you before the trial ends.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schalte Mitteilungen für Bloomfast in den Einstellungen ein, dann erinnern wir dich vor Ende des Testzeitraums."
           }
         }
       }
@@ -2921,6 +3361,16 @@
         }
       }
     },
+    "Unlock your %@ plan": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schalte deinen %@-Plan frei"
+          }
+        }
+      }
+    },
     "Unlock your 7-day cycle forecast, period sync with Apple Health, longer plans and body-stage alerts.": {
       "localizations": {
         "de": {
@@ -2987,6 +3437,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Energiespeicher werden genutzt"
+          }
+        }
+      }
+    },
+    "Waiting for approval": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warten auf Bestätigung"
           }
         }
       }
@@ -3111,16 +3571,6 @@
         }
       }
     },
-    "When the trial ends": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wenn der Test endet"
-          }
-        }
-      }
-    },
     "Where are you in life right now?": {
       "localizations": {
         "de": {
@@ -3157,6 +3607,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Du hast dein Ziel noch nicht erreicht. Wenn du jetzt beendest, wird dein Fortschritt trotzdem gespeichert."
+          }
+        }
+      }
+    },
+    "You told us a health condition applies to you. Please talk to your doctor before fasting longer than 14 hours.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du hast angegeben, dass dich eine gesundheitliche Einschränkung betrifft. Bitte sprich mit deiner Ärztin oder deinem Arzt, bevor du länger als 14 Stunden fastest."
           }
         }
       }
@@ -3217,6 +3677,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dein Essensfenster ist kein Wettrennen. Iss regelmäßige Mahlzeiten, die bis zum nächsten Fasten satt machen."
+          }
+        }
+      }
+    },
+    "Your fasts stay. You'll answer a few questions again and can pick a new plan.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Fastenzeiten bleiben erhalten. Du beantwortest ein paar Fragen erneut und kannst einen neuen Plan wählen."
           }
         }
       }
@@ -3307,6 +3777,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dein Kauf wurde wiederhergestellt. Willkommen zurück!"
+          }
+        }
+      }
+    },
+    "Your purchase is waiting for approval. Premium unlocks as soon as it's confirmed.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Kauf wartet auf Bestätigung. Premium wird freigeschaltet, sobald er bestätigt ist."
           }
         }
       }

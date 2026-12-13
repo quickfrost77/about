@@ -69,9 +69,9 @@ final class AppRouter {
 
     enum Tab: Hashable { case timer, history, learn, profile }
 
+    /// PaywallView logs `paywallShown` itself when it appears.
     func showPaywall(from source: String) {
         paywallSource = source
-        Analytics.log(.paywallShown, ["source": source])
     }
 
     /// Call from a sheet's onDismiss to show a paywall queued with `pendingPaywallSource`.

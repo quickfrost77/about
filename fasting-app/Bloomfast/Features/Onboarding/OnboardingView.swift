@@ -18,6 +18,10 @@ struct OnboardingView: View {
     @AppStorage(SettingsKey.lifeStage) private var storedLifeStage = LifeStage.notTracking.rawValue
     @AppStorage(SettingsKey.lastPeriodStart) private var lastPeriodSeconds: Double = 0
     @AppStorage(SettingsKey.cycleLength) private var cycleLength = 28
+    /// Set when onboarding was restarted from Me, so it can be cancelled from the first screen.
+    @AppStorage(SettingsKey.onboardingRestarted) private var isRestart = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @ScaledMetric(relativeTo: .largeTitle) private var planNameSize: CGFloat = 72
 
     @State private var step: Step = Self.initialStep
     @State private var goal: FastingGoal? = Self.initialStep == .welcome ? nil : .loseWeight
@@ -72,31 +76,39 @@ struct OnboardingView: View {
                     PaywallView(source: "onboarding") { finish() }
                 }
             }
-            .transition(.asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity), removal: .opacity))
+            .transition(reduceMotion ? AnyTransition.opacity
+                                      : AnyTransition.asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity), removal: .opacity))
         }
         .animation(.easeInOut(duration: 0.25), value: step)
         .interactiveDismissDisabled()
         .onAppear { Analytics.log(.onboardingStarted) }
+        // Step names only (welcome, goal, ...), never the answers, to see where people drop off.
+        .onChange(of: step) { _, newStep in Analytics.log(.onboardingStep, ["step": String(describing: newStep)]) }
     }
 
     // MARK: Steps
 
     private var welcome: some View {
-        VStack(spacing: 24) {
-            Spacer()
+        pinnedStep {
             ZStack {
                 ProgressRing(progress: 0.7, lineWidth: 26).frame(width: 180, height: 180)
                 Image(systemName: "camera.macro").font(.system(size: 60)).foregroundStyle(Theme.fastingGradient)
             }
+            .accessibilityHidden(true)
             Text("Fasting designed around a woman's body").font(.largeTitle.bold()).multilineTextAlignment(.center)
+                .accessibilityAddTraits(.isHeader)
             Text("Gentle plans that adapt to your cycle, perimenopause or menopause, with a timer and progress you can see.")
                 .font(.title3).foregroundStyle(.secondary).multilineTextAlignment(.center)
-            Spacer()
+        } actions: {
             Button("Get started") { next() }.buttonStyle(PrimaryButtonStyle())
             Text("Bloomfast is for healthy adults and doesn't replace medical advice.")
                 .font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
+            if isRestart {
+                Button("Cancel") { cancelRestart() }
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .contentShape(Rectangle())
+            }
         }
-        .padding(24)
     }
 
     private var lifeStageStep: some View {
@@ -113,6 +125,7 @@ struct OnboardingView: View {
     private var cycleStep: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text("When did your last period start?").font(.largeTitle.bold()).padding(.top, 8)
+                .accessibilityAddTraits(.isHeader)
             Text("We use it to estimate your cycle phase and suggest gentler fasts on harder days.")
                 .foregroundStyle(.secondary)
             ScrollView {
@@ -131,9 +144,12 @@ struct OnboardingView: View {
                 next()
             }
             .buttonStyle(PrimaryButtonStyle())
-            Button("I don't remember") { next() }
-                .frame(maxWidth: .infinity)
-                .foregroundStyle(.secondary)
+            Button { next() } label: {
+                Text("I don't remember")
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .foregroundStyle(.secondary)
         }
         .padding(24)
     }
@@ -168,19 +184,26 @@ struct OnboardingView: View {
                 }
             }
             if !cautions.isEmpty {
-                Label("Please talk to your doctor before fasting. We'll start you on the gentlest plan.", systemImage: "stethoscope")
-                    .font(.footnote)
-                    .foregroundStyle(.orange)
-                    .padding(.top, 4)
+                Label {
+                    Text("Please talk to your doctor before fasting. We'll start you on the gentlest plan.")
+                        .foregroundStyle(.primary)
+                } icon: {
+                    Image(systemName: "stethoscope").foregroundStyle(.orange)
+                }
+                .font(.footnote.weight(.medium))
+                .card()
+                .padding(.top, 4)
             }
         } canContinue: { true }
     }
 
     private var planStep: some View {
-        VStack(spacing: 20) {
-            Spacer()
+        pinnedStep {
             Text("Your recommended plan").font(.title2.weight(.semibold)).foregroundStyle(.secondary)
-            Text(recommended.name).font(.system(size: 72, weight: .bold, design: .rounded)).foregroundStyle(Theme.fastingGradient)
+                .accessibilityAddTraits(.isHeader)
+            Text(recommended.name).font(.system(size: planNameSize, weight: .bold, design: .rounded))
+                .lineLimit(1).minimumScaleFactor(0.5)
+                .foregroundStyle(Theme.fastingGradient)
             Text(LocalizedStringKey(recommended.summary)).font(.title3).multilineTextAlignment(.center)
             HStack(spacing: 24) {
                 stat(value: recommended.fastingHours.hoursLabel, label: "fasting")
@@ -201,7 +224,7 @@ struct OnboardingView: View {
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.leading)
             }
-            Spacer()
+        } actions: {
             Button("Use this plan") {
                 selectedPlanID = recommended.id
                 hasHealthCaution = !cautions.isEmpty
@@ -209,19 +232,19 @@ struct OnboardingView: View {
             }
             .buttonStyle(PrimaryButtonStyle())
         }
-        .padding(24)
     }
 
     private var remindersStep: some View {
-        VStack(spacing: 20) {
-            Spacer()
+        pinnedStep {
             Image(systemName: "bell.badge.fill").font(.system(size: 60)).foregroundStyle(Theme.fastingGradient)
+                .accessibilityHidden(true)
             Text("Stay on track with reminders").font(.title.bold()).multilineTextAlignment(.center)
+                .accessibilityAddTraits(.isHeader)
             Text("We'll tell you when your fast is complete and remind you when it's time to start.")
                 .foregroundStyle(.secondary).multilineTextAlignment(.center)
             DatePicker("Start my fast at", selection: reminderTime, displayedComponents: .hourAndMinute)
                 .card()
-            Spacer()
+        } actions: {
             Button("Turn on reminders") {
                 Task {
                     let granted = await NotificationManager.requestAuthorization()
@@ -231,9 +254,13 @@ struct OnboardingView: View {
                 }
             }
             .buttonStyle(PrimaryButtonStyle())
-            Button("Not now") { next() }.foregroundStyle(.secondary)
+            Button { next() } label: {
+                Text("Not now")
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .foregroundStyle(.secondary)
         }
-        .padding(24)
     }
 
     // MARK: Helpers
@@ -269,6 +296,7 @@ struct OnboardingView: View {
                                          @ViewBuilder content: () -> Content, canContinue: () -> Bool) -> some View {
         VStack(alignment: .leading, spacing: 16) {
             Text(title).font(.largeTitle.bold()).padding(.top, 8)
+                .accessibilityAddTraits(.isHeader)
             if let subtitle { Text(subtitle).foregroundStyle(.secondary) }
             ScrollView { VStack(spacing: 12) { content() } }
             Button("Continue") { next() }
@@ -279,12 +307,36 @@ struct OnboardingView: View {
         .padding(24)
     }
 
+    /// A step whose content scrolls (so it still fits at the largest text sizes) and whose
+    /// buttons stay pinned at the bottom. Content is centred when it fits.
+    private func pinnedStep<Content: View, Actions: View>(@ViewBuilder content: () -> Content,
+                                                          @ViewBuilder actions: () -> Actions) -> some View {
+        GeometryReader { proxy in
+            ScrollView {
+                VStack(spacing: 20) { content() }
+                    .padding(.horizontal, 24)
+                    .padding(.vertical, 16)
+                    .frame(maxWidth: .infinity, minHeight: proxy.size.height)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        }
+        .safeAreaInset(edge: .bottom) {
+            VStack(spacing: 8) { actions() }
+                .padding(.horizontal, 24)
+                .padding(.top, 8)
+                .padding(.bottom, 8)
+                .background(Color(.systemBackground))
+        }
+    }
+
     private func next() {
         guard var nextStep = Step(rawValue: step.rawValue + 1) else { return finish() }
         // Only people with a regular cycle are asked for period dates.
         if nextStep == .cycle && lifeStage?.tracksCycle != true { nextStep = .goal }
         // Someone who already pays (e.g. restarting onboarding) never sees the paywall again.
-        if nextStep == .paywall && store.isPremium { return finish() }
+        // Nor does anyone who told us about a health condition: no trial push, they can find
+        // Premium in Me if they want it.
+        if nextStep == .paywall && (store.isPremium || !cautions.isEmpty) { return finish() }
         step = nextStep
     }
 
@@ -295,12 +347,19 @@ struct OnboardingView: View {
     }
 
     private func finish() {
-        // Life stage is health-adjacent, so it is not sent to analytics.
-        Analytics.log(.onboardingCompleted, ["goal": storedGoal, "plan": selectedPlanID])
+        // Goal and life stage are health-adjacent answers, so they are not sent to analytics.
+        Analytics.log(.onboardingCompleted, ["plan": selectedPlanID])
+        isRestart = false
         hasOnboarded = true
         // Land on the Timer, even when onboarding was restarted from Me.
         router.selectedTab = .timer
         controller.publishSharedState(isPremium: store.isPremium)
+    }
+
+    /// Leaves a restarted onboarding without changing anything.
+    private func cancelRestart() {
+        isRestart = false
+        hasOnboarded = true
     }
 }
 

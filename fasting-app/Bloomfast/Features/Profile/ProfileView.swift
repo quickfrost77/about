@@ -6,7 +6,6 @@ struct ProfileView: View {
     @Environment(AppRouter.self) private var router
     @Environment(FastingController.self) private var controller
     @Environment(\.openURL) private var openURL
-    @Environment(\.requestReview) private var requestReview
 
     @AppStorage(SettingsKey.weightUnit) private var unitRaw = WeightUnit.localeDefault.rawValue
     @AppStorage(SettingsKey.reminderEnabled) private var reminderEnabled = false
@@ -17,17 +16,22 @@ struct ProfileView: View {
     @AppStorage(SettingsKey.hasOnboarded) private var hasOnboarded = true
     @AppStorage(SettingsKey.lifeStage) private var lifeStageRaw = LifeStage.notTracking.rawValue
     @AppStorage(SettingsKey.analyticsEnabled) private var analyticsEnabled = true
+    @AppStorage(SettingsKey.hasHealthCaution) private var hasHealthCaution = false
+    @AppStorage(SettingsKey.onboardingRestarted) private var onboardingRestarted = false
 
     @State private var showManageSubscriptions = false
     @State private var isRestoring = false
     @State private var restoreMessage: String?
+    @State private var confirmRestart = false
+    @State private var notificationsBlocked = false
+    @State private var healthBlocked = false
 
     var body: some View {
         NavigationStack {
             Form {
                 premiumSection
 
-                Section("Your body") {
+                Section {
                     NavigationLink {
                         CycleSettingsView()
                     } label: {
@@ -37,6 +41,13 @@ struct ProfileView: View {
                             Label("Cycle & life stage", systemImage: "camera.macro")
                         }
                     }
+                    Toggle(isOn: $hasHealthCaution) {
+                        Label("A health condition applies to me", systemImage: "stethoscope")
+                    }
+                } header: {
+                    Text("Your body")
+                } footer: {
+                    Text("For example pregnancy, diabetes or a history of eating disorders. Bloomfast then asks you to check with your doctor before fasts longer than 14 hours.")
                 }
 
                 Section("Reminders") {
@@ -48,6 +59,8 @@ struct ProfileView: View {
                                 } else {
                                     reminderEnabled = false
                                     NotificationManager.cancelDailyReminder()
+                                    // Turned on, but iOS said no: she declined earlier, so explain where to change it.
+                                    if enabled { notificationsBlocked = true }
                                 }
                             }
                         }
@@ -68,7 +81,13 @@ struct ProfileView: View {
                         PremiumToggle(title: "Sync weight with Apple Health", isOn: $healthSync, source: "health_sync")
                             .onChange(of: healthSync) { _, enabled in
                                 // Stays on only if she allowed Bloomfast to save weight in Health.
-                                if enabled { Task { healthSync = await HealthKitManager.shared.requestAuthorization() } }
+                                if enabled {
+                                    Task {
+                                        let allowed = await HealthKitManager.shared.requestAuthorization()
+                                        healthSync = allowed
+                                        if !allowed { healthBlocked = true }
+                                    }
+                                }
                             }
                     }
                 }
@@ -83,13 +102,17 @@ struct ProfileView: View {
                 }
 
                 Section("Support") {
-                    Button("Rate Bloomfast") { requestReview() }
+                    // Apple's in-app review prompt is rate-limited and may show nothing on a tap,
+                    // so the button opens the App Store's review page instead.
+                    if let url = AppConfig.writeReviewURL {
+                        Link("Rate Bloomfast", destination: url)
+                    }
                     Button("Contact support") {
                         if let url = URL(string: "mailto:\(AppConfig.supportEmail)") { openURL(url) }
                     }
                     Link("Privacy Policy", destination: AppConfig.privacyURL)
                     Link("Terms of Use", destination: AppConfig.termsURL)
-                    Button("Restart onboarding") { hasOnboarded = false }
+                    Button("Restart onboarding") { confirmRestart = true }
                 }
 
                 Section {
@@ -101,6 +124,28 @@ struct ProfileView: View {
             }
             .navigationTitle("Me")
             .manageSubscriptionsSheet(isPresented: $showManageSubscriptions)
+            .confirmationDialog("Restart onboarding?", isPresented: $confirmRestart, titleVisibility: .visible) {
+                Button("Restart") {
+                    onboardingRestarted = true
+                    hasOnboarded = false
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("Your fasts stay. You'll answer a few questions again and can pick a new plan.")
+            }
+            .alert("Notifications are off", isPresented: $notificationsBlocked) {
+                Button("Open Settings") {
+                    if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("To get reminders, allow notifications for Bloomfast in Settings.")
+            }
+            .alert("Apple Health access is off", isPresented: $healthBlocked) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text("To save your weight in Apple Health, open the Health app, tap your profile picture, then Apps → Bloomfast, and allow Weight.")
+            }
             .alert("Restore purchases", isPresented: Binding(get: { restoreMessage != nil }, set: { if !$0 { restoreMessage = nil } })) {
                 Button("OK", role: .cancel) {}
             } message: {

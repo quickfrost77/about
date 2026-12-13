@@ -59,7 +59,11 @@ final class BloomfastUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Stay on track with reminders"].waitForExistence(timeout: 5))
         tap(app.buttons["Not now"])
 
-        XCTAssertTrue(app.staticTexts["Unlock Bloomfast Premium"].waitForExistence(timeout: 5))
+        // The paywall speaks to her answers, shows the yearly saving and the trial end date.
+        waitForPaywall(app, headline: "Plan your fasts around your cycle")
+        XCTAssertTrue(hasText(app, "Save 58%"), "Yearly should show its saving")
+        XCTAssertTrue(hasText(app, "No payment today. Free until"), "The trial end date should be next to the button")
+        XCTAssertTrue(hasText(app, "7-day cycle forecast"), "A cycling user sees the cycle features first")
         snap("onboarding-06-paywall")
         tap(app.buttons["Close"])
 
@@ -104,14 +108,56 @@ final class BloomfastUITests: XCTestCase {
         tap(app.buttons["Turn on reminders"])
         allowSystemAlertIfShown(timeout: 10)
 
-        XCTAssertTrue(app.staticTexts["Unlock Bloomfast Premium"].waitForExistence(timeout: 10))
+        waitForPaywall(app, headline: "Unlock your 18:6 plan")
+        XCTAssertFalse(hasText(app, "7-day cycle forecast", timeout: 1), "Cycle features don't lead without a cycle")
+        tap(element(app.buttons, beginsWith: "Monthly"))
+        XCTAssertTrue(element(app.buttons, beginsWith: "Subscribe for").waitForExistence(timeout: 5),
+                      "Monthly says what it costs on the button")
+        snap("no-cycle-02-paywall-monthly")
         tap(app.buttons["Close"])
 
         XCTAssertTrue(app.navigationBars["Ready to fast"].waitForExistence(timeout: 5))
         XCTAssertFalse(hasText(app, "Today · Day", timeout: 1), "No cycle card without cycle tracking")
         XCTAssertTrue(app.buttons["Start 16:8 fast"].exists, "A free user falls back to 16:8")
         XCTAssertTrue(app.staticTexts["Go further with Premium"].exists)
-        snap("no-cycle-02-timer")
+        snap("no-cycle-03-timer")
+    }
+
+    /// Someone who reports a health condition gets the gentlest plan, no trial offer,
+    /// and a doctor check before choosing a longer fast.
+    @MainActor
+    func testHealthCautionSkipsPaywall() throws {
+        let app = launch("fresh")
+        tap(app.buttons["Get started"])
+        tap(app.buttons["I'd rather not track this"])
+        tap(app.buttons["Continue"])
+        tap(app.buttons["Lose weight"])
+        tap(app.buttons["Continue"])
+        tap(app.buttons["I fast regularly"])
+        tap(app.buttons["Continue"])
+        XCTAssertTrue(app.staticTexts["Does any of this apply to you?"].waitForExistence(timeout: 5))
+        tap(app.buttons["I have or had an eating disorder"])
+        XCTAssertTrue(hasText(app, "Please talk to your doctor before fasting"))
+        snap("caution-01-safety")
+        tap(app.buttons["Continue"])
+
+        XCTAssertTrue(app.staticTexts["Your recommended plan"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["12:12"].exists, "A health caution means the gentlest plan")
+        tap(app.buttons["Use this plan"])
+        tap(app.buttons["Not now"])
+
+        XCTAssertTrue(app.navigationBars["Ready to fast"].waitForExistence(timeout: 5), "No paywall after a health caution")
+        XCTAssertFalse(app.staticTexts["paywall.headline"].exists)
+        XCTAssertTrue(app.buttons["Start 12:12 fast"].exists)
+
+        // A longer plan asks her to check with her doctor first; Cancel keeps 12:12.
+        tap(app.buttons["timer.planCard"])
+        tap(element(app.buttons, beginsWith: "16:8"))
+        XCTAssertTrue(app.staticTexts["Check with your doctor first"].waitForExistence(timeout: 5))
+        snap("caution-02-doctor-check")
+        tap(app.buttons["Cancel"].firstMatch)
+        tap(app.buttons["Done"])
+        XCTAssertTrue(app.buttons["Start 12:12 fast"].waitForExistence(timeout: 5))
     }
 
     // MARK: Fasting
@@ -132,6 +178,11 @@ final class BloomfastUITests: XCTestCase {
 
         XCTAssertTrue(app.navigationBars["Fasting"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Elapsed"].exists)
+        // The main action stays fully visible above the tab bar.
+        let endEarly = app.buttons["End fast early"]
+        XCTAssertTrue(endEarly.waitForExistence(timeout: 5) && endEarly.isHittable)
+        XCTAssertLessThanOrEqual(endEarly.frame.maxY, app.tabBars.firstMatch.frame.minY + 1,
+                                 "End fast early should sit above the tab bar")
         snap("fast-02-running")
 
         tap(app.buttons["End fast early"])
@@ -187,8 +238,7 @@ final class BloomfastUITests: XCTestCase {
         snap("plans-01-list")
         tap(element(app.buttons, beginsWith: "20:4"))
 
-        XCTAssertTrue(app.staticTexts["Unlock Bloomfast Premium"].waitForExistence(timeout: 5),
-                      "The paywall should open after the plan list closes")
+        waitForPaywall(app, headline: "Unlock your 20:4 plan")
         snap("plans-02-paywall")
         tap(app.buttons["Close"])
         XCTAssertTrue(app.navigationBars["Ready to fast"].waitForExistence(timeout: 5))
@@ -198,7 +248,7 @@ final class BloomfastUITests: XCTestCase {
         tap(app.buttons["timer.planCard"])
         tap(element(app.buttons, beginsWith: "14:10"))
         XCTAssertTrue(app.navigationBars["Ready to fast"].waitForExistence(timeout: 5))
-        XCTAssertFalse(app.staticTexts["Unlock Bloomfast Premium"].exists)
+        XCTAssertFalse(app.staticTexts["paywall.headline"].exists)
         XCTAssertTrue(app.buttons["Keep 14:10"].waitForExistence(timeout: 5))
     }
 
@@ -209,7 +259,7 @@ final class BloomfastUITests: XCTestCase {
         let unlock = app.buttons["Unlock your cycle forecast"]
         if !unlock.waitForExistence(timeout: 5) { app.swipeUp() }
         tap(unlock)
-        XCTAssertTrue(app.staticTexts["Unlock Bloomfast Premium"].waitForExistence(timeout: 5))
+        waitForPaywall(app, headline: "See your next 7 days")
         tap(app.buttons["Close"])
     }
 
@@ -230,7 +280,7 @@ final class BloomfastUITests: XCTestCase {
         XCTAssertTrue(sync.waitForExistence(timeout: 5))
         if !sync.isHittable { app.swipeUp() }
         sync.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
-        XCTAssertTrue(app.staticTexts["Unlock Bloomfast Premium"].waitForExistence(timeout: 5))
+        waitForPaywall(app, headline: "Plan your fasts around your cycle")
         tap(app.buttons["Close"])
     }
 
@@ -241,6 +291,10 @@ final class BloomfastUITests: XCTestCase {
         tapRow(app, containing: "Fasting and your cycle")
         XCTAssertTrue(hasText(app, "Your hormones change across your cycle"), "The article should open")
         snap("learn-01-article")
+        // Every guide ends with its sources (App Review guideline 1.4.1).
+        app.swipeUp()
+        XCTAssertTrue(hasText(app, "Office on Women's Health"), "The article should list its sources")
+        snap("learn-02-sources")
 
         tap(app.tabBars.buttons["Progress"])
         _ = app.navigationBars["Progress"].waitForExistence(timeout: 5)
@@ -276,6 +330,8 @@ final class BloomfastUITests: XCTestCase {
         let restart = app.buttons["Restart onboarding"]
         for _ in 0..<4 where !restart.isHittable { app.swipeUp() }
         tap(restart)
+        // Restarting asks first.
+        tap(app.buttons["Restart"])
 
         tap(app.buttons["Get started"])
         tap(app.buttons["I'm in perimenopause"])
@@ -293,11 +349,35 @@ final class BloomfastUITests: XCTestCase {
         tap(app.buttons["Not now"])
 
         XCTAssertTrue(app.navigationBars["Ready to fast"].waitForExistence(timeout: 5), "Premium users skip the paywall")
-        XCTAssertFalse(app.staticTexts["Unlock Bloomfast Premium"].exists)
+        XCTAssertFalse(app.staticTexts["paywall.headline"].exists)
         snap("premium-restart-01-timer")
     }
 
+    /// A restarted onboarding can be cancelled from its first screen.
+    @MainActor
+    func testRestartOnboardingCanBeCancelled() throws {
+        let app = launch("home")
+        tap(app.tabBars.buttons["Me"])
+        let restart = app.buttons["Restart onboarding"]
+        for _ in 0..<4 where !restart.isHittable { app.swipeUp() }
+        tap(restart)
+        tap(app.buttons["Restart"])
+        XCTAssertTrue(app.buttons["Get started"].waitForExistence(timeout: 5))
+        snap("restart-01-welcome-with-cancel")
+        tap(app.buttons["Cancel"])
+        XCTAssertTrue(app.navigationBars["Me"].waitForExistence(timeout: 5), "Cancel returns to where she was")
+    }
+
     // MARK: Helpers
+
+    /// Waits for the paywall and checks its headline, which follows where it was opened
+    /// and what she answered in onboarding.
+    @MainActor
+    private func waitForPaywall(_ app: XCUIApplication, headline: String, file: StaticString = #filePath, line: UInt = #line) {
+        let title = app.staticTexts["paywall.headline"]
+        XCTAssertTrue(title.waitForExistence(timeout: 10), "The paywall should open", file: file, line: line)
+        XCTAssertEqual(title.label, headline, file: file, line: line)
+    }
 
     @MainActor
     private func launch(_ scene: String) -> XCUIApplication {

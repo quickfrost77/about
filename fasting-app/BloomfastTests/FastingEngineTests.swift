@@ -156,6 +156,43 @@ final class FastingEngineTests: XCTestCase {
         XCTAssertEqual(FreeTier.effectivePlan(selectedID: "nope", isPremium: true).id, "16-8")
     }
 
+    func testYearlySavingBadge() {
+        // $49.99 a year against 12 x $9.99 = $119.88 saves 58.3%, shown as 58.
+        XCTAssertEqual(PaywallMath.yearlySavingPercent(monthly: Decimal(string: "9.99")!, yearly: Decimal(string: "49.99")!), 58)
+        XCTAssertEqual(PaywallMath.yearlySavingPercent(monthly: Decimal(string: "4.99")!, yearly: Decimal(string: "39.99")!), 33)
+        XCTAssertNil(PaywallMath.yearlySavingPercent(monthly: 5, yearly: 60))
+        XCTAssertNil(PaywallMath.yearlySavingPercent(monthly: 0, yearly: 49))
+    }
+
+    func testTrialDates() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Europe/Berlin")!
+        let start = calendar.date(from: DateComponents(year: 2026, month: 12, day: 13, hour: 9))!
+        let dates = PaywallMath.trialDates(days: 7, from: start, calendar: calendar)
+        XCTAssertEqual(calendar.component(.day, from: dates.end), 20)
+        XCTAssertEqual(calendar.component(.day, from: dates.reminder), 18)
+    }
+
+    func testPaywallPitchFollowsSourceAndLifeStage() {
+        let free = FastingPlan.defaultPlan
+        let premium = FastingPlan.plan(withID: "18-6")!
+        XCTAssertEqual(PaywallPitch.make(source: "onboarding", lifeStage: .menopause, plan: premium), .unlockPlan(name: "18:6"))
+        XCTAssertEqual(PaywallPitch.make(source: "onboarding", lifeStage: .perimenopause, plan: free), .perimenopause)
+        XCTAssertEqual(PaywallPitch.make(source: "onboarding", lifeStage: .cycling, plan: free), .cycle)
+        XCTAssertEqual(PaywallPitch.make(source: "plan_20-4", lifeStage: .cycling, plan: free), .unlockPlan(name: "20:4"))
+        XCTAssertEqual(PaywallPitch.make(source: "cycle_forecast", lifeStage: .cycling, plan: free), .forecast)
+        XCTAssertEqual(PaywallPitch.make(source: "profile", lifeStage: .notTracking, plan: free), .generic)
+
+        // Every feature is listed exactly once, and cycle features never lead for non-cycling users.
+        for stage in LifeStage.allCases {
+            let features = PaywallPitch.perimenopause.features(lifeStage: stage)
+            XCTAssertEqual(Set(features), Set(PremiumFeature.allCases))
+            XCTAssertEqual(features.count, PremiumFeature.allCases.count)
+            if stage != .cycling { XCTAssertFalse(features.prefix(4).contains(.cycleForecast)) }
+        }
+        XCTAssertEqual(PaywallPitch.cycle.features(lifeStage: .cycling).first, .cycleForecast)
+    }
+
     func testRecommendations() {
         XCTAssertEqual(PlanRecommender.recommend(goal: .loseWeight, experience: .experienced, cautions: [.pregnant]).id, "12-12")
         XCTAssertEqual(PlanRecommender.recommend(goal: .loseWeight, experience: .new, cautions: []).id, "14-10")

@@ -36,7 +36,7 @@ The App Store Connect IDs are defined in `Bloomfast/Core/Monetization.swift` and
 | `app.bloomfast.premium.monthly` | Auto-renewable, 1 month, group level 2 | **$9.99** | none | Price anchor and for people who won't commit for a year |
 | `app.bloomfast.premium.lifetime` | Non-consumable | **$99.99** | n/a | For subscription-averse buyers, common in DACH |
 
-Subscription group: **Bloomfast Premium**. Turn on **Family Sharing**: it's a selling point and costs little.
+Subscription group: **Bloomfast Premium**. **Family Sharing stays off at launch.** Apple lets you switch it on later but never off, so it's a one-way door: turn it on only if data shows it helps.
 
 **What's free and what's Premium.** The daily cycle-phase suggestion is free, because it's the reason to download the app and the thing people will talk about. Premium sells *planning ahead* (the 7-day forecast), *less effort* (period dates from Apple Health), and the existing power features (longer plans, alerts, Live Activity, insights, weight, full history).
 
@@ -94,20 +94,34 @@ The base case breaks down as 30 yearly × $49.99, plus 8 monthly × $9.99 × 3.5
 
 ## Experiments, in order
 
-1. **Trial length:** 7 vs 14 days on the yearly plan. RevenueCat data favours 10–16 days for conversion and renewal.
-2. **Hard vs soft paywall:** remove ✕ for the first 3 seconds, or hide "Not now" behind a second screen. Measure 35-day conversion **and** rating.
-3. **Price:** $49.99 vs $39.99 vs $59.99 yearly in the US, one storefront at a time.
-4. **Lifetime on or off the main paywall.** It may cannibalise yearly; it may lift DACH conversion.
-5. **Win-back offer:** StoreKit win-back offers for lapsed subscribers. A `winbackOffers` slot is ready in the StoreKit config.
-6. **Paywall headline:** "Your cycle forecast, every plan…" (current) vs a life-stage-specific headline ("Fasting that works with perimenopause").
-7. **Ramadan mode** for UAE and Saudi Arabia: suhoor and iftar based timer, timed to launch 6 weeks before Ramadan.
+Already shipped as defaults, because the evidence is strong and they need no traffic to justify (plugin review, Dec 2026):
+
+- The paywall leads with her: the headline and the first four benefits follow her life stage, the plan she was recommended, or the feature she tapped. Cycle features never lead for women without a regular cycle.
+- Plans first, above the fold; the "Save 58%" badge and the weekly price show on yearly.
+- A dated trial line next to the button ("No payment today. Free until 20 Dec, then $49.99 per year."), and a reminder promise only when notifications can actually be sent.
+- Anyone who reports a health condition in onboarding is not shown the trial offer.
+
+**Never test:** hiding or delaying ✕, hiding "Not now", fake countdowns, or strikethrough "was" prices. They are dark patterns, they draw 1-star reviews in health apps, and they risk App Review.
+
+Tests once there's traffic. A +15% lift needs about 10,000 installs per variant (about 2,700 for +30%), so test only big, uncertain levers. Decide on **net revenue per paywall view at day 35**, with refunds and rating as guardrails.
+
+1. **Reminders permission after the paywall** instead of before it. Guardrails: notification opt-in, D7 retention.
+2. **Trial length:** 7 vs 14 days on the yearly plan, using a second yearly product with a 14-day offer in the same group (intro offers can't be split per user on one product). A 7-day trial covers only a quarter of a cycle.
+3. **Free vs Premium comparison table** (4 rows) instead of the benefit list.
+4. **Lifetime on or off the main paywall.** It may cannibalise yearly; it may lift DACH conversion. Try Germany first.
+5. **Price:** $49.99 vs $39.99 vs $59.99 yearly in the US, one storefront at a time, only after test 2.
+6. **Soft upsell on "Goal reached!"** for free users after their 3rd completed fast (one dismissible line, never on the same screen as the rating prompt).
+7. **Subscription lifecycle:** when a trial user turns off auto-renew, an honest "your Premium ends on X; here's what stays free" note; a monthly → yearly offer at month 2–3; Apple win-back offers for lapsed subscribers (a `winbackOffers` slot is ready in the StoreKit config).
+8. **Real social proof** by the button, once the rating is real and stable. Never placeholders.
+9. **Ramadan mode** for UAE and Saudi Arabia: suhoor and iftar based timer, timed to launch 6 weeks before Ramadan.
 
 ## What to measure
 
 `Bloomfast/Services/Analytics.swift` sends every funnel event to **TelemetryDeck** (anonymous, EU-hosted, free tier covers launch). It does nothing until you paste your TelemetryDeck App ID into `AppConfig.telemetryDeckAppID`. Users can switch it off in Me → Privacy. It never sends health or cycle data. Watch:
 
-- onboarding completion, paywall views by source (especially `cycle_forecast`), and trial-start rate
-- how often the cycle suggestion is used vs overridden (`suggestionUsed`, `suggestionOverridden`)
+- onboarding drop-off per screen (`onboardingStep`), onboarding completion, paywall views by source (`paywallShown`, logged by the paywall itself, so the onboarding paywall counts), and trial starts by source (`purchaseStarted` / `purchaseCompleted` carry `source` and `trial`)
+- pending purchases (`purchasePending`: Ask to Buy, extra bank checks)
+- Not measured on purpose: whether the cycle suggestion is used. Those events only fired in certain cycle phases, which would hint at a user's cycle.
 - trial → paid (from App Store Connect or RevenueCat)
 - refunds and cancellation reasons (App Store Connect)
 - D1, D7 and D30 retention, and completed fasts per active user

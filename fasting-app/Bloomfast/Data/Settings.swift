@@ -7,6 +7,9 @@ enum SettingsKey {
     static let goal = "goal"
     static let experience = "experience"
     static let hasHealthCaution = "hasHealthCaution"
+    static let onboardingRestarted = "onboardingRestarted"
+    /// A Premium plan she tapped before buying; applied if the purchase goes through.
+    static let planAwaitingPurchase = "planAwaitingPurchase"
     static let weightUnit = "weightUnit"
     static let reminderEnabled = "reminderEnabled"
     static let reminderMinutes = "reminderMinutes" // minutes after midnight
@@ -30,6 +33,9 @@ enum AppConfig {
     /// Must match the App Group in both targets' entitlements and project.yml.
     static let appGroup = "group.app.bloomfast"
     static let supportEmail = "support@bloomfast.app"
+    /// The numeric App Store ID (App Store Connect → App Information → Apple ID).
+    /// Empty until the app record exists; "Rate Bloomfast" stays hidden until then.
+    static let appStoreID = ""
     static let privacyURL = URL(string: "https://quickfrost77.github.io/about/fasting-app/legal/privacy.html")!
     static let termsURL = URL(string: "https://quickfrost77.github.io/about/fasting-app/legal/terms.html")!
     /// Apple's standard EULA, linked from our terms page.
@@ -37,6 +43,10 @@ enum AppConfig {
     /// TelemetryDeck App ID (free tier covers launch volumes). Empty = analytics off.
     /// Create the app at dashboard.telemetrydeck.com and paste its ID here.
     static let telemetryDeckAppID = ""
+
+    static var writeReviewURL: URL? {
+        appStoreID.isEmpty ? nil : URL(string: "https://apps.apple.com/app/id\(appStoreID)?action=write-review")
+    }
 
     static var sharedDefaults: UserDefaults { UserDefaults(suiteName: appGroup) ?? .standard }
 }

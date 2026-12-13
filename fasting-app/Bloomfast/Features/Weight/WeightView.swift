@@ -19,7 +19,7 @@ struct WeightView: View {
             } else {
                 ScrollView {
                     PremiumLockedCard(title: "Track your weight",
-                                      message: "See how fasting moves the scale with a clear trend chart, synced with Apple Health.",
+                                      message: "See your weight trend next to your fasts, with each entry saved to Apple Health.",
                                       source: "weight")
                         .padding()
                 }

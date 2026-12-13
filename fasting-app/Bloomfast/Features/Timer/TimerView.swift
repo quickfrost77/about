@@ -21,6 +21,8 @@ struct TimerView: View {
     @State private var showStartEditor = false
     @State private var confirmEndEarly = false
     @State private var showPeriodSheet = false
+    @ScaledMetric(relativeTo: .largeTitle) private var clockSize: CGFloat = 46
+    @ScaledMetric(relativeTo: .largeTitle) private var idleClockSize: CGFloat = 40
 
     private var plan: FastingPlan { FreeTier.effectivePlan(selectedID: selectedPlanID, isPremium: store.isPremium) }
 
@@ -48,24 +50,35 @@ struct TimerView: View {
     }
 
     private func startFast(at date: Date = Date()) {
-        let today = todaysPlan(on: Date())
-        if today.id != plan.id { Analytics.log(.suggestionUsed, ["plan": today.id]) }
-        controller.start(plan: today, at: date, isPremium: store.isPremium)
+        // No analytics here about the cycle suggestion: it only appears in certain cycle
+        // phases, so even a count would hint at her cycle.
+        controller.start(plan: todaysPlan(on: Date()), at: date, isPremium: store.isPremium)
     }
 
     var body: some View {
         NavigationStack {
             TimelineView(.periodic(from: .now, by: 1)) { context in
-                ScrollView {
-                    // The idle screen with a cycle suggestion is tighter so the forecast fits above the tab bar.
-                    VStack(spacing: controller.activeFast == nil && currentSuggestion(on: context.date) != nil ? 18 : 24) {
-                        if let fast = controller.activeFast {
-                            activeContent(fast: fast.record, now: context.date)
-                        } else {
-                            idleContent(now: context.date)
+                GeometryReader { proxy in
+                    // The ring takes at most ~40% of the visible height, so the stage card and the
+                    // times fit on smaller iPhones too.
+                    let ringSize = max(180, min(290, proxy.size.height * 0.42, proxy.size.width - 80))
+                    ScrollView {
+                        // The idle screen with a cycle suggestion is tighter so the forecast fits above the tab bar.
+                        VStack(spacing: controller.activeFast == nil && currentSuggestion(on: context.date) != nil ? 18 : 24) {
+                            if let fast = controller.activeFast {
+                                activeContent(fast: fast.record, now: context.date, ringSize: ringSize)
+                            } else {
+                                idleContent(now: context.date, ringSize: ringSize)
+                            }
                         }
+                        .padding(20)
                     }
-                    .padding(20)
+                }
+                .safeAreaInset(edge: .bottom) {
+                    // The main action during a fast stays above the tab bar on every iPhone size.
+                    if let fast = controller.activeFast {
+                        endButton(fast: fast.record, now: context.date)
+                    }
                 }
             }
             .navigationTitle(controller.activeFast == nil ? Text("Ready to fast") : Text("Fasting"))
@@ -110,7 +123,7 @@ struct TimerView: View {
     // MARK: Active fast
 
     @ViewBuilder
-    private func activeContent(fast: FastRecord, now: Date) -> some View {
+    private func activeContent(fast: FastRecord, now: Date, ringSize: CGFloat) -> some View {
         let progress = FastingEngine.progress(of: fast, now: now)
         let stage = FastingEngine.stage(of: fast, now: now)
         let reached = progress >= 1
@@ -121,8 +134,9 @@ struct TimerView: View {
                 Text(reached ? "Goal reached" : "Elapsed")
                     .font(.subheadline.weight(.medium)).foregroundStyle(.secondary)
                 Text(FastingEngine.clock(fast.duration(now: now)))
-                    .font(.system(size: 46, weight: .bold, design: .rounded))
+                    .font(.system(size: clockSize, weight: .bold, design: .rounded))
                     .monospacedDigit()
+                    .lineLimit(1).minimumScaleFactor(0.5)
                     .contentTransition(.numericText())
                 if reached {
                     Text("+\(FastingEngine.clock(fast.duration(now: now) - fast.goalDuration))")
@@ -132,29 +146,41 @@ struct TimerView: View {
                         .font(.headline).foregroundStyle(.secondary).monospacedDigit()
                 }
             }
+            .padding(.horizontal, 30)
         }
-        .frame(width: 290, height: 290)
+        .frame(width: ringSize, height: ringSize)
         .padding(.top, 8)
 
         HStack {
-            timeColumn(title: "Started", date: fast.start) { showStartEditor = true }
+            Button { showStartEditor = true } label: {
+                timeColumn(title: "Started", date: fast.start, editable: true)
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(Text("Edit start time"))
             Divider().frame(height: 36)
-            timeColumn(title: "Goal", date: fast.goalDate, action: nil)
+            timeColumn(title: "Goal", date: fast.goalDate, editable: false)
         }
         .card()
 
         StageCard(stage: stage, elapsedHours: fast.duration(now: now) / 3600)
+    }
 
-        Button(reached ? "End fast" : "End fast early") {
+    private func endButton(fast: FastRecord, now: Date) -> some View {
+        let reached = FastingEngine.progress(of: fast, now: now) >= 1
+        return Button(reached ? "End fast" : "End fast early") {
             if reached { controller.end() } else { confirmEndEarly = true }
         }
         .buttonStyle(PrimaryButtonStyle(gradient: reached ? Theme.fastingGradient : Theme.eatingGradient))
+        .padding(.horizontal, 20)
+        .padding(.top, 8)
+        .padding(.bottom, 8)
+        .background(Color(.systemBackground))
     }
 
     // MARK: Idle
 
     @ViewBuilder
-    private func idleContent(now: Date) -> some View {
+    private func idleContent(now: Date, ringSize: CGFloat) -> some View {
         let lastEnd = finished.first?.end
         let suggestion = currentSuggestion(on: now)
         let useSuggestion = usesSuggestion(suggestion, on: now)
@@ -162,13 +188,14 @@ struct TimerView: View {
         let showForecast = suggestion != nil && lifeStage.tracksCycle && cycle.lastPeriodStart != nil
         let compact = suggestion != nil
         ZStack {
-            ProgressRing(progress: 0, lineWidth: compact ? 16 : 22, gradient: Theme.eatingGradient)
+            ProgressRing(progress: 0, lineWidth: compact ? 16 : 22, gradient: Theme.eatingGradient, isActive: false)
             VStack(spacing: compact ? 4 : 6) {
                 Image(systemName: "fork.knife").font(compact ? .title3 : .title2).foregroundStyle(Theme.eatingGradient)
+                    .accessibilityHidden(true)
                 if let lastEnd {
                     Text("Eating for").font(.subheadline).foregroundStyle(.secondary)
                     Text(FastingEngine.clock(now.timeIntervalSince(lastEnd)))
-                        .font(.system(size: compact ? 32 : 40, weight: .bold, design: .rounded)).monospacedDigit()
+                        .font(.system(size: compact ? idleClockSize * 0.8 : idleClockSize, weight: .bold, design: .rounded)).monospacedDigit()
                         .lineLimit(1).minimumScaleFactor(0.6)
                 } else {
                     Text("Your first fast").font(.title3.bold())
@@ -176,15 +203,12 @@ struct TimerView: View {
             }
             .padding(.horizontal, compact ? 20 : 28)
         }
-        .frame(width: compact ? 170 : 290, height: compact ? 170 : 290)
+        .frame(width: compact ? 170 : ringSize, height: compact ? 170 : ringSize)
         .padding(.top, 8)
 
         if let suggestion {
             TodaySuggestionCard(suggestion: suggestion, basePlan: plan, stage: lifeStage, usingSuggestion: useSuggestion,
-                                onKeepPlan: {
-                                    overrideDay = CycleProfile.dayKey(now)
-                                    Analytics.log(.suggestionOverridden, ["plan": plan.id])
-                                },
+                                onKeepPlan: { overrideDay = CycleProfile.dayKey(now) },
                                 onUseSuggestion: { overrideDay = "" },
                                 onAddPeriod: { showPeriodSheet = true })
         }
@@ -192,9 +216,13 @@ struct TimerView: View {
         Button("Start \(today.name) fast") { startFast() }
             .buttonStyle(PrimaryButtonStyle())
 
-        Button("I started earlier") { showStartEditor = true }
-            .font(.subheadline)
-            .foregroundStyle(.secondary)
+        Button { showStartEditor = true } label: {
+            Text("I started earlier")
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .font(.subheadline.weight(.medium))
+        .foregroundStyle(.secondary)
 
         if showForecast {
             CycleForecastStrip(days: HormoneAwareGuide.forecast(stage: lifeStage, cycle: cycle, basePlan: plan, days: 7, from: now),
@@ -236,21 +264,18 @@ struct TimerView: View {
             .accessibilityLabel(Text("Current streak: \(streak) days"))
     }
 
-    private func timeColumn(title: LocalizedStringKey, date: Date, action: (() -> Void)?) -> some View {
-        Button {
-            action?()
-        } label: {
-            VStack(spacing: 4) {
-                HStack(spacing: 4) {
-                    Text(title).font(.caption).foregroundStyle(.secondary)
-                    if action != nil { Image(systemName: "pencil").font(.caption2).foregroundStyle(.secondary) }
-                }
-                Text(date.formatted(.dateTime.weekday(.abbreviated).hour().minute())).font(.headline)
+    /// "Started" (tappable, wrapped in a Button by the caller) or "Goal" (plain text, not a dimmed button).
+    private func timeColumn(title: LocalizedStringKey, date: Date, editable: Bool) -> some View {
+        VStack(spacing: 4) {
+            HStack(spacing: 4) {
+                Text(title).font(.caption).foregroundStyle(.secondary)
+                if editable { Image(systemName: "pencil").font(.caption2).foregroundStyle(.secondary).accessibilityHidden(true) }
             }
-            .frame(maxWidth: .infinity)
+            Text(date.formatted(.dateTime.weekday(.abbreviated).hour().minute())).font(.headline)
         }
-        .buttonStyle(.plain)
-        .disabled(action == nil)
+        .frame(maxWidth: .infinity, minHeight: 44)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -319,15 +344,20 @@ struct FastSummaryView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
 
+    @ScaledMetric(relativeTo: .largeTitle) private var clockSize: CGFloat = 44
+
     var body: some View {
         let record = session.record
+        ScrollView {
         VStack(spacing: 20) {
             Image(systemName: record.reachedGoal ? "trophy.fill" : "checkmark.circle.fill")
                 .font(.system(size: 64))
+                .accessibilityHidden(true)
                 .foregroundStyle(record.reachedGoal ? AnyShapeStyle(Theme.premiumGradient) : AnyShapeStyle(Theme.eatingGradient))
                 .padding(.top, 32)
             Text(record.reachedGoal ? "Goal reached!" : "Fast saved").font(.largeTitle.bold())
-            Text(FastingEngine.clock(record.duration())).font(.system(size: 44, weight: .bold, design: .rounded)).monospacedDigit()
+            Text(FastingEngine.clock(record.duration())).font(.system(size: clockSize, weight: .bold, design: .rounded)).monospacedDigit()
+                .lineLimit(1).minimumScaleFactor(0.5)
             Text(record.reachedGoal ? "Great work. Break your fast gently with protein and vegetables."
                                     : "Every fast counts. Try a slightly shorter goal next time if this felt hard.")
                 .multilineTextAlignment(.center).foregroundStyle(.secondary)
@@ -345,13 +375,22 @@ struct FastSummaryView: View {
                                 .opacity(session.feeling == nil || session.feeling == value ? 1 : 0.35)
                         }
                         .accessibilityLabel(Text("Feeling \(value) of 5"))
+                        .accessibilityAddTraits(session.feeling == value ? .isSelected : [])
                     }
                 }
             }
+            .frame(maxWidth: .infinity)
             .card()
-            Spacer()
-            Button("Done") { dismiss(); onDone() }.buttonStyle(PrimaryButtonStyle())
         }
         .padding(24)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .safeAreaInset(edge: .bottom) {
+            Button("Done") { dismiss(); onDone() }
+                .buttonStyle(PrimaryButtonStyle())
+                .padding(.horizontal, 24)
+                .padding(.vertical, 8)
+                .background(Color(.systemBackground))
+        }
     }
 }

@@ -5,16 +5,18 @@ import TelemetryDeck
 /// Privacy-friendly product analytics via TelemetryDeck (anonymous, no tracking,
 /// GDPR-compliant without a consent banner). Users can switch it off in Me →
 /// Privacy. Rules for call sites:
-/// - Never pass health data (weights, fast lengths, cycle dates, life stage answers).
+/// - Never pass health data (weights, fast lengths, cycle dates, life stage answers),
+///   or anything that hints at them (such as events that only fire in one cycle phase).
 /// - Event names describe funnel steps; parameters are coarse labels only.
 enum Analytics {
     enum Event: String {
         case onboardingStarted, onboardingCompleted
         case paywallShown, paywallDismissed
-        case purchaseStarted, purchaseCompleted, purchaseCancelled, productsFailed, restoreTapped
+        case purchaseStarted, purchaseCompleted, purchasePending, purchaseCancelled, productsFailed, restoreTapped
         case fastStarted, fastEnded, fastGoalReached
-        case suggestionUsed, suggestionOverridden
         case reviewRequested
+        /// Onboarding screen views, to see where people drop off. Step names only, never answers.
+        case onboardingStep
     }
 
     private static let logger = Logger(subsystem: "app.bloomfast", category: "analytics")

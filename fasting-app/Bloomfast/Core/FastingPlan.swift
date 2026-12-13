@@ -47,7 +47,7 @@ public struct FastingPlan: Identifiable, Codable, Hashable, Sendable {
         FastingPlan(id: "16-8", name: "16:8", fastingHours: 16, difficulty: .intermediate, isPremium: false,
                     summary: "The most popular plan. Eat within an 8-hour window."),
         FastingPlan(id: "18-6", name: "18:6", fastingHours: 18, difficulty: .advanced, isPremium: true,
-                    summary: "A longer daily fast for steadier fat-burning hours."),
+                    summary: "A longer daily fast for experienced fasters."),
         FastingPlan(id: "20-4", name: "20:4", fastingHours: 20, difficulty: .advanced, isPremium: true,
                     summary: "Two compact meals in a 4-hour window."),
         FastingPlan(id: "omad", name: "OMAD", fastingHours: 23, difficulty: .expert, isPremium: true,

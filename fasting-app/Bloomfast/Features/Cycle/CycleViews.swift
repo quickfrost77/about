@@ -21,6 +21,7 @@ struct TodaySuggestionCard: View {
                     .foregroundStyle(.white)
                     .frame(width: 42, height: 42)
                     .background(tint.gradient, in: Circle())
+                    .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     if let cycleDay = suggestion.cycleDay {
                         Text("Today · Day \(cycleDay)").font(.caption).foregroundStyle(.secondary)
@@ -38,22 +39,34 @@ struct TodaySuggestionCard: View {
             if stage.tracksCycle && suggestion.phase == nil {
                 Button(action: onAddPeriod) {
                     Label("Add period date", systemImage: "calendar.badge.plus").font(.subheadline.weight(.semibold))
+                        .frame(minHeight: 44).contentShape(Rectangle())
                 }
             } else if suggestion.isGentler {
                 Divider()
                 if usingSuggestion {
                     HStack {
-                        Label("Suggested today: \(suggestion.plan.name)", systemImage: "sparkles")
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(tint)
+                        // Text in the primary colour (the phase colours are too light for text in
+                        // one appearance or the other); the phase colour stays on the icon.
+                        Label {
+                            Text("Suggested today: \(suggestion.plan.name)").foregroundStyle(.primary)
+                        } icon: {
+                            Image(systemName: "sparkles").foregroundStyle(tint)
+                        }
+                        .font(.subheadline.weight(.semibold))
                         Spacer()
-                        Button("Keep \(basePlan.name)", action: onKeepPlan).font(.subheadline)
+                        Button(action: onKeepPlan) {
+                            Text("Keep \(basePlan.name)").frame(minHeight: 44).contentShape(Rectangle())
+                        }
+                        .font(.subheadline.weight(.medium))
                     }
                 } else {
                     HStack {
                         Text("Keeping \(basePlan.name) today").font(.subheadline).foregroundStyle(.secondary)
                         Spacer()
-                        Button("Use \(suggestion.plan.name)", action: onUseSuggestion).font(.subheadline)
+                        Button(action: onUseSuggestion) {
+                            Text("Use \(suggestion.plan.name)").frame(minHeight: 44).contentShape(Rectangle())
+                        }
+                        .font(.subheadline.weight(.medium))
                     }
                 }
             }

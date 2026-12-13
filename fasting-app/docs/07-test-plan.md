@@ -6,25 +6,27 @@ What is tested automatically on every push, and what a person must check on a re
 
 | Check | Where | What it proves |
 |---|---|---|
-| Core logic, 33 tests | `core-tests` (Linux) and `ios` | Timer maths, streaks, free-tier limits, cycle phases, suggestions, plan recommender, period history |
+| Core logic, 36 tests | `core-tests` (Linux) and `ios` | Timer maths, streaks, free-tier limits, cycle phases, suggestions, plan recommender, period history, the paywall's saving badge, trial dates and headline choice |
 | Purchases, 4 tests | `ios` (`StoreTests`, StoreKit test session) | Products load in order, the yearly plan has the trial, buying unlocks Premium, expiry and refund lock it again |
-| User flows, 11 tests | `ui-tests` (robot on the iPhone simulator) | See below. Each step is screenshotted in the `bloomfast-ui-test-steps` artifact |
-| Release build with newest Xcode | `newest-xcode` | The app compiles for a device with the iOS 26 SDK that App Store uploads need |
+| User flows, 13 tests | `ui-tests` (robot on the iPhone simulator) | See below. Each step is screenshotted in the `bloomfast-ui-test-steps` artifact |
+| Release build with newest Xcode | `newest-xcode` | The app compiles for a device with the iOS 26 SDK that App Store uploads need. The built app and widget both carry the version from `project.yml` and a privacy manifest, and the German permission texts are in the bundle |
 | Screenshots EN + DE | `screenshots` | Every main screen renders in English and German, light and dark |
 
 User flows the robot taps through:
 
-1. Onboarding with a regular cycle: every question, Back, paywall closed, Timer shows today's cycle day.
-2. Onboarding without cycle tracking: the period question is skipped (going forward and back), the Premium plan note shows, reminders permission is accepted, free user falls back to 16:8.
-3. Start a fast, end it early, rate it, back to the Timer.
-4. Start a fast and discard it.
-5. "Keep 16:8" overrides the gentler suggestion; "Use …" brings it back.
-6. A Premium plan opens the paywall; a free plan doesn't.
-7. The locked cycle forecast opens the paywall.
-8. Me → Cycle & life stage shows the right phase; Apple Health sync is Premium.
-9. Learn article opens; Progress shows the free history limit.
-10. A paying user who restarts onboarding doesn't see the paywall again.
-11. A Premium user logs a weight and the typed value is saved.
+1. Onboarding with a regular cycle: every question, Back, a paywall that leads with the cycle, shows "Save 58%" and the trial end date, closed; Timer shows today's cycle day.
+2. Onboarding without cycle tracking: the period question is skipped (going forward and back), the Premium plan note shows, reminders permission is accepted, the paywall leads with her 18:6 plan and Monthly says its price on the button, free user falls back to 16:8.
+3. A health caution: gentlest plan, no paywall, and a doctor check before a longer plan.
+4. Start a fast (End fast early stays above the tab bar), end it early, rate it, back to the Timer.
+5. Start a fast and discard it.
+6. "Keep 16:8" overrides the gentler suggestion; "Use …" brings it back.
+7. A Premium plan opens the paywall headed with that plan; a free plan doesn't.
+8. The locked cycle forecast opens the paywall ("See your next 7 days").
+9. Me → Cycle & life stage shows the right phase; Apple Health sync is Premium.
+10. Learn article opens and ends with its sources; Progress shows the free history limit.
+11. A paying user who restarts onboarding (after confirming) doesn't see the paywall again.
+12. A restarted onboarding can be cancelled from its first screen.
+13. A Premium user logs a weight and the typed value is saved.
 
 ## Manual, on a real iPhone (TestFlight)
 
@@ -35,7 +37,7 @@ A simulator can't do these. Tick each before submitting for review.
 - [ ] Monthly and Lifetime: buy, Premium unlocks.
 - [ ] Restore on a second device or after reinstall.
 - [ ] Cancel in Settings → Subscriptions; after the sandbox renewal period, Premium locks.
-- [ ] Ask to Buy / pending purchase shows no error.
+- [ ] Ask to Buy / pending purchase shows "Waiting for approval", and Premium unlocks once it's approved.
 - [ ] Airplane mode: paywall shows "Couldn't reach the App Store" and Try again works.
 
 **Apple Health**

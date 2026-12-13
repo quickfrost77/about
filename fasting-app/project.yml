@@ -15,7 +15,9 @@ packages:
   # Privacy-friendly analytics (anonymous, no tracking). v3 needs Xcode 26; v2 builds on both.
   TelemetryDeck:
     url: https://github.com/TelemetryDeck/SwiftSDK
-    from: 2.14.3
+    # Pinned: Package.resolved lives in the generated (gitignored) project, so a range
+    # could resolve a different version at archive time than CI tested.
+    exactVersion: 2.14.3
 
 settings:
   base:
@@ -41,6 +43,9 @@ targets:
     info:
       path: Bloomfast/App/Info.plist
       properties:
+        # XcodeGen writes literal 1.0 / 1 unless these point at the build settings.
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDisplayName: Bloomfast
         CFBundleDevelopmentRegion: en
         CFBundleLocalizations: [en, de]
@@ -91,6 +96,8 @@ targets:
     info:
       path: BloomfastWidgets/Info.plist
       properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDisplayName: Bloomfast
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
