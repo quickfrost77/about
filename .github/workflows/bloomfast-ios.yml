@@ -98,7 +98,7 @@ jobs:
 
   newest-xcode:
     # Since April 2026 App Store uploads must be built with the iOS 26 SDK (Xcode 26+).
-    # This job proves the app still compiles with the newest Xcode on the runner.
+    # This job proves the app still archives with the newest Xcode on the runner.
     name: Compile with newest Xcode (device build, unsigned)
     runs-on: macos-15
     defaults:
@@ -112,23 +112,17 @@ jobs:
           XCODE=$(ls -d /Applications/Xcode_*.app | grep -vi beta | sort -V | tail -1)
           sudo xcode-select -s "$XCODE"
           xcodebuild -version
-      - name: Generate Xcode project
-        run: brew install xcodegen && xcodegen generate
-      - name: Build
-        run: |
-          set -o pipefail
-          xcodebuild build \
-            -project Bloomfast.xcodeproj \
-            -scheme Bloomfast \
-            -configuration Release \
-            -destination "generic/platform=iOS" \
-            -derivedDataPath release \
-            CODE_SIGNING_ALLOWED=NO \
-            | tee build.log | grep -E "error:|\*\* BUILD" || true
-          grep -q "\*\* BUILD SUCCEEDED \*\*" build.log
+      # Runs the same two scripts the owner runs on their Mac, so they are tested too.
+      - name: Set up like a new Mac (scripts/mac_setup.sh)
+        run: ./scripts/mac_setup.sh --no-open
+      - name: Archive like a release, unsigned (scripts/upload_testflight.sh --dry-run)
+        run: ./scripts/upload_testflight.sh --dry-run
+      - name: Show the end of the archive log
+        if: failure()
+        run: tail -150 build/archive.log || true
       - name: Check what App Store Connect will read from the bundle
         run: |
-          APP=release/Build/Products/Release-iphoneos/Bloomfast.app
+          APP=build/Bloomfast.xcarchive/Products/Applications/Bloomfast.app
           WIDGET=$APP/PlugIns/BloomfastWidgets.appex
           WANT_VERSION=$(grep -E '^ +MARKETING_VERSION:' project.yml | sed -E 's/.*"(.*)"/\1/')
           WANT_BUILD=$(grep -E '^ +CURRENT_PROJECT_VERSION:' project.yml | sed -E 's/.*"(.*)"/\1/')

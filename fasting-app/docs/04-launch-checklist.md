@@ -23,20 +23,26 @@ Steps that need **your** accounts, Mac or money are marked 👤. Everything else
 
 ## Version numbers
 
-`MARKETING_VERSION` (1.0.0) and `CURRENT_PROJECT_VERSION` (1) in `project.yml` are the only place to change them; both the app and the widget read them. Raise `CURRENT_PROJECT_VERSION` before every upload. CI checks that the built app and widget carry these numbers and a privacy manifest each.
+`MARKETING_VERSION` (1.0.0) and `CURRENT_PROJECT_VERSION` (1) in `project.yml` are the only place to change them; both the app and the widget read them. `scripts/upload_testflight.sh` raises `CURRENT_PROJECT_VERSION` before every upload; raise `MARKETING_VERSION` yourself for each new App Store version. CI checks that the built app and widget carry these numbers and a privacy manifest each.
 
 ## Build 👤 (Mac with Xcode 26+)
 
-Since April 2026, App Store uploads must be built with the iOS 26 SDK, which means **Xcode 26 or later**. CI already proves the app compiles with Xcode 26.3 (job "Compile with newest Xcode").
+Since April 2026, App Store uploads must be built with the iOS 26 SDK, which means **Xcode 26 or later**. CI already proves the app archives with Xcode 26.3 (job "Compile with newest Xcode").
 
-```bash
-brew install xcodegen
-cd fasting-app
-xcodegen generate
-open Bloomfast.xcodeproj
-```
+1. Install **Xcode** from the Mac App Store and open it once. Install **Homebrew** from https://brew.sh.
+2. In Terminal:
 
-- Run on a simulator. The **Bloomfast** scheme already uses `Bloomfast.storekit`, so the paywall shows real-looking prices and the purchase sheet works locally. Use Debug → StoreKit → Manage Transactions to expire, refund or renew.
+   ```bash
+   git clone https://github.com/quickfrost77/about.git
+   cd about/fasting-app
+   ./scripts/mac_setup.sh YOURTEAMID
+   ```
+
+   The script checks Xcode, installs XcodeGen, saves your Team ID in `project.yml`, generates `Bloomfast.xcodeproj` and opens it. It stops with a plain explanation if something is missing. Leave out the Team ID to use the simulator only.
+3. In Xcode → Settings → Accounts, sign in with the Apple ID of your developer account.
+
+- Run on a simulator: pick an iPhone at the top and press ⌘R. The **Bloomfast** scheme already uses `Bloomfast.storekit`, so the paywall shows real-looking prices and the purchase sheet works locally. Use Debug → StoreKit → Manage Transactions to expire, refund or renew.
+- Run on your iPhone: plug it in, pick it at the top and press ⌘R. The first time, turn on Developer Mode on the phone (Settings → Privacy & Security) when it asks.
 - Run the tests with ⌘U. They also run on every push in GitHub Actions (`.github/workflows/bloomfast-ios.yml`).
 
 ## App Store Connect 👤
@@ -63,7 +69,7 @@ open Bloomfast.xcodeproj
 - [ ] Have a registered dietitian or menopause-certified clinician review `docs/review-pack.md` and the store listing (about $150–400, est.). The message to send is in `06-launch-kit.md`.
 - [ ] Run TestFlight with 5–10 women for 2–3 weeks, including women in their 40s and 50s (invitation and feedback questions in `06-launch-kit.md`).
 
-- [ ] In Xcode: Product → Archive → Distribute → App Store Connect.
+- [ ] Upload a build: `./scripts/upload_testflight.sh`. It raises the build number in `project.yml`, archives and uploads; the build appears in TestFlight after Apple's processing (usually under 30 minutes). Keep the changed `project.yml` (commit it). Xcode's Product → Archive → Distribute does the same by hand.
 - [ ] Do an internal TestFlight round with a sandbox Apple ID. Buy, cancel, restore, let the trial expire (sandbox years last about 1 hour), and check the widget and Live Activity on a real device.
 - [ ] Check that onboarding and paywall copy fit on iPhone SE and Pro Max, in English and German.
 - [ ] Cycle features on a real device: log a few period days in the Health app, turn on "Sync period dates from Apple Health" (Premium) and check that the date and cycle length update. Change the date by hand and check the Timer's suggestion and the 7-day forecast.

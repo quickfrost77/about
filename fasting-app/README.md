@@ -50,14 +50,26 @@ fasting-app/
 └── legal/                      Privacy policy and terms (HTML)
 ```
 
-## Run it
+## Run it on a Mac
+
+Needs Xcode 26 or later (required for App Store uploads) and [Homebrew](https://brew.sh).
 
 ```bash
-brew install xcodegen
-cd fasting-app && xcodegen generate && open Bloomfast.xcodeproj
+git clone https://github.com/quickfrost77/about.git
+cd about/fasting-app
+./scripts/mac_setup.sh                # checks Xcode, installs XcodeGen, opens the project
 ```
 
-Use Xcode 26 or later (required for App Store uploads). Pick the **Bloomfast** scheme and run. The local StoreKit configuration is already attached, so purchases work in the simulator without App Store Connect.
+In Xcode, pick an iPhone simulator and press Run (⌘R). The local StoreKit configuration is already attached, so purchases work in the simulator without App Store Connect.
+
+For your own iPhone and TestFlight, add your Team ID once, then upload with one command:
+
+```bash
+./scripts/mac_setup.sh ABCDE12345     # your 10-character Team ID
+./scripts/upload_testflight.sh        # raises the build number, archives, uploads
+```
+
+CI runs both scripts on every push (the upload one with `--dry-run`, which archives without signing or uploading).
 
 All tests in Xcode: Product → Test (⌘U). The user-flow tests take about 8 minutes.
 
