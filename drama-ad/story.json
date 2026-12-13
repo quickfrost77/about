@@ -1,0 +1,185 @@
+{
+  "app": "Twistly",
+  "series": "The Other Husband",
+  "episode": "Episode 1 of 60",
+  "duration": 32,
+  "clock": "2:47",
+  "chatName": "Unknown number",
+  "hook": [
+    {
+      "at": 0.15,
+      "until": 3.3,
+      "text": "2:47 AM.",
+      "size": 120,
+      "y": 0.34
+    },
+    {
+      "at": 0.55,
+      "until": 3.3,
+      "text": "A text from my husband.",
+      "size": 76,
+      "y": 0.44
+    },
+    {
+      "at": 1.75,
+      "until": 3.3,
+      "text": "But he was <em>asleep</em> next to me.",
+      "size": 70,
+      "y": 0.58
+    }
+  ],
+  "chatStart": 3.3,
+  "messages": [
+    {
+      "at": 3.9,
+      "from": "them",
+      "text": "Meera, it's Arjun. Don't make a sound."
+    },
+    {
+      "at": 5.5,
+      "from": "them",
+      "text": "The man in our bed is NOT me."
+    },
+    {
+      "at": 7.3,
+      "from": "me",
+      "text": "Arjun?? You're literally asleep right next to me. Stop."
+    },
+    {
+      "at": 9.1,
+      "from": "them",
+      "text": "Look at his left hand."
+    },
+    {
+      "at": 10.3,
+      "from": "them",
+      "text": "I have a scar from the accident. He doesn't."
+    },
+    {
+      "at": 15.0,
+      "from": "me",
+      "text": "who is this"
+    },
+    {
+      "at": 15.9,
+      "from": "me",
+      "text": "WHERE IS ARJUN"
+    },
+    {
+      "at": 18.0,
+      "from": "them",
+      "text": "Locked in a basement. He's been living as me for 3 weeks."
+    },
+    {
+      "at": 19.9,
+      "from": "them",
+      "text": "Get out. Leave your phone. He reads everything."
+    }
+  ],
+  "typing": [
+    {
+      "from": "them",
+      "at": 4.4,
+      "until": 5.5
+    },
+    {
+      "from": "them",
+      "at": 8.2,
+      "until": 9.1
+    },
+    {
+      "from": "them",
+      "at": 16.6,
+      "until": 18.0
+    },
+    {
+      "from": "me",
+      "at": 20.9,
+      "until": 22.2
+    }
+  ],
+  "captions": [
+    {
+      "at": 6.0,
+      "until": 8.6,
+      "text": "I thought it was a sick joke."
+    }
+  ],
+  "cutaways": [
+    {
+      "at": 11.6,
+      "until": 14.8,
+      "lines": [
+        {
+          "at": 11.75,
+          "text": "I checked his hand.",
+          "size": 78
+        },
+        {
+          "at": 13.1,
+          "text": "No scar.",
+          "size": 140,
+          "red": true
+        }
+      ]
+    }
+  ],
+  "banner": {
+    "at": 22.4,
+    "name": "Arjun",
+    "text": "Why are you awake, Meera?"
+  },
+  "finale": [
+    {
+      "at": 24.6,
+      "text": "He wasn't asleep.",
+      "size": 104
+    },
+    {
+      "at": 25.6,
+      "text": "He never was.",
+      "size": 64,
+      "red": true
+    }
+  ],
+  "endCard": {
+    "at": 27.0,
+    "kicker": "What happens next?",
+    "cta": "Get notified at launch",
+    "sub": "Watch every episode free when the app launches"
+  },
+  "sfx": {
+    "buzz": [
+      0.15,
+      22.4
+    ],
+    "heartbeat": [
+      [
+        0.3,
+        3.3,
+        72
+      ],
+      [
+        11.6,
+        14.9,
+        96
+      ],
+      [
+        22.4,
+        26.8,
+        120
+      ]
+    ],
+    "riser": [
+      [
+        20.6,
+        22.4
+      ]
+    ],
+    "impact": [
+      22.4,
+      24.6,
+      27.0
+    ]
+  }
+}
