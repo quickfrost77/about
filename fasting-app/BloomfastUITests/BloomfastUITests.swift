@@ -63,7 +63,7 @@ final class BloomfastUITests: XCTestCase {
         waitForPaywall(app, headline: "Plan your fasts around your cycle")
         XCTAssertTrue(hasText(app, "Save 58%"), "Yearly should show its saving")
         XCTAssertTrue(hasText(app, "No payment today. Free until"), "The trial end date should be next to the button")
-        XCTAssertTrue(hasText(app, "7-day cycle forecast"), "A cycling user sees the cycle features first")
+        XCTAssertTrue(hasExactText(app, "7-day cycle forecast"), "A cycling user sees the cycle features first")
         snap("onboarding-06-paywall")
         tap(app.buttons["Close"])
 
@@ -109,7 +109,8 @@ final class BloomfastUITests: XCTestCase {
         allowSystemAlertIfShown(timeout: 10)
 
         waitForPaywall(app, headline: "Unlock your 18:6 plan")
-        XCTAssertFalse(hasText(app, "7-day cycle forecast", timeout: 1), "Cycle features don't lead without a cycle")
+        // Exact match: the Timer behind onboarding mentions the forecast inside a longer sentence.
+        XCTAssertFalse(hasExactText(app, "7-day cycle forecast", timeout: 1), "Cycle features don't lead without a cycle")
         tap(element(app.buttons, beginsWith: "Monthly"))
         XCTAssertTrue(element(app.buttons, beginsWith: "Subscribe for").waitForExistence(timeout: 5),
                       "Monthly says what it costs on the button")
@@ -279,7 +280,11 @@ final class BloomfastUITests: XCTestCase {
         if !sync.waitForExistence(timeout: 2) { app.swipeUp() }
         XCTAssertTrue(sync.waitForExistence(timeout: 5))
         if !sync.isHittable { app.swipeUp() }
-        sync.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+        // Tap the switch control itself (a child of the row), not a point computed from the row.
+        let control = sync.switches.firstMatch
+        if control.waitForExistence(timeout: 2) { control.tap() } else {
+            sync.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+        }
         waitForPaywall(app, headline: "Plan your fasts around your cycle")
         tap(app.buttons["Close"])
     }
@@ -430,6 +435,12 @@ final class BloomfastUITests: XCTestCase {
         let byLabel = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
         if byLabel.waitForExistence(timeout: timeout) { return true }
         return app.staticTexts.matching(NSPredicate(format: "value CONTAINS %@", text)).firstMatch.exists
+    }
+
+    /// Whether an element's whole label is exactly `text`.
+    @MainActor
+    private func hasExactText(_ app: XCUIApplication, _ text: String, timeout: TimeInterval = 5) -> Bool {
+        app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", text)).firstMatch.waitForExistence(timeout: timeout)
     }
 
     /// Taps "Allow" on a system permission alert, if one appears.
