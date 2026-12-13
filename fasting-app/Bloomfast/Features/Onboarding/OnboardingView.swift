@@ -311,9 +311,12 @@ struct OnboardingView: View {
     /// buttons stay pinned at the bottom. Content is centred when it fits.
     private func pinnedStep<Content: View, Actions: View>(@ViewBuilder content: () -> Content,
                                                           @ViewBuilder actions: () -> Actions) -> some View {
-        GeometryReader { proxy in
+        // Build the views first: GeometryReader's closure escapes, the builder closures don't.
+        let stepContent = content()
+        let stepActions = actions()
+        return GeometryReader { proxy in
             ScrollView {
-                VStack(spacing: 20) { content() }
+                VStack(spacing: 20) { stepContent }
                     .padding(.horizontal, 24)
                     .padding(.vertical, 16)
                     .frame(maxWidth: .infinity, minHeight: proxy.size.height)
@@ -321,7 +324,7 @@ struct OnboardingView: View {
             .scrollBounceBehavior(.basedOnSize)
         }
         .safeAreaInset(edge: .bottom) {
-            VStack(spacing: 8) { actions() }
+            VStack(spacing: 8) { stepActions }
                 .padding(.horizontal, 24)
                 .padding(.top, 8)
                 .padding(.bottom, 8)
