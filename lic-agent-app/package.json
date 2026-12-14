@@ -1,0 +1,31 @@
+{
+  "name": "lic-agent-app",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "PlanMitra: AI plan advisor and quotation maker for LIC agents",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "fonts": "python3 scripts/subset_fonts.py"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.20.0",
+    "jspdf": "4.2.1",
+    "jspdf-autotable": "5.0.9",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "typescript": "7.0.2",
+    "vite": "8.4.3",
+    "vitest": "5.1.2"
+  }
+}
