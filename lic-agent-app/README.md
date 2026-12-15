@@ -1,40 +1,45 @@
-# PlanMitra: plan advisor and quotation maker for LIC agents
+# PlanMitra: quotation maker for LIC agents
 
-PlanMitra helps an LIC agent go from a conversation with a client to a printed, illustrated proposal in a few minutes.
+PlanMitra makes the LIC quotation an agent asks for, and nothing more. It is a quotation maker, not a financial adviser: it doesn't analyse the client's needs, rank plans or recommend a package.
 
-1. **Client notes in.** Type, paste or dictate notes in any order ("34, software engineer, 14 lakh a year, wife and two kids, 35 lakh home loan…"). The AI reader, or the built-in offline reader, fills a fact-find form for the agent to check.
-2. **Needs worked out.** The app estimates the client's life-cover gap, the cost of each child's education and marriage, and the retirement corpus, all in rupees and at future prices.
-3. **Plans ranked and grouped.** 32 current LIC plans are checked against the client's age, gender, term and budget. They are scored and grouped into protection, savings, money back, lifelong income, child, pension, market-linked and health.
-4. **Plans combined.** Three packages (balanced, maximum protection and guaranteed wealth) split the yearly budget across several policies, so each goal is covered by a plan suited to it. The agent can edit any line: plan, life assured, sum assured, term, paying term, mode, plan option and premium.
-5. **Proposal out.** The app produces an A4 PDF with:
-   - a cover;
-   - the family's needs;
-   - the packages side by side;
-   - plan-by-plan cards;
+1. **Say what you need.** Type or dictate the request the way agents write it: "Ramesh 34 male, Jeevan Anand 10 lakh 21 years and Yuva Term 1 crore till 60, monthly". The AI reader, or the built-in reader when no AI is connected, turns it into policy lines:
+   - plan, by name, short name or plan number, including the numbers plans had before October 2024 (915 → New Jeevan Anand 715);
+   - sum assured, or a premium to size the sum assured to;
+   - term and paying term ("21/15", "pay 15", "till 60", "single premium");
+   - mode and plan option.
+2. **Only what's missing is asked.** If the premium can't be worked out, the app asks for exactly that: the client's age, or the child's age for a child plan. It asks for gender or tobacco use only when they change that plan's premium. A term or paying term not in the request is filled with a valid value and marked "assumed" for the agent to change.
+3. **Combine or compare.** Plans in one request go into one quotation. "Compare" or "vs" puts each plan in its own option, side by side. "Add to this quotation" adds plans to the current one.
+4. **Suggestions only when asked.** If the agent asks ("suggest 3 money back plans, 50,000 a year, age 40"), the app quotes plans from that category at that budget. Otherwise it never adds a plan.
+5. **Questions only when asked.** A question in the request ("what will she get at maturity?") is answered from the quotation's own figures, with AI connected.
+6. **Quotation out.** The A4 PDF has:
+   - a summary of what was quoted;
+   - the options side by side, when there is more than one;
+   - the premium for each plan in every payment mode;
+   - what each plan pays and when;
    - money-in and money-back charts and a life-cover chart;
    - a year-by-year table;
    - important information and signature lines.
 
-   It also writes a short WhatsApp summary.
+   The app also writes a short WhatsApp message with the figures.
 
-Clients and agent details are saved in the browser, and in the artifact's own storage when the app runs as a claude.ai artifact.
+Every field can be edited on screen, including LIC's exact premium from its official quotation, which then replaces the estimate everywhere. Quotations are saved in the browser, and in the artifact's own storage when the app runs as a claude.ai artifact.
 
 ## How the numbers are made
 
-The AI never produces a number. It only reads notes into a profile and writes the explanation. Every premium, benefit and return comes from the deterministic engine in `src/engine/`:
+The AI never produces a number. It only reads the request into policy lines and, when asked, answers a question from figures the engine computed. Every premium, benefit and return comes from the deterministic engine in `src/engine/`:
 
 | File | What it does |
 | --- | --- |
 | `catalog.ts` | The 32 plans: eligibility rules, premium tables calibrated to the sample premiums in LIC's sales brochures, and benefit rules (guaranteed additions, bonus, survival benefits, income, annuity rates, ULIP growth). Each plan links to its LIC product page. |
 | `calc.ts` | Eligibility, premiums (including the high sum assured rebate and mode rebates) and the year-by-year illustration of each policy. |
-| `needs.ts` | Human life value and goal-based needs. |
-| `recommend.ts`, `combos.ts` | Plan scoring, sizing and package building. |
+| `match.ts` | Finds plans in the agent's words: names, short names, plan numbers and old plan numbers. |
+| `quote.ts` | Builds the quotation from a request: fills valid defaults, sizes a sum assured to a premium, and lists what is still needed. |
 
-The tests in `src/engine/engine.test.ts` check the engine against brochure sample premiums and benefits.
+The built-in reader is `src/ai/offline.ts`. The tests in `src/engine/engine.test.ts` check the engine against brochure sample premiums and benefits, and `src/ai/offline.test.ts` checks the reader and the quotation built from it.
 
-Premiums are **indicative**. Plans marked "approximate" are shown with a note, and the agent should enter LIC's exact premium from LIC's premium calculator before giving the proposal to a client. Expected amounts use LIC's latest declared bonus rates, and final additional bonus is assumed at half of LIC's historical scale. GST on individual life insurance is nil from 22 September 2025.
+Premiums are **indicative**. Plans marked "approximate" are shown with a note, and the agent should enter LIC's exact premium from LIC's premium calculator before giving the quotation to a client. Expected amounts use LIC's latest declared bonus rates, and final additional bonus is assumed at half of LIC's historical scale. GST on individual life insurance is nil from 22 September 2025.
 
-PlanMitra is an independent tool for agents. It is not an LIC product, is not affiliated with or endorsed by Life Insurance Corporation of India, and its proposals are illustrations, not LIC documents.
+PlanMitra is an independent tool for agents. It is not an LIC product, is not affiliated with or endorsed by Life Insurance Corporation of India, and its quotations are illustrations, not LIC documents.
 
 ## Where the AI comes from
 
@@ -49,7 +54,7 @@ The app tries three sources in order:
    | `AI_MODEL` | Optional. Defaults to `claude-opus-5-5`. |
    | `APP_ACCESS_CODE` | Optional. When set, the AI answers only requests that carry this code, so a public link can't spend your credits. Agents enter it under Settings → Team access code. |
 
-3. **Offline engine.** With neither of the above, the app uses its built-in note reader and template text. Everything still works, including the PDF.
+3. **Built-in reader.** With neither of the above, the app reads requests with its built-in reader and writes the WhatsApp message from a template. Everything works, including the PDF, except answering questions.
 
 On a plain static host, the browser console shows one 404 for `./api/ai`. That request is how the app checks for the server function, and it's expected.
 
@@ -58,7 +63,7 @@ On a plain static host, the browser console shows one 404 for `./api/ai`. That r
 ```bash
 npm install
 npm run dev        # http://localhost:5173
-npm test           # engine and note-reader tests
+npm test           # engine and request-reader tests
 npm run build      # type-check and build to dist/
 ```
 

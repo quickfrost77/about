@@ -1,11 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { PLANS, PLAN_MAP } from "./catalog";
 import { DEFAULT_SETTINGS, eligibility, illustrate, yearlyPremiumFor } from "./calc";
-import { analyseNeeds } from "./needs";
-import { recommend } from "./recommend";
-import { buildCombos } from "./combos";
-import { emptyProfile } from "./profile";
-import type { ClientProfile, PolicyLine } from "./types";
+import type { Insured, PolicyLine } from "./types";
 
 const plan = (id: string) => {
   const p = PLAN_MAP.get(id);
@@ -93,25 +89,10 @@ describe("every plan works for a representative client", () => {
   });
 });
 
-const client = (over: Partial<ClientProfile> = {}): ClientProfile => ({
-  ...emptyProfile(),
-  name: "Test",
-  age: 34,
-  gender: "male",
-  annualIncome: 14e5,
-  spouseAge: 31,
-  children: [{ name: "Aarav", age: 6 }, { name: "Diya", age: 2 }],
-  existingCover: 25e5,
-  loans: 35e5,
-  savings: 3e5,
-  goals: ["protection", "childEducation", "retirement"],
-  budgetAnnual: 120000,
-  risk: "conservative",
-  ...over,
-});
+const client = (over: Partial<Insured> = {}): Insured => ({ name: "Test", age: 34, gender: "male", smoker: false, ...over });
 
 const line = (planId: string, amount: number, term: number, ppt: number, extra: Partial<PolicyLine> = {}): PolicyLine => ({
-  id: "x", planId, amount, term, ppt, mode: "yearly", premiumOverride: null, insured: "self", ...extra,
+  id: "x", planId, amount, term, ppt, mode: "yearly", premiumOverride: null, ...extra,
 });
 
 describe("benefit illustrations", () => {
@@ -171,42 +152,5 @@ describe("benefit illustrations", () => {
   it("Bima Lakshmi is for women only", () => {
     expect(eligibility(plan("bima-lakshmi"), 35, 25, 10, 2e5, "male")).toContain("Only for women");
     expect(eligibility(plan("bima-lakshmi"), 35, 25, 10, 2e5, "female")).toEqual([]);
-  });
-});
-
-describe("recommendations and packages for the sample family", () => {
-  const c = client();
-  const needs = analyseNeeds(c);
-  const rec = recommend(PLANS, c, needs, DEFAULT_SETTINGS);
-  const combos = buildCombos(rec, PLAN_MAP, c, needs, DEFAULT_SETTINGS);
-
-  it("sees a large protection gap", () => {
-    expect(needs.protectionGap).toBeGreaterThan(1e7);
-  });
-
-  it("ranks an agent-sold term plan and a child plan near the top", () => {
-    const top = rec.top.map((s) => s.plan.id);
-    expect(top.some((id) => PLAN_MAP.get(id)!.category === "protection")).toBe(true);
-    const firstTerm = rec.all.find((s) => s.eligible && s.plan.category === "protection")!;
-    expect(firstTerm.plan.sellingChannel).not.toBe("online");
-    expect(rec.byCategory.some((g) => g.category === "child")).toBe(true);
-  });
-
-  it("does not push an immediate pension on a 34-year-old", () => {
-    const akshay = rec.all.find((s) => s.plan.id === "jeevan-akshay-vii")!;
-    expect(rec.top.map((s) => s.plan.id)).not.toContain("jeevan-akshay-vii");
-    expect(akshay.cautions.join(" ")).toMatch(/close to retirement/);
-  });
-
-  it("builds distinct packages with valid lines, close to the budget", () => {
-    expect(combos.length).toBeGreaterThanOrEqual(2);
-    const ids = new Set(combos.map((k) => k.lines.map((l) => l.planId).sort().join("+")));
-    expect(ids.size).toBe(combos.length);
-    for (const k of combos) {
-      expect(k.lines.length).toBeGreaterThan(0);
-      for (const l of k.lines) expect(l.warnings.filter((w) => !/approximation/.test(w))).toEqual([]);
-      expect(k.annualOutgo).toBeLessThanOrEqual(needs.budget * 1.15);
-      expect(k.initialCover).toBeGreaterThan(0);
-    }
   });
 });

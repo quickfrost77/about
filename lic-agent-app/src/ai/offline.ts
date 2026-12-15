@@ -1,164 +1,329 @@
-// Works with no AI at all: a rule-based notes parser and template wording for advice and messages.
+// Built-in reader for the agent's request, used when no AI is connected.
+// It reads plain agent shorthand ("Ramesh 34 M, Jeevan Anand 10L 21/21 and Tech Term 1 Cr till 60,
+// monthly") into the same request the AI produces. It never adds plans the agent didn't name,
+// and suggests plans only when the agent asks for them.
 
-import { parseMoney, short } from "../lib/format";
-import type { GoalKey } from "../engine/types";
+import type { CategoryKey, ChildLife, Gender, Mode } from "../engine/types";
+import type { LineRequest, QuoteRequest, SuggestRequest } from "../engine/quote";
+import { mentions, type Mention } from "../engine/match";
+import { PLAN_MAP } from "../engine/catalog";
+import { short } from "../lib/format";
 
-const CITIES = ["Chennai", "Mumbai", "Delhi", "New Delhi", "Bengaluru", "Bangalore", "Hyderabad", "Kolkata", "Pune", "Ahmedabad", "Coimbatore", "Madurai", "Trichy", "Tiruchirappalli", "Salem", "Jaipur", "Lucknow", "Kochi", "Thiruvananthapuram", "Visakhapatnam", "Vijayawada", "Nagpur", "Indore", "Bhopal", "Surat", "Vadodara", "Patna", "Chandigarh", "Mysuru", "Mysore", "Noida", "Gurugram", "Gurgaon", "Thane", "Nashik", "Kanpur", "Ranchi", "Bhubaneswar", "Guwahati", "Puducherry", "Tirunelveli", "Vellore", "Erode", "Tiruppur", "Thanjavur"];
+const UNIT = "(crores?|cr|lakhs?|lacs?|lac|l|k|thousand)";
 
-function moneyNear(t: string, re: RegExp): number | null {
-  const m = t.match(re);
-  return m ? parseMoney(m[1]) : null;
+function rupees(num: string, unit = ""): number {
+  const v = parseFloat(num.replace(/,/g, ""));
+  const u = unit.toLowerCase();
+  if (/^c/.test(u)) return Math.round(v * 1e7);
+  if (/^l/.test(u)) return Math.round(v * 1e5);
+  if (u === "k" || u === "thousand") return Math.round(v * 1e3);
+  return Math.round(v);
 }
 
-const MONEY = "((?:₹|rs\\.?|inr)?\\s*\\d[\\d,]*(?:\\.\\d+)?\\s*(?:crores?|cr|lakhs?|lacs?|lac|l|k|thousand)?)";
+interface Fact {
+  at: number;
+  kind: "sa" | "premium" | "term" | "ppt" | "toAge" | "mode" | "option";
+  value: number | string;
+  monthly?: boolean;
+}
 
-export function parseNotesOffline(notes: string): Record<string, unknown> {
-  const t = " " + notes.replace(/\s+/g, " ") + " ";
-  const lo = t.toLowerCase();
-  const out: Record<string, unknown> = {};
+/** Blank out a span so later patterns don't read it again; keeps positions. */
+const mask = (t: string, a: number, b: number) => t.slice(0, a) + " ".repeat(Math.max(0, b - a)) + t.slice(b);
 
-  const name = t.match(/(?:name\s*[:\-]\s*|^\s*)(?:mr\.?|mrs\.?|ms\.?|shri|smt\.?)?\s*([A-Z][a-z]+(?:\s[A-Z][a-z]+){0,2})\s*,/);
-  if (name) out.name = name[1];
-  const age = lo.match(/(?:age[d]?\s*(?:is\s*)?|,\s*)(\d{2})\s*(?:years?|yrs?|y\/o|yo)?\b(?!\s*(?:lakh|l\b|k\b|cr))/);
-  if (age) out.age = Number(age[1]);
-  if (/\b(she|her|mrs|ms|smt|female|woman|lady)\b/.test(lo) && !/\b(he|his|mr|male|man)\b/.test(lo.replace(/\bwife\b.*?(\.|$)/, ""))) out.gender = "female";
-  else if (/\b(he|his|mr|male|man|husband of)\b|\bwife\b/.test(lo)) out.gender = "male";
-  if (/non[\s-]?smoker|does ?n[o']t smoke|no smoking/.test(lo)) out.smoker = false;
-  else if (/\bsmok(er|es|ing)\b/.test(lo)) out.smoker = true;
-  const city = CITIES.find((c) => lo.includes(" " + c.toLowerCase()));
-  if (city) out.city = city;
-  // Occupation: ignore sentences about the spouse, children or parents.
-  const aboutClient = t.split(/[.;\n]/).filter((s) => !/\b(wife|husband|spouse|son|daughter|kids?|children|mother|father)\b/i.test(s)).join(". ") + ".";
-  const occ = aboutClient.toLowerCase().match(/\b(?:works? as an?|is an?|occupation\s*[:\-])\s*([a-z ]{3,30}?)(?:\s+(?:in|at|with|and|earn)|[,.])/);
-  if (occ) out.occupation = occ[1].trim().replace(/^\w/, (c) => c.toUpperCase());
-  else {
-    const o2 = aboutClient.match(/\b(software engineer|engineer|doctor|teacher|business(?:man|woman)?|government employee|farmer|shop owner|accountant|nurse|lawyer|manager|driver|self[- ]employed)\b/i);
-    if (o2) out.occupation = o2[1].replace(/^\w/, (c) => c.toUpperCase());
+const STOP = new Set(
+  "quote quotation qtn need make prepare please for client name mr mrs ms miss shri smt dr lic jeevan bima new tech term plan plans policy compare suggest best which what child children son daughter pension money back male female single premium the a an my his her their and with plus or vs sum assured age aged years yrs old monthly yearly quarterly half non smoker tobacco hi hello sir madam option amritbaal siip umang utsav anand labh lakshya tarun akshay shanti saral yuva digi nivesh index platinum shree jyoti cover cancer endowment give get send share show create calculate can what which how pls kindly dear hi hello lakh lakhs crore crores is of who has wants needs"
+    .split(" "),
+);
+
+function findName(text: string): { name: string | null; gender: Gender | null } {
+  const title = "(?:([Mm]r|[Ss]hri|[Ss]ri|[Mm]rs|[Mm]s|[Mm]iss|[Ss]mt|[Kk]umari)\\.?\\s+)";
+  const tries = [
+    new RegExp(`\\b(?:client(?:'s)?\\s*name|name)\\s*(?:is|:|-)?\\s*${title}?([A-Z][a-zA-Z]+(?:\\s+[A-Z][a-zA-Z]+){0,2})`),
+    // On a child plan the proposer (father, mother) is the client: "Father Suresh 38"
+    new RegExp(`\\b(?:[Ff]ather|[Mm]other|[Dd]ad|[Mm]om|[Pp]arent|[Pp]roposer|[Gg]uardian)(?:'s)?\\s*(?:name)?\\s*(?:is|:|-)?\\s*${title}?([A-Z][a-zA-Z]+(?:\\s+[A-Z][a-zA-Z]+){0,2})`),
+    new RegExp(`\\b(?:for|client)\\s+${title}?([A-Z][a-zA-Z]+(?:\\s+[A-Z][a-zA-Z]+){0,2})`),
+    new RegExp(`^\\s*(?:(?:[Qq]uote|[Qq]uotation|[Qq]tn)\\s*(?:for)?\\s*:?\\s*)?${title}?([A-Z][a-zA-Z]+(?:\\s+[A-Z][a-zA-Z]+){0,2})(?=\\s*[,(:-]?\\s*(?:\\d{1,2}\\b|(?:[Mm]ale|[Ff]emale|M|F)\\b|[Aa]ged?\\b))`),
+  ];
+  for (const re of tries) {
+    const m = text.match(re);
+    if (!m) continue;
+    const words: string[] = [];
+    for (const w of m[2].split(/\s+/)) {
+      if (STOP.has(w.toLowerCase())) break;
+      words.push(w);
+    }
+    if (!words.length) continue;
+    const t = (m[1] || "").toLowerCase();
+    const gender: Gender | null = !t ? null : /^(mr|shri|sri)$/.test(t) ? "male" : "female";
+    return { name: words.join(" "), gender };
   }
+  return { name: null, gender: null };
+}
 
-  // Income: yearly, or monthly ×12
-  const incY = moneyNear(lo, new RegExp(`(?:earns?|income|salary|ctc|package)[^.\\d₹]{0,20}${MONEY}\\s*(?:a|per|\\/|p\\.?)?\\s*(?:year|annum|yr|pa)\\b`));
-  const incM = moneyNear(lo, new RegExp(`(?:earns?|income|salary)[^.\\d₹]{0,20}${MONEY}\\s*(?:a|per|\\/|p\\.?)\\s*(?:month|mon|pm)\\b`));
-  const incAny = moneyNear(lo, new RegExp(`(?:earns?|income|salary|ctc)[^.\\d₹]{0,20}${MONEY}`));
-  if (incY) out.annualIncome = incY;
-  else if (incM) out.annualIncome = incM * 12;
-  else if (incAny) out.annualIncome = incAny >= 200000 ? incAny : incAny * 12;
+interface ChildHit {
+  child: ChildLife;
+  at: number;
+}
 
-  const bM = moneyNear(lo, new RegExp(`(?:pay|budget|invest|afford|spend|premium)[^.\\d₹]{0,25}${MONEY}\\s*(?:a|per|\\/|every|p\\.?)?\\s*(?:month|mon|pm)\\b`));
-  const bY = moneyNear(lo, new RegExp(`(?:pay|budget|invest|afford|spend|premium)[^.\\d₹]{0,25}${MONEY}\\s*(?:a|per|\\/|every|p\\.?)?\\s*(?:year|annum|yr|pa)\\b`));
-  if (bM) out.budgetAnnual = bM * 12;
-  else if (bY) out.budgetAnnual = bY;
-
-  const loan = moneyNear(lo, new RegExp(`(?:loans?|emi outstanding|mortgage)[^.\\d₹]{0,25}${MONEY}`)) ?? moneyNear(lo, new RegExp(`${MONEY}\\s*(?:home |car |personal |education )?loan`));
-  if (loan) out.loans = loan;
-  const cover = moneyNear(lo, new RegExp(`${MONEY}\\s*(?:term|life|existing)\\s*(?:plan|cover|policy|insurance)`)) ?? moneyNear(lo, new RegExp(`(?:term plan|term cover|life cover|existing cover|insured for)[^.\\d₹]{0,20}${MONEY}`));
-  if (cover) out.existingCover = cover;
-  const sav = moneyNear(lo, new RegExp(`${MONEY}\\s*(?:in\\s*)?(?:fds?|fixed deposits?|savings|mutual funds?|investments?|bank)`)) ?? moneyNear(lo, new RegExp(`(?:savings|fds?|invested)[^.\\d₹]{0,20}${MONEY}`));
-  if (sav) out.savings = sav;
-
-  const wife = lo.match(/\b(?:wife|spouse|husband)\b[^.]{0,25}?\b(\d{2})\b/);
-  if (wife) out.spouseAge = Number(wife[1]);
-  if (/\b(wife|spouse|husband)\b/.test(lo)) out.spouseWorking = /\b(wife|spouse|husband)\b[^.]{0,60}\b(works|working|job|employed|teacher|engineer|doctor|nurse|earns)\b/.test(lo) && !/homemaker|housewife|home maker/.test(lo);
-  if (/homemaker|housewife|home maker/.test(lo)) out.spouseWorking = false;
-
-  // Children: "Aarav 6 and Diya 2", "son 7", "two kids aged 5 and 2"
-  const kids: { name: string | null; age: number; gender: string | null }[] = [];
-  const named = [...t.matchAll(/\b([A-Z][a-z]{2,})\s*(?:\(|,)?\s*(?:age\s*)?(\d{1,2})\b(?!\s*(?:lakh|l\b|k\b|years? old wife))/g)];
-  const kidZone = lo.search(/\b(kids?|children|son|daughter|child)\b/);
-  if (kidZone >= 0) {
-    for (const m of named) {
-      const idx = m.index ?? 0;
-      const ageN = Number(m[2]);
-      if (idx >= kidZone - 5 && ageN < 25 && m[1] !== (out.name as string)?.split(" ")[0]) kids.push({ name: m[1], age: ageN, gender: null });
-    }
-    if (!kids.length) {
-      for (const m of lo.matchAll(/\b(son|daughter)\b[^.\d]{0,10}(\d{1,2})/g)) kids.push({ name: null, age: Number(m[2]), gender: m[1] === "son" ? "male" : "female" });
-    }
-    if (!kids.length) {
-      const aged = lo.match(/(?:kids?|children)[^.]{0,20}?aged?\s*([\d ,and&]+)/);
-      if (aged) for (const a of aged[1].match(/\d{1,2}/g) ?? []) kids.push({ name: null, age: Number(a), gender: null });
-    }
+function findChildren(text: string): { children: ChildHit[]; text: string } {
+  const kids: ChildHit[] = [];
+  const kidWord = "(daughter|son|child|kid|baby|girl|boy|grandson|granddaughter|newborn|infant)";
+  const genderOf = (w: string): Gender | null => (/daughter|girl/.test(w) ? "female" : /son|boy/.test(w) ? "male" : null);
+  // "Diya, 3 year old daughter"
+  const named = new RegExp(`\\b([A-Za-z]+)\\s*,?\\s*(?:an?\\s+)?(\\d{1,2})\\s*(?:-\\s*)?(?:years?|yrs?|y)\\s*(?:-\\s*)?(?:old\\s+)?${kidWord}\\b`, "gi");
+  for (const m of text.matchAll(named)) {
+    if (!/^[A-Z]/.test(m[1]) || STOP.has(m[1].toLowerCase()) || mentions(m[1]).length) continue;
+    const at = m.index ?? 0;
+    kids.push({ child: { name: m[1], age: Number(m[2]), gender: genderOf(m[3].toLowerCase()) }, at });
+    text = mask(text, at, at + m[0].length);
   }
-  if (kids.length) out.children = kids.slice(0, 6);
-
-  const goals = new Set<GoalKey>();
-  if (/college|education|study|studies|school|higher studies/.test(lo)) goals.add("childEducation");
-  if (/marriage|wedding/.test(lo)) goals.add("childMarriage");
-  if (/retire|pension|old age/.test(lo)) goals.add("retirement");
-  if (/tax|80c/.test(lo)) goals.add("taxSaving");
-  if (/regular income|monthly income|yearly income|income for life/.test(lo)) goals.add("regularIncome");
-  if (/wealth|grow (?:my|his|her) money|corpus|savings plan|save money/.test(lo)) goals.add("wealth");
-  if (/cancer|critical illness|health|hospital/.test(lo)) goals.add("health");
-  if (/legacy|heirs|leave (?:money|something)/.test(lo)) goals.add("legacy");
-  if (/cover|protect|term plan|insurance for family|life insurance/.test(lo) || out.loans || kids.length) goals.add("protection");
-  if (goals.size) out.goals = [...goals];
-
-  if (/guaranteed|safe|no risk|fixed return|no market/.test(lo)) out.risk = "conservative";
-  else if (/equity|stock|market[- ]linked|ulip|mutual fund|high return/.test(lo)) out.risk = "aggressive";
-  const retire = lo.match(/(?:retire|pension)[^.\d]{0,20}(?:at|after|from)\s*(\d{2})/);
-  if (retire) out.retireAge = Number(retire[1]);
-  if (/short term|few years|pay for (?:5|6|7|8|10) years|limited pay/.test(lo)) out.pptPreference = "short";
-
-  const missing: string[] = [];
-  if (!out.age) missing.push("Client's age?");
-  if (!out.annualIncome) missing.push("Annual income?");
-  if (!out.budgetAnnual) missing.push("How much premium can they pay a month?");
-  if (out.existingCover === undefined) missing.push("Existing life cover?");
-  out.missing = missing;
-  return out;
+  // "a 4 year old daughter", "5 yr girl"
+  const before = new RegExp(`\\b(\\d{1,2})\\s*(?:-\\s*)?(?:years?|yrs?|y)\\s*(?:-\\s*)?(?:old\\s+)?${kidWord}\\b`, "gi");
+  for (const m of text.matchAll(before)) {
+    const at = m.index ?? 0;
+    kids.push({ child: { name: "", age: Number(m[1]), gender: genderOf(m[2].toLowerCase()) }, at });
+    text = mask(text, at, at + m[0].length);
+  }
+  // "daughter Diya aged 4", "son, 6 years", "child (3)"
+  const after = new RegExp(`\\b${kidWord}\\b(?:\\s*(?:named|name)?\\s*([A-Z][a-z]+))?`, "gi");
+  for (const m of text.matchAll(after)) {
+    const at = m.index ?? 0;
+    const word = m[1].toLowerCase();
+    const rest = text.slice(at + m[0].length, at + m[0].length + 28);
+    const stop = rest.search(/[.;\n]/);
+    const window = stop >= 0 ? rest.slice(0, stop) : rest;
+    const a = window.match(/^(?:[\s,:-]*(?:is|of)?\s*)(?:aged?\s*|age\s*(?:is|:|-)?\s*)?(\d{1,2})\s*(?:years?|yrs?|y\b|months?)?\s*(?:old)?|^\s*\(\s*(\d{1,2})\s*\)/i);
+    const isMonths = !!a && /months?/i.test(a[0]);
+    const age = word === "newborn" || word === "infant" ? 0 : a ? (isMonths ? 0 : Number(a[1] ?? a[2])) : null;
+    const name = m[2] && /^[A-Z]/.test(m[2]) && !STOP.has(m[2].toLowerCase()) ? m[2] : "";
+    if (age === null && !name && kids.some((k) => Math.abs(k.at - at) < 40)) continue;
+    kids.push({ child: { name, age, gender: genderOf(word) }, at });
+    text = mask(text, at, at + m[0].length + (a ? (a.index ?? 0) + a[0].length : 0));
+  }
+  kids.sort((x, y) => x.at - y.at);
+  return { children: kids, text };
 }
 
-export interface Advice {
-  headline: string;
-  summary: string;
-  recommendedComboId: string;
-  comboPitches: { comboId: string; pitch: string; bestFor: string }[];
-  ranking: string[];
-  planNotes: { planId: string; why: string }[];
-  talkingPoints: string[];
-  objections: { question: string; answer: string }[];
-  missingInfo: string[];
-  source: "ai" | "engine";
-}
-
-export function cleanAdvice(raw: Record<string, unknown>, comboIds: string[], planIds: string[], fallback: Advice): Advice {
-  const s = (v: unknown, max = 400) => (typeof v === "string" ? v.trim().slice(0, max) : "");
-  const arr = (v: unknown) => (Array.isArray(v) ? v : []);
-  const rec = s(raw.recommendedComboId, 40);
-  const ranking = arr(raw.ranking).map((x) => s(x, 60)).filter((x) => planIds.includes(x)).slice(0, 5);
-  const out: Advice = {
-    headline: s(raw.headline, 120) || fallback.headline,
-    summary: s(raw.summary, 700) || fallback.summary,
-    recommendedComboId: comboIds.includes(rec) ? rec : fallback.recommendedComboId,
-    comboPitches: arr(raw.comboPitches)
-      .map((c) => ({ comboId: s((c as Record<string, unknown>).comboId, 40), pitch: s((c as Record<string, unknown>).pitch), bestFor: s((c as Record<string, unknown>).bestFor, 80) }))
-      .filter((c) => comboIds.includes(c.comboId) && c.pitch),
-    ranking: ranking.length ? ranking : fallback.ranking,
-    planNotes: arr(raw.planNotes)
-      .map((c) => ({ planId: s((c as Record<string, unknown>).planId, 60), why: s((c as Record<string, unknown>).why, 300) }))
-      .filter((c) => planIds.includes(c.planId) && c.why),
-    talkingPoints: arr(raw.talkingPoints).map((x) => s(x, 300)).filter(Boolean).slice(0, 6),
-    objections: arr(raw.objections)
-      .map((c) => ({ question: s((c as Record<string, unknown>).question, 200), answer: s((c as Record<string, unknown>).answer, 500) }))
-      .filter((c) => c.question && c.answer)
-      .slice(0, 4),
-    missingInfo: arr(raw.missingInfo).map((x) => s(x, 200)).filter(Boolean).slice(0, 5),
-    source: "ai",
+function findClient(text: string): { age: number | null; gender: Gender | null; smoker: boolean | null; text: string } {
+  let age: number | null = null;
+  let gender: Gender | null = null;
+  const take = (re: RegExp, g?: (m: RegExpMatchArray) => Gender | null, group = 1) => {
+    if (age !== null) return;
+    const m = text.match(re);
+    if (!m) return;
+    age = Number(m[group]);
+    if (g) gender = gender ?? g(m);
+    const at = m.index ?? 0;
+    text = mask(text, at, at + m[0].length);
   };
-  if (!out.comboPitches.length) out.comboPitches = fallback.comboPitches;
-  if (!out.talkingPoints.length) out.talkingPoints = fallback.talkingPoints;
-  if (!out.objections.length) out.objections = fallback.objections;
-  return out;
+  const sex = (w: string): Gender => (/^(f|female|woman|lady|girl)$/i.test(w) ? "female" : "male");
+  take(/\b(\d{1,2})\s*(m|f|male|female|man|woman|lady|gents)\b/i, (m) => sex(m[2]));
+  take(/\b(father|mother|dad|mom|parent|proposer|husband|wife)\s*(?:is\s+|name\s+)?(?:[A-Z][a-z]+\s*)?[,(]?\s*(?:aged?\s*)?(\d{2})\b(?!\s*(?:lakhs?|lacs?|l\b|k\b|cr|crores?|thousand|%))/i, (m) => (/father|dad|husband/i.test(m[1]) ? "male" : /mother|mom|wife/i.test(m[1]) ? "female" : null), 2);
+  take(/\b(?:age|aged)\s*(?:is|:|-|of)?\s*(\d{1,2})\b(?:\s*(?:years?|yrs?))?(?:\s*old)?/i);
+  take(/\b(\d{1,2})\s*(?:-\s*)?(?:years?|yrs?|y)\s*(?:-\s*)?(?:old|of age)\b/i);
+  take(/\b(\d{1,2})\s*(?:y\/o|yo)\b/i);
+  // "Ramesh, 34, ..." / "Ramesh 34 ..." / "Ramesh (34)" at the start
+  take(/^\s*(?:(?:[Qq]uote|[Qq]uotation|[Qq]tn)\s*(?:for)?\s*:?\s*)?(?:(?:[Mm]r|[Ss]hri|[Ss]ri|[Mm]rs|[Mm]s|[Mm]iss|[Ss]mt)\.?\s+)?[A-Z][a-zA-Z]+(?:\s+[A-Z][a-zA-Z]+){0,2}\s*[,(]?\s*(\d{1,2})\b(?!\s*(?:years?|yrs?|lakhs?|lacs?|l\b|k\b|cr|crores?|thousand|\/|%))/);
+  if (age !== null && (age < 0 || age > 99)) age = null;
+  if (!gender) {
+    if (/\b(male|man|gents|gentleman|husband|father)\b/i.test(text)) gender = "male";
+    else if (/\b(female|woman|lady|housewife|homemaker|wife|mother)\b/i.test(text)) gender = "female";
+  }
+  let smoker: boolean | null = null;
+  if (/\b(non[\s-]?smoker|non[\s-]?smoking|no\s+(?:smoking|tobacco)|doesn'?t\s+smoke|does\s+not\s+smoke|non[\s-]?tobacco|tobacco[\s-]?free)\b/i.test(text)) smoker = false;
+  else if (/\b(smoker|smokes|smoking|tobacco\s+user|uses\s+tobacco|chews\s+tobacco)\b/i.test(text)) smoker = true;
+  return { age, gender, smoker, text };
 }
 
-export function offlineMessage(opts: { clientName: string; agentName: string; agentPhone: string; packageName: string; facts: string[] }): string {
-  const first = opts.clientName.split(" ")[0] || "there";
+export function findFacts(text: string): Fact[] {
+  const facts: Fact[] = [];
+  let t = text;
+  const add = (re: RegExp, fn: (m: RegExpMatchArray) => Fact | Fact[] | null) => {
+    for (const m of t.matchAll(re)) {
+      const f = fn(m);
+      if (!f) continue;
+      facts.push(...(Array.isArray(f) ? f : [f]));
+      const at = m.index ?? 0;
+      t = mask(t, at, at + m[0].length);
+    }
+  };
+  // paying term first, so "pay 10 years" isn't read as the policy term
+  add(/\b(?:single\s+(?:premium|pay)|one[\s-]?time\s+(?:premium|payment))\b/gi, (m) => ({ at: m.index ?? 0, kind: "ppt", value: 1 }));
+  add(/\b(?:ppt|premium\s+paying\s+term|premium\s+paying|paying\s+term|pay(?:ing)?\s+(?:premiums?\s+)?(?:for|only)?|limited\s+(?:pay|premium)\s*(?:of|for)?)\s*(?:of|for|is|:|-|=)?\s*(\d{1,2})\b\s*(?:years?|yrs?)?/gi, (m) => ({ at: m.index ?? 0, kind: "ppt", value: Number(m[1]) }));
+  add(/\b(\d{1,2})\b\s*(?:years?|yrs?)?\s*(?:pay|ppt|premium\s+paying)\b/gi, (m) => ({ at: m.index ?? 0, kind: "ppt", value: Number(m[1]) }));
+  // "21/15": term / paying term
+  add(/\b(\d{1,2})\s*\/\s*(\d{1,2})\b(?!\s*\/)/g, (m) => {
+    const a = Number(m[1]), b = Number(m[2]);
+    if (b > a || a < 5) return null;
+    return [{ at: m.index ?? 0, kind: "term", value: a }, { at: m.index ?? 0, kind: "ppt", value: b }];
+  });
+  add(/\b(?:till|until|upto|up\s+to|to)\s+(?:the\s+)?(age\s*(?:of\s*)?)?(\d{2})\b(?!\s*(?:lakhs?|lacs?|l\b|k\b|cr|crores?|thousand|%))(?:\s*(?:years?|yrs?))?(?:\s*(?:of\s+)?age)?/gi, (m) => {
+    const n = Number(m[2]);
+    if (!m[1] && !/age/i.test(m[0]) && n < 40) return null;
+    return { at: m.index ?? 0, kind: "toAge", value: n };
+  });
+  add(/\b(?:term|tenure|policy\s+term|duration)\s*(?:of|is|:|-|=)?\s*(\d{1,2})\b\s*(?:years?|yrs?)?/gi, (m) => ({ at: m.index ?? 0, kind: "term", value: Number(m[1]) }));
+  // money: before the bare "N years", so "10 lakh" isn't misread
+  const money = new RegExp(`(?:₹|rs\\.?|inr)?\\s*\\b(\\d[\\d,]*(?:\\.\\d+)?)\\s*${UNIT}?\\b`, "gi");
+  for (const m of t.matchAll(money)) {
+    const at = (m.index ?? 0) + m[0].search(/\S/);
+    const hasRupee = /₹|rs|inr/i.test(m[0].slice(0, 4));
+    const value = rupees(m[1], m[2]);
+    const endAt = (m.index ?? 0) + m[0].length;
+    const after = t.slice(endAt, endAt + 24);
+    if (!m[2] && !hasRupee && value < 1000) continue; // a bare small number is an age or a term
+    if (/^\s*(?:years?|yrs?)\b/i.test(after)) continue;
+    const before = t.slice(Math.max(0, at - 28), at);
+    const perMonth = /^\s*(?:rs\.?|rupees)?\s*(?:(?:per|a|an|every|each|\/)\s*(?:month|mon|mo|m)\b|p\.?\s*m\.?(?![a-z])|monthly\b)/i.test(after);
+    const perYear = /^\s*(?:rs\.?|rupees)?\s*(?:(?:per|a|an|every|each|\/)\s*(?:year|yr|annum|y)\b|p\.?\s*a\.?(?![a-z])|annually\b|yearly\b)/i.test(after);
+    const premiumBefore = /\b(?:premium|prem|budget|pay(?:ing)?|invest(?:ing|ment)?|spend|afford|installment|instalment)\b[^\d]{0,14}$/i.test(before);
+    const saBefore = /\b(?:sum\s+assured|sa|cover(?:age)?|risk|basic)\b[^\d]{0,10}$/i.test(before);
+    const perYearSaid = perYear && /^\s*(?:rs\.?|rupees)?\s*(?:per|a|an|every|each|\/|p\.?\s*a)/i.test(after);
+    const isPremium = !saBefore && (premiumBefore || (perMonth && value <= 5e5) || perYearSaid || (perYear && value <= 2e5));
+    if (isPremium) facts.push({ at, kind: "premium", value: perMonth ? value * 12 : value, monthly: perMonth });
+    else facts.push({ at, kind: "sa", value });
+    t = mask(t, m.index ?? 0, (m.index ?? 0) + m[0].length);
+  }
+  add(/\b(?:for\s+)?(\d{1,2})\s*(?:years?|yrs?)\b(?!\s*(?:old|of\s+age))/gi, (m) => ({ at: m.index ?? 0, kind: "term", value: Number(m[1]) }));
+  add(/\b(monthly|month\s+mode|nach|ecs|quarterly|qly|qtly|half[\s-]?yearly|hly|semi[\s-]?annual(?:ly)?|yearly|annual(?:ly)?|yly)\b/gi, (m) => {
+    const w = m[1].toLowerCase();
+    const mode: Mode = /month|nach|ecs/.test(w) ? "monthly" : /quart|qly|qtly/.test(w) ? "quarterly" : /half|hly|semi/.test(w) ? "half-yearly" : "yearly";
+    return { at: m.index ?? 0, kind: "mode", value: mode };
+  });
+  add(/\boption\s*[:-]?\s*([ivx]{1,3}|[a-z]|\d{1,2})\b/gi, (m) => ({ at: m.index ?? 0, kind: "option", value: m[1].toUpperCase() }));
+  return facts.sort((a, b) => a.at - b.at);
+}
+
+const CATEGORY_WORDS: [CategoryKey, RegExp][] = [
+  ["health", /\b(cancer|critical\s+illness|health)\b/i],
+  ["pension", /\b(pension|retire(?:ment)?|annuity)\b/i],
+  ["child", /\b(child(?:ren)?|kids?|son|daughter|baby|girl|boy|education|marriage)\b/i],
+  ["moneyback", /\b(money\s*back|survival\s+benefit)\b/i],
+  ["lifelong", /\b(life\s*long|whole\s+life|income\s+for\s+life|regular\s+income|lifetime\s+income)\b/i],
+  ["market", /\b(ulip|market|equity|shares?|stocks?|mutual\s+fund|sip)\b/i],
+  ["protection", /\b(term\s+(?:plan|insurance|cover|policy|assurance)|pure\s+(?:risk|protection|cover|term)|life\s+cover|protection)\b/i],
+  ["savings", /\b(savings?|endowment|guaranteed|returns?|investment|maturity|tax)\b/i],
+];
+
+/** Plan aliases that are also category words. */
+const GENERIC = new Set(["money back", "moneyback", "endowment"]);
+const ASK_WORDS = /\b(suggest|recommend|best|which|good|options|(?:\d|two|three|four|five)\s+(?:[a-z-]+\s+){0,3}plans)\b/i;
+const SUGGEST_WORDS = /\b(suggest|recommend|best|which\s+(?:plan|policy|one)|what\s+(?:plan|policy|plans)|options?\s+for|plans?\s+for|good\s+plan|show\s+(?:me\s+)?(?:plans|options))\b/i;
+const COMPARE_WORDS = /\b(compare|comparison|vs\.?|versus|or|which\s+(?:one|is|plan)|better|difference|alternatives?)\b/i;
+
+/** The agent's request as a structured quotation request. */
+export function parseRequestOffline(input: string): QuoteRequest {
+  const text = input.replace(/\s+/g, " ").trim();
+  const kids = findChildren(text);
+  // A child's name is not the client's: read the name again without the children in it.
+  const childNames = new Set(kids.children.map((k) => k.child.name.toLowerCase()).filter(Boolean));
+  let found = findName(text);
+  if (found.name && childNames.has(found.name.split(" ")[0].toLowerCase())) found = findName(kids.text);
+  const { name, gender: titleGender } = found;
+  const client = findClient(kids.text);
+  let ms: Mention[] = mentions(client.text);
+  // "Suggest 3 money back plans": a category word, not the plan of that name.
+  if (ms.length && ASK_WORDS.test(text) && ms.every((m) => GENERIC.has(m.said.toLowerCase().replace(/[^a-z]+/g, " ").trim()))) ms = [];
+  let rest = client.text;
+  for (const m of ms) rest = mask(rest, m.start, m.end);
+  const facts = findFacts(rest);
+  const sentenceBreak = (a: number, b: number) => /[.;\n?!]/.test(rest.slice(Math.min(a, b), Math.max(a, b)));
+
+  const question = text.split(/(?<=[?.!])\s+/).filter((s) => s.includes("?")).join(" ") || null;
+  const clientAge = client.age;
+
+  const lines: (LineRequest & { _monthly?: boolean })[] = ms.map(() => ({ plan: null, sumAssured: null, premium: null, term: null, ppt: null, mode: null, option: null, child: null }));
+  const leftovers: Fact[] = [];
+  const toAge: (number | null)[] = ms.map(() => null);
+  for (const f of facts) {
+    let i = -1;
+    for (let k = ms.length - 1; k >= 0; k--) if (ms[k].start <= f.at) { i = k; break; }
+    if (i === -1 && ms.length && !sentenceBreak(f.at, ms[0].start)) i = 0;
+    if (i === -1) { leftovers.push(f); continue; }
+    const l = lines[i];
+    if (f.kind === "sa" && l.sumAssured === null) l.sumAssured = f.value as number;
+    else if (f.kind === "premium" && l.premium === null) { l.premium = f.value as number; if (f.monthly) l._monthly = true; }
+    else if (f.kind === "term" && l.term === null) l.term = f.value as number;
+    else if (f.kind === "ppt" && l.ppt === null) l.ppt = f.value as number;
+    else if (f.kind === "toAge" && toAge[i] === null) toAge[i] = f.value as number;
+    else if (f.kind === "mode" && l.mode === null) l.mode = f.value as Mode;
+    else if (f.kind === "option" && l.option === null) l.option = String(f.value);
+  }
+  ms.forEach((m, i) => {
+    const l = lines[i];
+    l.plan = m.oldNumber ?? m.id;
+    if (l._monthly && !l.mode) l.mode = "monthly";
+    delete l._monthly;
+  });
+
+  // One mode said once applies to every plan ("…, all monthly").
+  const modes = facts.filter((f) => f.kind === "mode");
+  if (modes.length === 1) for (const l of lines) l.mode = l.mode ?? (modes[0].value as Mode);
+
+  const comparing = ms.length > 1 && COMPARE_WORDS.test(text);
+  if (comparing) {
+    // "compare Labh and Lakshya, 10 lakh 21 years": details said once apply to each plan.
+    for (const key of ["sumAssured", "premium", "term", "ppt"] as const) {
+      const said = lines.find((l) => l[key] !== null)?.[key] ?? null;
+      if (said !== null) for (const l of lines) if (l[key] === null && !(key === "sumAssured" && l.premium !== null) && !(key === "premium" && l.sumAssured !== null)) l[key] = said;
+    }
+    toAge.forEach((v, i) => { if (v === null) toAge[i] = toAge.find((x) => x !== null) ?? null; });
+  }
+
+  // Child plans insure the child named in the request.
+  let kidIndex = 0;
+  ms.forEach((m, i) => {
+    if (PLAN_MAP.get(m.id)?.insured !== "child") return;
+    const near = kids.children.length ? kids.children.reduce((b, k) => (Math.abs(k.at - m.start) < Math.abs(b.at - m.start) ? k : b)) : null;
+    lines[i].child = near?.child ?? kids.children[kidIndex++]?.child ?? null;
+  });
+
+  // "till 60": term from the life assured's age.
+  ms.forEach((_m, i) => {
+    const target = toAge[i];
+    if (target === null || lines[i].term !== null) return;
+    const age = lines[i].child?.age ?? clientAge;
+    if (age !== null && target > age) lines[i].term = target - age;
+  });
+
+  let suggest: SuggestRequest | null = null;
+  if (!ms.length && (SUGGEST_WORDS.test(text) || CATEGORY_WORDS.some(([, re]) => re.test(text)) || kids.children.length)) {
+    const cat = CATEGORY_WORDS.find(([, re]) => re.test(text))?.[0] ?? (kids.children.length ? "child" : null);
+    const get = (k: Fact["kind"]) => leftovers.find((f) => f.kind === k)?.value ?? null;
+    const countWord = text.match(/\b(?:top\s+)?(\d|two|three|four|five)\s+(?:[a-z-]+\s+){0,3}(?:plans|options|policies)\b/i)?.[1]?.toLowerCase();
+    const count = countWord ? ({ two: 2, three: 3, four: 4, five: 5 } as Record<string, number>)[countWord] ?? Number(countWord) : null;
+    const monthly = leftovers.find((f) => f.kind === "premium")?.monthly;
+    const target = get("toAge") as number | null;
+    const child = cat === "child" ? kids.children[0]?.child ?? null : null;
+    const age = child ? child.age : clientAge;
+    suggest = {
+      category: cat,
+      premium: get("premium") as number | null,
+      sumAssured: get("sa") as number | null,
+      term: (get("term") as number | null) ?? (target !== null && age !== null && target > age ? target - age : null),
+      ppt: get("ppt") as number | null,
+      mode: (get("mode") as Mode | null) ?? (monthly ? "monthly" : null),
+      count,
+      child,
+    };
+  }
+
+  return {
+    client: { name, age: clientAge, gender: client.gender ?? titleGender, smoker: client.smoker },
+    options: ms.length ? (comparing ? lines.map((l) => ({ name: null, lines: [l] })) : [{ name: null, lines }]) : [],
+    suggest,
+    question,
+  };
+}
+
+/** A short WhatsApp note for the quotation, in English. */
+export function offlineMessage(opts: { clientName: string; agentName: string; agentPhone: string; title: string; facts: string[] }): string {
+  const first = opts.clientName.split(" ")[0] || "";
   return [
-    `Namaste ${first} 🙏`,
-    `I have prepared a plan proposal for your family: "${opts.packageName}".`,
+    `Namaste${first ? " " + first : ""} 🙏`,
+    `Here is the quotation for ${opts.title}:`,
     ...opts.facts.map((f) => `• ${f}`),
-    `Projected bonus amounts are not guaranteed. The detailed PDF is attached.`,
-    `Can we have a short call this week to go through it?`,
+    `Bonus amounts are projections, not guaranteed. The detailed PDF is attached.`,
     `— ${opts.agentName || "Your LIC agent"}${opts.agentPhone ? `, ${opts.agentPhone}` : ""}`,
   ].join("\n");
 }

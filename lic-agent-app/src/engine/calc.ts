@@ -1,7 +1,7 @@
-// Premium and benefit illustration for one policy line, and the combined view of a package.
+// Premium and benefit illustration for one policy line, and the combined view of a quotation option.
 
 import { maturityPctOf, type Plan } from "./plan";
-import type { ClientProfile, ComboResult, GoalKey, LineResult, Mode, PolicyLine, YearRow } from "./types";
+import type { Gender, Insured, LineResult, Mode, OptionResult, PolicyLine, YearRow } from "./types";
 
 export interface CalcSettings {
   /** GST on individual life premiums. 0 since 22 Sep 2025. */
@@ -26,23 +26,15 @@ export const MODE_INFO: Record<Mode, { label: string; perYear: number; factor: n
   monthly: { label: "Monthly (NACH)", perYear: 12, factor: 1 / 0.98 },
 };
 
-export function insuredOf(line: PolicyLine, client: ClientProfile): { name: string; age: number; gender: ClientProfile["gender"] } {
-  if (line.insured === "self") return { name: client.name || "Client", age: client.age, gender: client.gender };
-  const c = client.children[line.insured];
-  return c
-    ? { name: c.name || `Child ${line.insured + 1}`, age: c.age, gender: c.gender ?? "male" }
-    : { name: "Child", age: 5, gender: "male" };
-}
-
 /** Yearly premium (yearly mode, no GST) for an amount, from the plan's rate table. */
-export function yearlyPremiumFor(plan: Plan, amount: number, age: number, term: number, ppt: number, gender: ClientProfile["gender"], smoker: boolean, option?: string): number {
+export function yearlyPremiumFor(plan: Plan, amount: number, age: number, term: number, ppt: number, gender: Gender, smoker: boolean, option?: string): number {
   if (plan.inputKind !== "sumAssured") return amount; // amount already is the premium / price
   const r = plan.rate({ age, term, ppt, gender, smoker, amount, option: option ?? plan.defaultOption });
   return Math.round((r * amount) / 1000);
 }
 
 /** Inverse of yearlyPremiumFor: the sum assured a yearly premium buys (premium is linear in SA). */
-export function amountForPremium(plan: Plan, premium: number, age: number, term: number, ppt: number, gender: ClientProfile["gender"], smoker: boolean, option?: string): number {
+export function amountForPremium(plan: Plan, premium: number, age: number, term: number, ppt: number, gender: Gender, smoker: boolean, option?: string): number {
   if (plan.inputKind !== "sumAssured") return premium;
   // Rates can step down at higher sum assured (rebates), so refine once at the first estimate.
   const q = { age, term, ppt, gender, smoker, option: option ?? plan.defaultOption };
@@ -57,7 +49,7 @@ export function minAmountOf(plan: Plan, age: number): number {
   return plan.minFor ? plan.minFor(age) : plan.minAmount;
 }
 
-export function eligibility(plan: Plan, age: number, term: number, ppt: number, amount: number, gender?: ClientProfile["gender"]): string[] {
+export function eligibility(plan: Plan, age: number, term: number, ppt: number, amount: number, gender?: Gender): string[] {
   const errs: string[] = [];
   if (plan.gender && gender && gender !== plan.gender) errs.push(`Only for ${plan.gender === "female" ? "women" : "men"}`);
   if (age < plan.entryAge[0] || age > plan.entryAge[1]) errs.push(`Entry age must be ${plan.entryAge[0]}–${plan.entryAge[1]}`);
@@ -97,11 +89,10 @@ export function irr(flows: number[]): number | null {
   return (lo + hi) / 2;
 }
 
-export function illustrate(plan: Plan, line: PolicyLine, client: ClientProfile, s: CalcSettings = DEFAULT_SETTINGS): LineResult {
-  const who = insuredOf(line, client);
+export function illustrate(plan: Plan, line: PolicyLine, who: Insured, s: CalcSettings = DEFAULT_SETTINGS): LineResult {
   const b = plan.benefits;
   const warnings = eligibility(plan, who.age, line.term, line.ppt, line.amount, who.gender);
-  const smoker = line.insured === "self" ? client.smoker : false;
+  const smoker = who.smoker;
   const option = line.option ?? plan.defaultOption;
 
   const estimatedYearly = yearlyPremiumFor(plan, line.amount, who.age, line.term, line.ppt, who.gender, smoker, option);
@@ -251,27 +242,24 @@ export function illustrate(plan: Plan, line: PolicyLine, client: ClientProfile, 
   };
 }
 
-/** Combine policy lines into one package: totals and a year-by-year table. */
-export function combine(id: string, name: string, tagline: string, lines: LineResult[], plans: Map<string, Plan>, client: ClientProfile, s: CalcSettings = DEFAULT_SETTINGS): ComboResult {
+/** Combine the policies of one quotation option: totals and a year-by-year table. */
+export function combine(id: string, name: string, lines: LineResult[], plans: Map<string, Plan>, age: number, s: CalcSettings = DEFAULT_SETTINGS): OptionResult {
   const horizon = Math.max(0, ...lines.map((l) => l.rows.length));
+  // Cover is the cover on the client; an option of child plans only shows the cover on the child.
+  const coverOnChild = lines.length > 0 && lines.every((l) => l.line.child);
+  const baseAge = coverOnChild ? lines[0].insuredAge : age;
   const rows: YearRow[] = [];
   for (let y = 1; y <= horizon; y++) {
-    const r: YearRow = { year: y, calendarYear: s.startYear + y - 1, age: client.age + y - 1, premium: 0, payout: 0, payoutProjected: 0, cover: 0, coverProjected: 0 };
+    const r: YearRow = { year: y, calendarYear: s.startYear + y - 1, age: baseAge + y - 1, premium: 0, payout: 0, payoutProjected: 0, cover: 0, coverProjected: 0 };
     for (const l of lines) {
       const x = l.rows[y - 1];
       if (!x) continue;
       r.premium += x.premium;
       r.payout += x.payout;
       r.payoutProjected += x.payoutProjected;
-      if (l.line.insured === "self") { r.cover += x.cover; r.coverProjected += x.coverProjected; }
+      if (!l.line.child || coverOnChild) { r.cover += x.cover; r.coverProjected += x.coverProjected; }
     }
     rows.push(r);
-  }
-  const goals = new Set<GoalKey>();
-  for (const l of lines) {
-    const p = plans.get(l.planId);
-    if (!p) continue;
-    for (const [g, w] of Object.entries(p.goals)) if ((w ?? 0) >= 0.6) goals.add(g as GoalKey);
   }
   // Return on the savings part only: term and health premiums buy cover, not returns.
   const flows = new Array(horizon + 1).fill(0);
@@ -286,15 +274,15 @@ export function combine(id: string, name: string, tagline: string, lines: LineRe
   return {
     id,
     name,
-    tagline,
     lines,
     annualOutgo: lines.reduce((t, l) => t + (l.line.ppt === 1 ? 0 : l.annualOutgo), 0),
+    singleOutgo: lines.reduce((t, l) => t + (l.line.ppt === 1 ? l.annualOutgo : 0), 0),
     totalPremium,
     totalPayout,
     totalPayoutProjected,
     initialCover: rows[0]?.cover ?? 0,
+    coverOnChild,
     rows,
-    goalsCovered: [...goals],
     irrProjected: totalPayoutProjected > 0 ? irr(flows) : null,
   };
 }

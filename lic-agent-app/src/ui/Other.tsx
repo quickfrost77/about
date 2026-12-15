@@ -22,14 +22,14 @@ export function Clients({ onOpen, toast }: { onOpen: (c: SavedClient) => void; t
   return (
     <section>
       <div className="wrap grid">
-        <div className="spread"><h1>Saved clients</h1><input style={{ maxWidth: 320 }} placeholder="Search clients" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search clients" /></div>
+        <div className="spread"><h1>Saved quotations</h1><input style={{ maxWidth: 320 }} placeholder="Search" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search saved quotations" /></div>
         <p className="small muted">{kind === "cloud" ? "Saved privately to your Claude account: only you can see them." : "Saved in this browser only."}</p>
         {items === null && <p className="muted"><span className="spin" /> Loading…</p>}
-        {items && !items.length && <p className="muted">No saved clients yet. Finish a proposal and press “Save client”.</p>}
+        {items && !items.length && <p className="muted">Nothing saved yet. Make a quotation and press “Save quotation”.</p>}
         <div className="grid g3">
           {shown.map((c) => (
             <div key={c.id} className="card grid" style={{ gap: 8 }}>
-              <b style={{ fontFamily: "var(--head)", fontSize: 19 }}>{c.name || "Unnamed client"}</b>
+              <b style={{ fontFamily: "var(--head)", fontSize: 19 }}>{c.name || "Client not named"}</b>
               <span className="small muted">{c.summary}</span>
               <span className="tiny muted">Saved {new Date(c.savedAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</span>
               <div className="row"><button className="btn small primary" onClick={() => onOpen(c)}>Open</button><button className="btn small ghost" onClick={() => setConfirm(c)}><Icon name="trash" />Delete</button></div>
@@ -38,10 +38,10 @@ export function Clients({ onOpen, toast }: { onOpen: (c: SavedClient) => void; t
         </div>
       </div>
       {confirm && (
-        <div className="dialog" role="dialog" aria-modal="true" aria-label="Delete client">
+        <div className="dialog" role="dialog" aria-modal="true" aria-label="Delete quotation">
           <div>
-            <h3>Delete {confirm.name || "this client"}?</h3>
-            <p className="small muted">The saved proposal will be removed.</p>
+            <h3>Delete {confirm.name ? `${confirm.name}'s quotation` : "this quotation"}?</h3>
+            <p className="small muted">The saved quotation will be removed.</p>
             <div className="row" style={{ justifyContent: "flex-end" }}>
               <button className="btn" onClick={() => setConfirm(null)}>Cancel</button>
               <button className="btn primary" onClick={async () => { await deleteClient(confirm.id); setItems((xs) => (xs ?? []).filter((x) => x.id !== confirm.id)); setConfirm(null); toast("Deleted"); }}>Delete</button>
@@ -107,7 +107,7 @@ export function Settings({ settings, onChange, provider }: { settings: AppSettin
       <div className="wrap grid" style={{ maxWidth: 900 }}>
         <h1>Settings</h1>
         <div className="card grid">
-          <h3>Your details (printed on every proposal)</h3>
+          <h3>Your details (printed on every quotation)</h3>
           <div className="grid g2">
             <label><span>Your name</span><input value={a.name} onChange={(e) => setAgent({ name: e.target.value })} /></label>
             <label><span>Agency code</span><input value={a.code} onChange={(e) => setAgent({ code: e.target.value })} /></label>
@@ -137,9 +137,9 @@ export function Settings({ settings, onChange, provider }: { settings: AppSettin
         </div>
         <div className="card grid">
           <h3>AI</h3>
-          <p className="small">{provider === "claude" ? "Using your Claude account inside claude.ai. Each AI action asks Claude once; the first time, claude.ai asks you to allow it." : provider === "server" ? "Using the AI server this app is deployed with." : "No AI connected: the built-in engine reads notes and writes the advice. Open the app inside claude.ai, or deploy it with an Anthropic API key (see README), to turn on Claude."}</p>
+          <p className="small">{provider === "claude" ? "Using your Claude account inside claude.ai. The first time, claude.ai asks you to allow it." : provider === "server" ? "Using the AI server this app is deployed with." : "No AI connected: the built-in reader reads your requests. Open the app inside claude.ai, or deploy it with an Anthropic API key (see README), to use Claude."}</p>
           {provider === "server" && <label><span>Team access code (if your administrator set one)</span><input value={settings.accessCode} onChange={(e) => onChange({ ...settings, accessCode: e.target.value })} /></label>}
-          <p className="tiny muted">Recommendations, premiums and benefit figures always come from the plan engine. AI only reads your notes and writes explanations around those numbers.</p>
+          <p className="tiny muted">AI only reads your request, answers a question when you ask one, and writes the WhatsApp message. Premiums and benefits always come from the app's own calculator, never from AI.</p>
         </div>
       </div>
     </section>

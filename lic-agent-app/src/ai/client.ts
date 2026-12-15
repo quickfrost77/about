@@ -3,7 +3,8 @@
 //  2. deployed with the server function: POST ./api/ai (key on the server)
 //  3. otherwise: offline, the rule engine's own wording.
 
-import { advicePrompt, messagePrompt, profilePrompt, type AdviceInput, type MessageInput } from "./prompts";
+import { answerPrompt, cleanRequest, messagePrompt, requestPrompt, type AnswerInput, type CurrentQuote, type MessageInput } from "./prompts";
+import type { QuoteRequest } from "../engine/quote";
 
 export type Provider = "claude" | "server" | "offline";
 
@@ -69,7 +70,7 @@ const FRIENDLY: Record<string, string> = {
   not_granted: "Claude was not allowed for this page. Using the built-in engine instead.",
   sampling_disabled: "Claude is not available for this account. Using the built-in engine instead.",
   rate_limited: "Claude is busy or your usage limit was reached. Try again in a little while.",
-  refused: "Claude declined this request. Try rephrasing the notes.",
+  refused: "Claude declined this request. Try rephrasing it.",
   invalid_json: "Claude's answer could not be read. Try again.",
   session_expired: "Please sign in to Claude again.",
   cancelled: "Stopped.",
@@ -106,21 +107,23 @@ async function viaServer(body: Record<string, unknown>, signal?: AbortSignal): P
   return String(j.text || "");
 }
 
-export async function aiProfile(notes: string, signal?: AbortSignal): Promise<Record<string, unknown>> {
+/** The agent's request as a quotation request. */
+export async function aiRequest(text: string, current: CurrentQuote | null, signal?: AbortSignal): Promise<QuoteRequest> {
   const today = new Date().toDateString();
   try {
-    if (provider === "claude" && sample) return await sample.json(profilePrompt(notes, today), { modelTier: "quick", signal });
-    if (provider === "server") return parseJSON(await viaServer({ task: "profile", notes, today }, signal));
+    if (provider === "claude" && sample) return cleanRequest(await sample.json(requestPrompt(text, today, current), { modelTier: "quick", signal }));
+    if (provider === "server") return cleanRequest(parseJSON(await viaServer({ task: "request", text, today, current }, signal)));
   } catch (e) {
     throw e instanceof AIError ? e : wrap(e);
   }
   throw new AIError("No AI available", "offline");
 }
 
-export async function aiAdvice(input: AdviceInput, signal?: AbortSignal): Promise<Record<string, unknown>> {
+/** An answer to the agent's own question, from the quotation's figures only. */
+export async function aiAnswer(input: AnswerInput, signal?: AbortSignal): Promise<string> {
   try {
-    if (provider === "claude" && sample) return await sample.json(advicePrompt(input), { modelTier: "default", signal });
-    if (provider === "server") return parseJSON(await viaServer({ task: "advice", input }, signal));
+    if (provider === "claude" && sample) return (await sample(answerPrompt(input), { modelTier: "quick", signal })).text.trim();
+    if (provider === "server") return (await viaServer({ task: "answer", input }, signal)).trim();
   } catch (e) {
     throw e instanceof AIError ? e : wrap(e);
   }

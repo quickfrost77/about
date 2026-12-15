@@ -1,147 +1,148 @@
 // Prompts and output schemas shared by every AI route: the claude.ai artifact runtime
-// and the server proxy (api/ai.ts). The server builds prompts from data here, so the
+// and the server function (api/ai.ts). The server builds prompts from data here, so the
 // endpoint can't be used as a general-purpose chat proxy.
+//
+// The AI is a quotation assistant, not an adviser: it reads what the agent asked for,
+// and answers a question only when the agent asked one, from the app's own figures.
 
-import type { GoalKey } from "../engine/types";
+import { PLANS } from "../engine/catalog";
+import type { CategoryKey, Gender, Mode } from "../engine/types";
+import type { QuoteRequest } from "../engine/quote";
 
-export const GOAL_KEYS: GoalKey[] = ["protection", "childEducation", "childMarriage", "retirement", "wealth", "regularIncome", "taxSaving", "legacy", "health"];
+const CATEGORIES: CategoryKey[] = ["protection", "savings", "child", "moneyback", "lifelong", "pension", "market", "health"];
+const MODES: Mode[] = ["yearly", "half-yearly", "quarterly", "monthly"];
 
 const num = { anyOf: [{ type: "number" }, { type: "null" }] };
 const str = { anyOf: [{ type: "string" }, { type: "null" }] };
 const bool = { anyOf: [{ type: "boolean" }, { type: "null" }] };
 const oneOf = (values: string[]) => ({ anyOf: [{ type: "string", enum: values }, { type: "null" }] });
+const obj = (properties: Record<string, unknown>) => ({ type: "object", additionalProperties: false, required: Object.keys(properties), properties });
+const child = { anyOf: [obj({ name: str, age: num, gender: oneOf(["male", "female"]) }), { type: "null" }] };
 
-export const PROFILE_SCHEMA = {
-  type: "object",
-  additionalProperties: false,
-  required: [
-    "name", "age", "gender", "smoker", "city", "occupation", "annualIncome", "spouseAge", "spouseWorking", "children",
-    "existingCover", "existingPolicies", "loans", "savings", "monthlyExpenses", "goals", "educationCost", "marriageCost",
-    "retireAge", "retirementMonthly", "incomeMonthly", "risk", "budgetAnnual", "pptPreference", "notes", "missing",
-  ],
-  properties: {
-    name: str,
-    age: num,
-    gender: oneOf(["male", "female"]),
-    smoker: bool,
-    city: str,
-    occupation: str,
-    annualIncome: num,
-    spouseAge: num,
-    spouseWorking: bool,
-    children: {
-      type: "array",
-      items: {
-        type: "object",
-        additionalProperties: false,
-        required: ["name", "age", "gender"],
-        properties: { name: str, age: { type: "number" }, gender: oneOf(["male", "female"]) },
+export const REQUEST_SCHEMA = obj({
+  client: obj({ name: str, age: num, gender: oneOf(["male", "female"]), smoker: bool }),
+  options: {
+    type: "array",
+    items: obj({
+      name: str,
+      lines: {
+        type: "array",
+        items: obj({ plan: { type: "string" }, sumAssured: num, premium: num, term: num, ppt: num, mode: oneOf(MODES), option: str, child }),
       },
-    },
-    existingCover: num,
-    existingPolicies: str,
-    loans: num,
-    savings: num,
-    monthlyExpenses: num,
-    goals: { type: "array", items: { type: "string", enum: GOAL_KEYS } },
-    educationCost: num,
-    marriageCost: num,
-    retireAge: num,
-    retirementMonthly: num,
-    incomeMonthly: num,
-    risk: oneOf(["conservative", "moderate", "aggressive"]),
-    budgetAnnual: num,
-    pptPreference: oneOf(["short", "medium", "long", "any"]),
-    notes: str,
-    missing: { type: "array", items: { type: "string" } },
+    }),
   },
-} as const;
+  suggest: { anyOf: [obj({ category: oneOf(CATEGORIES), premium: num, sumAssured: num, term: num, ppt: num, mode: oneOf(MODES), count: num, child }), { type: "null" }] },
+  question: str,
+});
 
-export function profilePrompt(notes: string, today: string): string {
-  return `You help an LIC of India insurance agent fill in a client fact-find. Read the agent's notes and extract the client's details.
+const planList = () =>
+  PLANS.map((p) => `${p.id} | ${p.name} | plan ${p.planNo} | ${p.category} | ${p.insured === "child" ? "on a child's life" : "on the client's life"} | amount = ${p.inputKind === "sumAssured" ? "sum assured" : p.inputKind === "annualPremium" ? "yearly premium" : "purchase price"}${p.options ? ` | options: ${p.options.map((o) => o.id).join(", ")}` : ""}`).join("\n");
+
+export interface CurrentQuote {
+  client: string;
+  plans: string[];
+}
+
+export function requestPrompt(text: string, today: string, current: CurrentQuote | null): string {
+  return `You turn an LIC of India agent's request into a quotation request for a premium calculator. You are a quotation maker, not a financial adviser: capture exactly what the agent asked for and nothing more.
 
 Rules:
-- Money is in Indian rupees as plain numbers. Convert "12 lakh"/"12L" to 1200000, "1.5 cr" to 15000000, "8k" to 8000.
-- annualIncome is yearly: a monthly salary of 1 lakh is 1200000.
-- budgetAnnual is the premium the client can pay per year for all new policies: "8000 a month" is 96000.
-- existingCover is the total life cover the client already has (term + other policies' sum assured).
-- goals: pick only from ${GOAL_KEYS.join(", ")}. Add "protection" when the client has dependents or loans and asks for cover or is the earning member.
-- educationCost / marriageCost are today's cost per child if mentioned; retirementMonthly is monthly income wanted in retirement in today's money.
-- risk: "conservative" if they want only guaranteed/safe returns, "aggressive" if they want market/equity exposure, else "moderate" if they say so, else null.
-- pptPreference: "short" if they want to pay premiums for few years (≤10), "long" if they prefer small premiums for many years.
-- Use null for anything not stated or clearly implied. Never guess ages or amounts.
-- notes: one or two short sentences with anything relevant that does not fit a field (health conditions, family situation).
-- missing: up to 5 short questions the agent should still ask to give good advice (e.g. "Monthly premium budget?").
+- options: the policies to quote. Plans quoted together (with "and", "+", "plus", "along with") go in ONE option. When the agent wants to compare alternatives ("compare", "or", "vs", "which is better"), put each alternative in its own option. Details said once for a comparison ("compare Labh and Lakshya, 10 lakh 21 years") apply to each alternative.
+- plan: the id from the plan list below. Old plan numbers: 914→new-endowment, 915→new-jeevan-anand, 917→single-premium-endowment, 920→new-money-back-20, 921→new-money-back-25, 932→children-money-back, 933→jeevan-lakshya, 934→jeevan-tarun, 936→jeevan-labh, 945→jeevan-umang, 948→bima-shree. If the plan isn't in the list, write its name as the agent said it.
+- Never add a plan the agent didn't name. Use suggest only when the agent asks for plans without naming them ("suggest a child plan", "which pension plan for 10 lakh", "term plan options"): give the category and the details they gave; leave options empty unless they also named plans.
+- Money in rupees as plain numbers: "10 lakh"/"10L" = 1000000, "1 cr" = 10000000, "50k" = 50000.
+- sumAssured: the sum assured (or purchase price / premium amount for plans whose amount is not a sum assured, as the list says). premium: what the client wants to pay PER YEAR when they give a premium instead of a sum assured ("5000 a month" = 60000, and mode monthly).
+- term and ppt in years. "21/15" means term 21, premium paying term 15. "Single premium" = ppt 1. "Till age 60" = term 60 minus the life assured's age.
+- mode only if said. option only if the agent named a plan option (e.g. "option C").
+- child: for plans on a child's life, the child's name, age and gender if given.
+- client: the person the quotation is for (the proposer / life assured). Only what was said: null for anything not stated. Never guess ages, gender or amounts.
+- question: if the agent also asked a question (e.g. "which gives more maturity?"), copy it word for word; otherwise null.
+${current ? `\nThe agent is working on a quotation for ${current.client} with ${current.plans.join(", ") || "no plans yet"}. If the new request names no client, leave client fields null: the app keeps the current client.\n` : ""}
 Today is ${today}.
 
-Agent's notes:
+Plans (id | name | plan number | category | life assured | amount | options):
+${planList()}
+
+Agent's request:
 """
-${notes.slice(0, 6000)}
+${text.slice(0, 4000)}
 """
 
 Reply with only the JSON object.`;
 }
 
-export interface AdviceInput {
-  client: Record<string, unknown>;
-  needs: Record<string, unknown>;
-  candidates: { planId: string; name: string; category: string; score: number; reasons: string[]; cautions: string[]; config: string }[];
-  combos: { comboId: string; name: string; plans: string[]; yearlyOutgo: string; lifeCover: string; totalPaid: string; expectedBack: string; guaranteedBack: string; goals: string[] }[];
+const clampNum = (v: unknown, lo: number, hi: number): number | null => {
+  const n = typeof v === "number" ? v : typeof v === "string" ? Number(v.replace(/[^\d.]/g, "")) : NaN;
+  return Number.isFinite(n) && n >= lo && n <= hi ? n : null;
+};
+const asGender = (v: unknown): Gender | null => (v === "male" || v === "female" ? v : null);
+const asMode = (v: unknown): Mode | null => (MODES.includes(v as Mode) ? (v as Mode) : null);
+const asStr = (v: unknown): string | null => (typeof v === "string" && v.trim() ? v.trim().slice(0, 80) : null);
+const asChild = (v: unknown) => {
+  if (!v || typeof v !== "object") return null;
+  const c = v as Record<string, unknown>;
+  return { name: asStr(c.name) ?? "", age: clampNum(c.age, 0, 25), gender: asGender(c.gender) };
+};
+
+/** Check the AI's answer field by field: anything malformed becomes "not given". */
+export function cleanRequest(raw: unknown): QuoteRequest {
+  const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, any>;
+  const c = (r.client ?? {}) as Record<string, unknown>;
+  const line = (l: Record<string, unknown>) => ({
+    plan: asStr(l.plan),
+    sumAssured: clampNum(l.sumAssured, 1, 1e10),
+    premium: clampNum(l.premium, 1, 1e9),
+    term: clampNum(l.term, 0, 100),
+    ppt: clampNum(l.ppt, 1, 100),
+    mode: asMode(l.mode),
+    option: asStr(l.option),
+    child: asChild(l.child),
+  });
+  const options = Array.isArray(r.options)
+    ? r.options.slice(0, 8).map((o: Record<string, unknown>) => ({
+        name: asStr(o?.name),
+        lines: Array.isArray(o?.lines) ? (o.lines as Record<string, unknown>[]).slice(0, 10).map(line).filter((l) => l.plan) : [],
+      })).filter((o: { lines: unknown[] }) => o.lines.length)
+    : [];
+  const s = r.suggest && typeof r.suggest === "object" ? (r.suggest as Record<string, unknown>) : null;
+  return {
+    client: { name: asStr(c.name), age: clampNum(c.age, 0, 100), gender: asGender(c.gender), smoker: typeof c.smoker === "boolean" ? c.smoker : null },
+    options,
+    suggest: s
+      ? {
+          category: CATEGORIES.includes(s.category as CategoryKey) ? (s.category as CategoryKey) : null,
+          premium: clampNum(s.premium, 1, 1e9),
+          sumAssured: clampNum(s.sumAssured, 1, 1e10),
+          term: clampNum(s.term, 0, 100),
+          ppt: clampNum(s.ppt, 1, 100),
+          mode: asMode(s.mode),
+          count: clampNum(s.count, 1, 5),
+          child: asChild(s.child),
+        }
+      : null,
+    question: asStr(r.question) ? String(r.question).trim().slice(0, 300) : null,
+  };
 }
 
-export const ADVICE_SCHEMA = {
-  type: "object",
-  additionalProperties: false,
-  required: ["headline", "summary", "recommendedComboId", "comboPitches", "ranking", "planNotes", "talkingPoints", "objections", "missingInfo"],
-  properties: {
-    headline: { type: "string" },
-    summary: { type: "string" },
-    recommendedComboId: { type: "string" },
-    comboPitches: {
-      type: "array",
-      items: { type: "object", additionalProperties: false, required: ["comboId", "pitch", "bestFor"], properties: { comboId: { type: "string" }, pitch: { type: "string" }, bestFor: { type: "string" } } },
-    },
-    ranking: { type: "array", items: { type: "string" } },
-    planNotes: {
-      type: "array",
-      items: { type: "object", additionalProperties: false, required: ["planId", "why"], properties: { planId: { type: "string" }, why: { type: "string" } } },
-    },
-    talkingPoints: { type: "array", items: { type: "string" } },
-    objections: {
-      type: "array",
-      items: { type: "object", additionalProperties: false, required: ["question", "answer"], properties: { question: { type: "string" }, answer: { type: "string" } } },
-    },
-    missingInfo: { type: "array", items: { type: "string" } },
-  },
-} as const;
+export interface AnswerInput {
+  question: string;
+  /** The quotation's own figures, one line per fact. */
+  facts: string[];
+}
 
-export function advicePrompt(input: AdviceInput): string {
-  return `You are a senior LIC of India financial advisor coaching an agent. A plan engine has already analysed the client, scored LIC plans and built packages (combinations of policies) with premiums and benefit projections. Your job: pick the best package, explain the choice, and prepare the agent for the conversation.
+export function answerPrompt(a: AnswerInput): string {
+  return `An LIC agent made a quotation with a premium calculator and asked a question about it. Answer exactly that question for the agent.
 
-Hard rules:
-- Use ONLY the plans, packages and numbers given below. Never invent plans, premiums, bonus rates or returns. Quote figures exactly as given.
-- recommendedComboId must be one of: ${input.combos.map((c) => c.comboId).join(", ") || "(none)"}.
-- ranking: up to 5 planIds from the candidates, best first. planNotes: one per ranked plan, one sentence on why it fits THIS client (age, family, goal, budget).
-- Bonus-based and projected amounts are not guaranteed: say "expected" for them, "guaranteed" only for guaranteed amounts.
-- headline: one line, at most 90 characters, client-facing. summary: 2-3 plain sentences to the client about their situation and the recommended package.
-- comboPitches: one per package, 1-2 client-facing sentences each, plus bestFor (a few words).
-- talkingPoints: 3-5 short points for the agent (not the client). objections: 2-3 likely client objections with honest answers.
-- missingInfo: questions the agent should still ask, if any.
-- Plain Indian English. Short forms like ₹12.5 L and ₹1.2 Cr are fine. No markdown.
+Rules:
+- Use ONLY the figures below. Never invent premiums, bonus rates, returns or plan features.
+- Answer only what was asked, in at most 3 short sentences. No sales advice, no recommendations beyond the question, no disclaimers unless the answer depends on non-guaranteed bonus (then say "expected").
+- If the figures can't answer it, say what is missing in one sentence.
+- Plain Indian English; ₹12.5 L and ₹1.2 Cr short forms are fine. No markdown.
 
-Client:
-${JSON.stringify(input.client)}
+Quotation:
+${a.facts.join("\n")}
 
-Needs analysis:
-${JSON.stringify(input.needs)}
-
-Candidate plans (engine score 0-100):
-${input.candidates.map((c) => `- ${c.planId} | ${c.name} | ${c.category} | score ${c.score} | ${c.config} | why: ${c.reasons.join("; ")}${c.cautions.length ? ` | cautions: ${c.cautions.join("; ")}` : ""}`).join("\n")}
-
-Packages:
-${input.combos.map((c) => `- ${c.comboId} "${c.name}": ${c.plans.join(" + ")} | pays ${c.yearlyOutgo}/yr | life cover ${c.lifeCover} | total paid ${c.totalPaid} | guaranteed back ${c.guaranteedBack} | expected back ${c.expectedBack} | goals: ${c.goals.join(", ")}`).join("\n")}
-
-Reply with only the JSON object.`;
+Agent's question: ${a.question.slice(0, 300)}`;
 }
 
 export const LANGUAGES = ["English", "Hindi", "Tamil", "Telugu", "Kannada", "Malayalam", "Marathi", "Gujarati", "Bengali"] as const;
@@ -151,20 +152,20 @@ export interface MessageInput {
   clientName: string;
   agentName: string;
   agentPhone: string;
-  packageName: string;
+  title: string;
   facts: string[];
 }
 
 export function messagePrompt(m: MessageInput): string {
-  return `Write a short WhatsApp message from an LIC agent to their client, in ${m.language}${m.language === "English" ? "" : " (use the native script; keep plan names, ₹ amounts and numbers as given)"}.
+  return `Write a short WhatsApp message from an LIC agent to their client, in ${m.language}${m.language === "English" ? "" : " (use the native script; keep plan names, ₹ amounts and numbers as given)"}, sending the quotation they asked for.
 
-- Greet ${m.clientName || "the client"} by name, warm and respectful, no pressure.
-- Say you have prepared a plan proposal: "${m.packageName}".
-- Mention these facts, exactly as given, as 3-5 short lines with a simple bullet (•):
+- Greet ${m.clientName || "the client"} by name, warm and respectful.
+- Say this is the quotation for: ${m.title}.
+- Give these figures exactly as given, as short lines with a simple bullet (•):
 ${m.facts.map((f) => "  " + f).join("\n")}
-- Say projected amounts are not guaranteed, and the detailed PDF is attached.
-- Invite them to a short call to discuss. Sign off as ${m.agentName || "your LIC agent"}${m.agentPhone ? `, ${m.agentPhone}` : ""}.
-- At most 110 words. Plain text, no markdown, at most two emoji.
+- Say bonus amounts are projections, not guaranteed, and the PDF is attached.
+- No sales pitch, no advice. Sign off as ${m.agentName || "your LIC agent"}${m.agentPhone ? `, ${m.agentPhone}` : ""}.
+- At most 90 words. Plain text, no markdown, at most one emoji.
 
 Reply with only the message text.`;
 }

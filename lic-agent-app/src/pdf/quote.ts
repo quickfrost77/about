@@ -1,13 +1,12 @@
-// Builds the client-facing PDF quotation with jsPDF: cover page, needs, packages compared,
-// the recommended package in detail with charts, a year-by-year illustration, and notes.
+// Builds the client-facing PDF quotation with jsPDF: a summary page, the options side by side
+// when there is more than one, then each option in detail (premium in every mode, what each plan
+// pays, charts and a year-by-year table), and notes. It states what was quoted; it gives no advice.
 
 import { jsPDF } from "jspdf";
 import { autoTable } from "jspdf-autotable";
-import type { Proposal } from "../proposal";
-import type { ComboResult, YearRow } from "../engine/types";
-import { GOAL_LABEL } from "../engine/needs";
-import { CATEGORY_INFO } from "../engine/plan";
-import { MODE_INFO } from "../engine/calc";
+import { modeLabel, modePremiums, quoteTitle, type QuoteDoc } from "../quotedoc";
+import type { LineResult, OptionResult, YearRow } from "../engine/types";
+import { CATEGORY_INFO, type Plan } from "../engine/plan";
 import { pct, rupees, short } from "../lib/format";
 
 type RGB = [number, number, number];
@@ -153,16 +152,6 @@ function figure(doc: Doc, x: number, y: number, w: number, label: string, value:
     doc.text(note, x, y + 36, { maxWidth: w });
   }
 }
-
-function chip(doc: Doc, x: number, y: number, label: string): number {
-  doc.font("semi", 9, C.greenDark);
-  const w = doc.d.getTextWidth(doc.t(label)) + 16;
-  doc.fill(C.mist);
-  doc.d.roundedRect(x, y, w, 18, 9, 9, "F");
-  doc.text(label, x + 8, y + 12.5);
-  return w;
-}
-
 function trimRows(rows: YearRow[], max = 45): YearRow[] {
   let last = 0;
   rows.forEach((r, i) => { if (r.premium || r.payoutProjected) last = i; });
@@ -275,72 +264,115 @@ function tableTheme(doc: Doc) {
   };
 }
 
-function coverPage(doc: Doc, p: Proposal, best: ComboResult) {
+const LIGHT: RGB = [220, 245, 233];
+
+function amountLabel(plan: Plan | undefined): string {
+  return plan?.inputKind === "annualPremium" ? "Annual premium" : plan?.inputKind === "purchasePrice" ? "Purchase price" : "Sum assured";
+}
+
+function premiumText(doc: Doc, l: LineResult): string {
+  return doc.t(`${rupees(l.installment)} ${l.line.ppt === 1 ? "once" : modeLabel(l)}${l.premiumIsEstimate ? " *" : ""}`);
+}
+
+function termText(l: LineResult): string {
+  return `${l.line.term} / ${l.line.ppt === 1 ? "single" : l.line.ppt} yrs`;
+}
+
+function planLabel(q: QuoteDoc, l: LineResult): string {
+  const no = q.plans.get(l.planId)?.planNo;
+  return `${l.planName}${no ? ` (${no})` : ""}`;
+}
+
+function anyEstimate(q: QuoteDoc): boolean {
+  return q.options.some((o) => o.lines.some((l) => l.premiumIsEstimate));
+}
+
+function coverPage(doc: Doc, q: QuoteDoc) {
   const d = doc.d;
-  const bandH = 318;
+  const c = q.client;
+  const bandH = 236;
   doc.fill(C.green);
   d.rect(0, 0, W, bandH, "F");
   shield(doc, M, 38, 26, C.white, C.green);
   doc.font("head", 13, C.white);
-  doc.text("Insurance plan proposal", M + 36, 56);
-  doc.font("body", 9.5, [220, 245, 233]);
-  doc.text(`Ref ${p.ref}  ·  ${p.date}`, W - M, 56, { align: "right" });
-  doc.font("body", 12, [220, 245, 233]);
-  doc.text("Prepared for", M, 112);
-  doc.font("head", 40, C.white);
-  const name = p.client.name || "Our valued client";
-  doc.text(name, M, 152, { maxWidth: CW });
-  const facts = [p.client.age ? `${p.client.age} years` : "", p.client.occupation, p.client.city].filter(Boolean).join("  ·  ");
-  doc.font("body", 11, [220, 245, 233]);
-  doc.text(facts, M, 174);
-  doc.y = 196;
-  doc.para(p.advice.headline, M, CW, 17, 1.3, "head", C.white);
+  doc.text("LIC policy quotation", M + 36, 56);
+  doc.font("body", 9.5, LIGHT);
+  doc.text(`Ref ${q.ref}  ·  ${q.date}`, W - M, 56, { align: "right" });
+  doc.font("body", 12, LIGHT);
+  doc.text("Prepared for", M, 108);
+  doc.font("head", 36, C.white);
+  doc.text(c.name || "Our valued client", M, 144, { maxWidth: CW });
+  const facts = [
+    c.age !== null ? `Age ${c.age}` : "",
+    c.gender ? (c.gender === "male" ? "Male" : "Female") : "",
+    c.smoker === null ? "" : c.smoker ? "Tobacco user" : "Non-tobacco",
+  ].filter(Boolean).join("  ·  ");
+  doc.font("body", 11, LIGHT);
+  if (facts) doc.text(facts, M, 168);
+  doc.y = 184;
+  doc.para(quoteTitle(q), M, CW, 15, 1.3, "head", C.white);
+
   doc.y = bandH + 26;
-  doc.para(p.advice.summary, M, CW, 11.5, 1.5, "body", C.ink);
-  doc.y += 18;
+  doc.font("semi", 11, C.ink);
+  doc.text(q.options.length > 1 ? `Your quotation: ${q.options.length} options` : "Your quotation", M, doc.y);
+  doc.y += 8;
 
-  doc.font("semi", 10, C.greenDark);
-  doc.text(`Recommended: ${best.name}`, M, doc.y);
-  doc.y += 14;
-  const boxW = (CW - 30) / 4;
-  const figs: [string, string, string][] = [
-    ["You pay each month", doc.money(Math.round(best.annualOutgo / 12)), doc.short(best.annualOutgo) + " a year"],
-    ["Life cover from day one", doc.short(best.initialCover), ""],
-    ["Guaranteed money back", doc.short(best.totalPayout), "over the policy terms"],
-    ["Expected with bonus", doc.short(best.totalPayoutProjected), best.irrProjected !== null ? `savings grow about ${pct(best.irrProjected)} a year` : ""],
-  ];
-  figs.forEach(([l, v, n], i) => {
-    const bx = M + i * (boxW + 10);
-    doc.fill(i === 0 ? C.ink : C.mist);
-    d.roundedRect(bx, doc.y, boxW, 70, 10, 10, "F");
-    figure(doc, bx + 12, doc.y + 20, boxW - 24, l, v, n, i === 0);
-  });
-  doc.y += 92;
-
-  doc.font("semi", 10, C.ink);
-  doc.text("This package takes care of", M, doc.y);
-  doc.y += 10;
-  let cx = M;
-  for (const g of best.goalsCovered) {
-    const label = GOAL_LABEL[g];
-    doc.font("semi", 9, C.greenDark);
-    const w = doc.d.getTextWidth(doc.t(label)) + 16;
-    if (cx + w > W - M) { cx = M; doc.y += 24; }
-    cx += chip(doc, cx, doc.y, label) + 8;
+  const many = q.options.length > 1;
+  const body: unknown[][] = [];
+  for (const o of q.options) {
+    if (many) body.push([{ content: doc.t(o.name), colSpan: 5, styles: { fontStyle: "bold", fillColor: C.mist, textColor: C.greenDark } }]);
+    for (const l of o.lines) {
+      body.push([doc.t(planLabel(q, l)), doc.t(`${l.insuredName}, ${l.insuredAge}`), doc.money(l.sumAssured), termText(l), premiumText(doc, l)]);
+    }
+    if (o.lines.length > 1) {
+      const tot = [o.annualOutgo ? `${rupees(o.annualOutgo)} a year` : "", o.singleOutgo ? `${rupees(o.singleOutgo)} once` : ""].filter(Boolean).join(" + ");
+      body.push([{ content: "Total", styles: { fontStyle: "bold" } }, "", doc.t(`${short(o.initialCover)} cover`), "", { content: doc.t(tot), styles: { fontStyle: "bold" } }]);
+    }
   }
-  doc.y += 44;
+  autoTable(doc.d, {
+    ...tableTheme(doc),
+    startY: doc.y,
+    head: [["Plan", "Life assured", "Sum assured", "Term / pay", "Premium"]],
+    body: body as never,
+    columnStyles: { 0: { cellWidth: 150 }, 2: { halign: "right" }, 4: { halign: "right" } },
+    didParseCell: (h) => {
+      if (h.section === "head" && (h.column.index === 2 || h.column.index === 4)) h.cell.styles.halign = "right";
+    },
+  });
+  doc.y = lastY(doc) + 8;
+  if (anyEstimate(q)) doc.para("* Indicative premium, estimated from LIC brochure sample rates. LIC's official quotation is final.", M, CW, 8, 1.4, "body", C.muted);
+  doc.y += 14;
 
-  // What's inside
-  doc.font("semi", 10, C.ink);
-  doc.text("Inside this proposal", M, doc.y);
-  doc.y += 6;
+  if (!many) {
+    const o = q.options[0];
+    doc.ensure(96);
+    const boxW = (CW - 30) / 4;
+    const figs: [string, string, string][] = [
+      o.annualOutgo ? ["Premium a year", doc.money(o.annualOutgo), o.singleOutgo ? doc.t(`plus ${short(o.singleOutgo)} once`) : "in the modes quoted"] : ["Single premium", doc.money(o.singleOutgo), "paid once"],
+      [o.coverOnChild ? "Life cover on the child" : "Life cover from day one", doc.short(o.initialCover), ""],
+      ["Total premiums", doc.short(o.totalPremium), "over the paying terms"],
+      ["Money back, expected", doc.short(o.totalPayoutProjected), o.totalPayout ? doc.t(`${short(o.totalPayout)} guaranteed`) : ""],
+    ];
+    figs.forEach(([l, v, n], i) => {
+      const bx = M + i * (boxW + 10);
+      doc.fill(i === 0 ? C.ink : C.mist);
+      d.roundedRect(bx, doc.y, boxW, 70, 10, 10, "F");
+      figure(doc, bx + 12, doc.y + 20, boxW - 24, l, v, n, i === 0);
+    });
+    doc.y += 92;
+  }
+
   const inside = [
-    "Your family's needs and goals, in rupees",
-    p.packages.length > 1 ? `${p.packages.length} packages of LIC plans compared side by side` : "Your package of LIC plans",
-    "The recommended package plan by plan, with charts",
-    "Year-by-year illustration of premiums, payouts and life cover",
-    "Important information and assumptions",
+    "Premium for each plan in every payment mode",
+    ...(many ? ["The options side by side"] : []),
+    "What each plan pays, and when",
+    "Charts and a year-by-year table of premiums, payouts and life cover",
+    "Important information",
   ];
+  doc.ensure(30 + inside.length * 15 + 110);
+  doc.font("semi", 10, C.ink);
+  doc.text("Inside this quotation", M, doc.y);
+  doc.y += 6;
   inside.forEach((t, i) => {
     doc.font("semi", 9, C.green);
     doc.text(String(i + 1).padStart(2, "0"), M, doc.y + 14 + i * 15);
@@ -349,8 +381,7 @@ function coverPage(doc: Doc, p: Proposal, best: ComboResult) {
   });
   doc.y += 14 + inside.length * 15 + 16;
 
-  // Agent card
-  const a = p.agent;
+  const a = q.agent;
   const cardY = Math.max(doc.y, H - 210);
   doc.fill(C.mist);
   d.roundedRect(M, cardY, CW, 92, 12, 12, "F");
@@ -367,226 +398,161 @@ function coverPage(doc: Doc, p: Proposal, best: ComboResult) {
   shield(doc, W - M - 50, cardY + 22, 34, C.green, C.white);
 }
 
-function needsPage(doc: Doc, p: Proposal) {
+function comparePage(doc: Doc, q: QuoteDoc) {
   doc.page();
-  const c = p.client, n = p.needs;
-  doc.heading("Your family and your goals", "We start from what your family would need, then fit plans to it. Figures below are estimates from what you told us.");
-  const colW = (CW - 24) / 2;
-  const startY = doc.y;
-  const rows: [string, string][] = [
-    ["Age", `${c.age}${c.smoker ? " (tobacco user)" : ""}`],
-    ["Occupation", c.occupation || "–"],
-    ["Annual income", c.annualIncome ? doc.money(c.annualIncome) : "–"],
-    ["Spouse", c.spouseAge !== null ? `${c.spouseAge} years, ${c.spouseWorking ? "earning" : "dependent"}` : "–"],
-    ["Children", c.children.length ? c.children.map((k) => `${k.name || "Child"} (${k.age})`).join(", ") : "–"],
-    ["Existing life cover", doc.money(c.existingCover)],
-    ["Loans outstanding", doc.money(c.loans)],
-    ["Premium budget", `${doc.money(n.budget)} a year${n.budgetSuggested ? " (suggested)" : ""}`],
+  doc.heading("The options side by side", "Each column is one option as quoted. Expected amounts include bonus at LIC's current rates and are not guaranteed.");
+  const os = q.options;
+  const hasSingle = os.some((o) => o.singleOutgo > 0);
+  const row = (label: string, f: (o: OptionResult) => string) => [label, ...os.map((o) => doc.t(f(o)))];
+  const body = [
+    row("Plans", (o) => o.lines.map((l) => `${l.planName}, ${short(l.sumAssured)}`).join("\n")),
+    row("Premium a year", (o) => (o.annualOutgo ? rupees(o.annualOutgo) : "–")),
+    ...(hasSingle ? [row("Single premium", (o) => (o.singleOutgo ? rupees(o.singleOutgo) : "–"))] : []),
+    row("Total premiums", (o) => rupees(o.totalPremium)),
+    row("Life cover from day one", (o) => rupees(o.initialCover)),
+    row("Money back, guaranteed", (o) => (o.totalPayout ? rupees(o.totalPayout) : "–")),
+    row("Money back, expected", (o) => (o.totalPayoutProjected ? rupees(o.totalPayoutProjected) : "–")),
+    row("Expected yearly return on savings", (o) => (o.irrProjected !== null ? pct(o.irrProjected) : "–")),
   ];
-  doc.font("semi", 11, C.ink);
-  doc.text("About you", M, doc.y + 4);
-  let yy = doc.y + 22;
-  for (const [k, v] of rows) {
-    doc.font("body", 9.5, C.muted);
-    doc.text(k, M, yy);
-    doc.font("semi", 9.5, C.ink);
-    const lines = doc.d.splitTextToSize(doc.t(v), colW - 110) as string[];
-    lines.forEach((ln, i) => doc.d.text(ln, M + colW, yy + i * 12, { align: "right" }));
-    yy += 12 * lines.length + 7;
-    doc.stroke(C.line, 0.5);
-    doc.d.line(M, yy - 9, M + colW, yy - 9);
-  }
-  const rx = M + colW + 24;
-  doc.font("semi", 11, C.ink);
-  doc.text("What your family would need", rx, startY + 4);
-  let ry = startY + 18;
-  ry += hbars(doc, rx, ry, colW, [
-    { label: "Life cover needed", value: n.protectionNeed, color: C.ink },
-    { label: "Cover you have", value: c.existingCover, color: C.grey },
-    { label: "Gap to close", value: n.protectionGap, color: C.green },
-  ]);
-  if (n.childGoals.length || n.retirement) {
-    ry += 10;
-    ry += hbars(doc, rx, ry, colW, [
-      ...n.childGoals.map((g) => ({ label: `${g.name}'s education (${new Date().getFullYear() + g.yearsToEducation})`, value: g.educationFuture, color: [194, 65, 12] as RGB })),
-      ...(n.retirement ? [{ label: `Retirement corpus (age ${c.retireAge})`, value: n.retirement.corpus, color: [180, 83, 9] as RGB }] : []),
-    ]);
-  }
-  doc.y = Math.max(yy, ry) + 18;
-
-  doc.font("semi", 11, C.ink);
-  doc.text("Your priorities", M, doc.y);
-  doc.y += 8;
+  const colW = (CW - 130) / os.length;
   autoTable(doc.d, {
     ...tableTheme(doc),
     startY: doc.y,
-    head: [["Goal", "Why it matters for you"]],
-    body: n.priorities.slice(0, 6).map((pr) => [doc.t(GOAL_LABEL[pr.goal]), doc.t(pr.reason)]),
-    columnStyles: { 0: { cellWidth: 150, fontStyle: "bold" } },
+    head: [["", ...os.map((o) => doc.t(o.name))]],
+    body,
+    styles: { ...tableTheme(doc).styles, fontSize: 9, cellPadding: 6, valign: "top" },
+    columnStyles: Object.fromEntries([[0, { cellWidth: 130, textColor: C.muted }], ...os.map((_, i) => [i + 1, { cellWidth: colW, halign: "right" as const }])]),
+    didParseCell: (h) => {
+      if (h.section === "head" && h.column.index > 0) h.cell.styles.halign = "right";
+      if (h.section === "body" && h.row.index === 0 && h.column.index > 0) { h.cell.styles.halign = "left"; h.cell.styles.fontSize = 8.5; }
+    },
   });
-  doc.y = lastY(doc) + 18;
-  doc.font("semi", 10, C.ink);
-  doc.text("How we worked it out", M, doc.y);
-  doc.y += 4;
-  for (const a of n.assumptions) doc.para("•  " + a, M, CW, 9, 1.45, "body", C.muted);
-}
-
-function comparePage(doc: Doc, p: Proposal) {
-  doc.page();
-  doc.heading("Your options side by side", "Each package combines LIC policies to cover your goals within your budget. The recommended one is marked.");
-  const pk = p.packages.slice(0, 3);
-  const gap = 12;
-  const colW = (CW - gap * (pk.length - 1)) / pk.length;
-  const pitch = new Map(p.advice.comboPitches.map((c) => [c.comboId, c.pitch]));
-  const top = doc.y;
-  let maxH = 0;
-  pk.forEach((k, i) => {
-    const x = M + i * (colW + gap);
-    const best = k.id === p.recommendedId;
-    let y = top;
-    doc.fill(best ? C.green : C.ink);
-    doc.d.roundedRect(x, y, colW, 48, 10, 10, "F");
-    doc.d.rect(x, y + 30, colW, 18, "F");
-    doc.font("body", 8.5, best ? [220, 245, 233] : [200, 205, 212]);
-    doc.text(best ? "RECOMMENDED" : "OPTION", x + 12, y + 17);
-    doc.font("head", 13, C.white);
-    doc.text(k.name, x + 12, y + 36, { maxWidth: colW - 24 });
-    y += 60;
-    doc.font("body", 8.5, C.muted);
-    const pl = doc.d.splitTextToSize(doc.t(pitch.get(k.id) ?? k.tagline), colW - 12) as string[];
-    pl.slice(0, 6).forEach((ln, j) => doc.d.text(ln, x + 6, y + j * 11));
-    y += Math.min(6, pl.length) * 11 + 8;
-    doc.font("semi", 9, C.ink);
-    for (const l of k.lines) {
-      const s = doc.d.splitTextToSize(doc.t(`• ${l.planName} ${short(l.sumAssured)}${l.line.insured !== "self" ? ` (${l.insuredName})` : ""}`), colW - 12) as string[];
-      s.forEach((ln) => { doc.d.text(ln, x + 6, y); y += 11; });
-    }
-    y += 6;
-    const metrics: [string, string][] = [
-      ["Premium", doc.short(k.annualOutgo) + "/yr"],
-      ["Life cover", doc.short(k.initialCover)],
-      ["Total you pay", doc.short(k.totalPremium)],
-      ["Guaranteed back", doc.short(k.totalPayout)],
-      ["Expected back", doc.short(k.totalPayoutProjected)],
-      ["Return on savings", k.irrProjected !== null ? pct(k.irrProjected) + " a year" : "–"],
-    ];
-    for (const [l, v] of metrics) {
-      doc.stroke(C.line, 0.5);
-      doc.d.line(x + 6, y - 2, x + colW - 6, y - 2);
-      doc.font("body", 9, C.muted);
-      doc.text(l, x + 6, y + 10);
-      doc.font("semi", 9.5, C.ink);
-      doc.text(v, x + colW - 6, y + 10, { align: "right" });
-      y += 18;
-    }
-    y += 6;
-    doc.font("body", 8, C.greenDark);
-    const goals = doc.d.splitTextToSize(doc.t(k.goalsCovered.map((g) => GOAL_LABEL[g]).join(" · ")), colW - 12) as string[];
-    goals.forEach((ln) => { doc.d.text(ln, x + 6, y); y += 10; });
-    if (best) { doc.stroke(C.green, 1.4); doc.d.roundedRect(x, top, colW, y - top + 8, 10, 10, "S"); }
-    maxH = Math.max(maxH, y - top + 8);
-  });
-  doc.y = top + maxH + 26;
-  doc.ensure(60 + pk.length * 70);
+  doc.y = lastY(doc) + 26;
+  doc.ensure(40 + os.length * 76);
   doc.font("semi", 11, C.ink);
   doc.text("Money in and money back", M, doc.y);
   doc.y += 12;
-  for (const k of pk) {
+  for (const o of os) {
     doc.font("semi", 9, C.ink);
-    doc.text(k.name, M, doc.y + 8);
+    doc.text(o.name, M, doc.y + 8);
     doc.y += 14;
     doc.y += hbars(doc, M, doc.y, CW, [
-      { label: "You pay", value: k.totalPremium, color: C.grey },
-      { label: "Guaranteed back", value: k.totalPayout, color: C.green },
-      { label: "Expected back", value: k.totalPayoutProjected, color: C.greenLight },
+      { label: "Total premiums", value: o.totalPremium, color: C.grey },
+      { label: "Money back, guaranteed", value: o.totalPayout, color: C.green },
+      { label: "Money back, expected", value: o.totalPayoutProjected, color: C.greenLight },
     ]) + 6;
   }
 }
 
-function detailPages(doc: Doc, p: Proposal, k: ComboResult, recommended: boolean) {
-  doc.page();
-  const pitch = p.advice.comboPitches.find((c) => c.comboId === k.id)?.pitch ?? k.tagline;
-  doc.heading(recommended ? `Recommended: ${k.name}` : `Option: ${k.name}`, pitch);
+function modeTable(doc: Doc, q: QuoteDoc, o: OptionResult) {
+  const keys = ["yearly", "half-yearly", "quarterly", "monthly"] as const;
+  const head = ["Plan", "Sum assured", "Yearly", "Half-yearly", "Quarterly", "Monthly"];
+  const regular = o.lines.filter((l) => l.line.ppt !== 1);
+  const chosen: [number, number][] = [];
+  const body: unknown[][] = o.lines.map((l, r) => {
+    const mp = modePremiums(l, q.gstRate);
+    if (l.line.ppt === 1) {
+      chosen.push([r, 2]);
+      return [doc.t(planLabel(q, l)), doc.money(l.sumAssured), { content: doc.t(`${rupees(l.installment)} single premium, paid once${l.premiumIsEstimate ? " *" : ""}`), colSpan: 4, styles: { halign: "left" } }];
+    }
+    const cells = keys.map((k, i) => {
+      const m = mp.find((x) => x.mode === k);
+      if (k === l.line.mode) chosen.push([r, i + 2]);
+      return m && m.amount !== null ? doc.t(`${rupees(m.amount)}${l.premiumIsEstimate ? " *" : ""}`) : "–";
+    });
+    return [doc.t(planLabel(q, l)), doc.money(l.sumAssured), ...cells];
+  });
+  const totals = regular.length > 1 ? keys.map((k) => {
+    const amounts = regular.map((l) => modePremiums(l, q.gstRate).find((x) => x.mode === k)?.amount ?? null);
+    return amounts.every((a) => a !== null) ? doc.money((amounts as number[]).reduce((t, a) => t + a, 0)) : "–";
+  }) : null;
+  if (totals) body.push([{ content: "Total per installment", styles: { fontStyle: "bold" } }, "", ...totals.map((t) => ({ content: t, styles: { fontStyle: "bold" } }))]);
   autoTable(doc.d, {
     ...tableTheme(doc),
     startY: doc.y,
-    head: [["Plan", "Life assured", "Sum assured", "Term / pay", "Premium", "Maturity guaranteed", "Maturity expected"]],
-    body: [
-      ...k.lines.map((l) => [
-        doc.t(`${l.planName} (${p.plans.get(l.planId)?.planNo ?? ""})`),
-        doc.t(`${l.insuredName}, ${l.insuredAge}`),
-        doc.money(l.sumAssured),
-        `${l.line.term} / ${l.line.ppt === 1 ? "single" : l.line.ppt} yrs`,
-        doc.t(`${rupees(l.installment)} ${l.line.ppt === 1 ? "once" : MODE_INFO[l.line.mode].label.toLowerCase()}${l.premiumIsEstimate ? " *" : ""}`),
-        l.maturityGuaranteed ? doc.money(l.maturityGuaranteed) : "–",
-        l.maturityProjected ? doc.money(l.maturityProjected) : "–",
-      ]),
-      [{ content: "Total", styles: { fontStyle: "bold" } }, "", doc.t(`${short(k.initialCover)} cover`), "", doc.t(`${rupees(k.annualOutgo)}/yr`), doc.money(k.totalPayout), doc.money(k.totalPayoutProjected)],
-    ],
-    columnStyles: { 0: { cellWidth: 120 }, 2: { halign: "right" }, 4: { halign: "right" }, 5: { halign: "right" }, 6: { halign: "right" } },
+    head: [head],
+    body: body as never,
+    columnStyles: { 0: { cellWidth: 140 }, 1: { halign: "right" }, 2: { halign: "right" }, 3: { halign: "right" }, 4: { halign: "right" }, 5: { halign: "right" } },
+    didParseCell: (h) => {
+      if (h.section === "head" && h.column.index > 0) h.cell.styles.halign = "right";
+      if (h.section === "body" && chosen.some(([r, c]) => r === h.row.index && c === h.column.index)) {
+        h.cell.styles.fillColor = C.mist;
+        h.cell.styles.fontStyle = "bold";
+        h.cell.styles.textColor = C.greenDark;
+      }
+    },
   });
   doc.y = lastY(doc) + 8;
-  if (k.lines.some((l) => l.premiumIsEstimate)) doc.para("* Indicative premium, estimated from LIC brochure sample rates. The exact premium is confirmed on LIC's official quotation.", M, CW, 8, 1.4, "body", C.muted);
-  doc.y += 14;
-  doc.ensure(190);
-  doc.font("semi", 11, C.ink);
-  doc.text("Money in and out, year by year", M, doc.y);
-  cashflowChart(doc, M, doc.y + 10, CW, 140, k.rows);
-  doc.y += 180;
-  doc.ensure(160);
-  doc.font("semi", 11, C.ink);
-  doc.text(`Life cover on ${p.client.name || "your life"}`, M, doc.y);
-  coverChart(doc, M, doc.y + 10, CW, 110, k.rows);
-  doc.y += 150;
+  const exact = o.lines.some((l) => !l.premiumIsEstimate);
+  const notes = [
+    "Premium per installment. The mode quoted is highlighted.",
+    "Mode rebates applied: yearly 2%, half-yearly 1%.",
+    `GST: ${q.gstRate ? pct(q.gstRate, 2) : "nil on individual life insurance from 22 September 2025"}.`,
+    ...(exact ? ["Where the exact premium from LIC's quotation was entered, only that mode is shown."] : []),
+    ...(o.lines.some((l) => l.premiumIsEstimate) ? ["* Indicative, from LIC brochure sample rates; LIC's official quotation is final."] : []),
+  ];
+  doc.para(notes.join(" "), M, CW, 8, 1.4, "body", C.muted);
+  doc.y += 16;
+}
 
-  if (recommended) {
-    for (const l of k.lines) {
-      const plan = p.plans.get(l.planId);
-      if (!plan) continue;
-      doc.ensure(130);
-      const top = doc.y;
-      doc.fill(CATEGORY_INFO[plan.category].color.match(/\w\w/g)!.map((h) => parseInt(h, 16)) as RGB);
-      doc.d.rect(M, top, 4, 100, "F");
-      doc.font("body", 8.5, C.muted);
-      doc.text(`${CATEGORY_INFO[plan.category].label} · Plan ${plan.planNo}${plan.uin ? ` · UIN ${plan.uin}` : ""}`, M + 14, top + 10);
-      doc.font("head", 15, C.ink);
-      doc.text(plan.name, M + 14, top + 28);
-      doc.y = top + 34;
-      doc.para(plan.tagline, M + 14, CW * 0.55, 9.5, 1.4, "body", C.ink);
-      for (const h of plan.highlights.slice(0, 3)) doc.para("•  " + h, M + 14, CW * 0.55, 8.5, 1.4, "body", C.muted);
-      const kvX = M + CW * 0.58, kvW = CW * 0.42;
-      const payouts: [string, string][] =
-        plan.category === "protection" ? [["On survival", "Nothing: pure cover"]]
-        : plan.benefits.healthCover ? [["On diagnosis", "Lump sum, then monthly income"]]
-        : [["Total payouts, guaranteed", doc.money(l.totalPayout)], ["Total payouts, expected", doc.money(l.totalPayoutProjected)]];
-      const kv: [string, string][] = [
-        ["Life assured", `${l.insuredName}, age ${l.insuredAge}`],
-        [plan.inputKind === "sumAssured" ? "Sum assured" : plan.inputKind === "annualPremium" ? "Annual premium" : "Purchase price", doc.money(l.line.amount)],
-        ["Policy term", `${l.line.term} years`],
-        ["Premium paying term", l.line.ppt === 1 ? "Single premium" : `${l.line.ppt} years`],
-        ["Premium", doc.t(`${rupees(l.installment)} ${l.line.ppt === 1 ? "once" : MODE_INFO[l.line.mode].label.toLowerCase()}`)],
-        ["Death benefit (year 1)", doc.money(l.initialCover)],
-        ...payouts,
+function planCard(doc: Doc, q: QuoteDoc, l: LineResult) {
+  const plan = q.plans.get(l.planId);
+  if (!plan) return;
+  const optLabel = plan.options?.find((x) => x.id === l.line.option)?.label;
+  const b = plan.benefits;
+  const payouts: [string, string][] =
+    plan.category === "protection" ? [["On survival to the end", "Nothing: pure life cover"]]
+    : b.healthCover ? [["On diagnosis of a covered illness", "Lump sum and income, per the plan"]]
+    : [
+        ...(l.maturityGuaranteed || l.maturityProjected ? [["Maturity, guaranteed", doc.money(l.maturityGuaranteed)], ["Maturity, expected", doc.money(l.maturityProjected)]] as [string, string][] : []),
+        ...(l.totalPayout > l.maturityGuaranteed ? [["All payouts, guaranteed", doc.money(l.totalPayout)], ["All payouts, expected", doc.money(l.totalPayoutProjected)]] as [string, string][] : []),
       ];
-      let ky = top + 6;
-      for (const [a, b] of kv) {
-        doc.font("body", 8.5, C.muted);
-        doc.text(a, kvX, ky + 9);
-        doc.font("semi", 8.5, C.ink);
-        doc.text(b, kvX + kvW, ky + 9, { align: "right" });
-        ky += 14;
-      }
-      doc.y = Math.max(doc.y, ky) + 18;
-    }
+  const kv: [string, string][] = [
+    ["Life assured", doc.t(`${l.insuredName}, age ${l.insuredAge}`)],
+    ...(optLabel ? [["Plan option", doc.t(optLabel)]] as [string, string][] : []),
+    [amountLabel(plan), doc.money(l.line.amount || l.sumAssured)],
+    ...(plan.inputKind !== "sumAssured" && l.sumAssured ? [["Sum assured", doc.money(l.sumAssured)]] as [string, string][] : []),
+    ["Policy term", `${l.line.term} years`],
+    ["Premium paying term", l.line.ppt === 1 ? "Single premium" : `${l.line.ppt} years`],
+    ["Premium", premiumText(doc, l)],
+    ["Death benefit in year 1", doc.money(l.initialCover)],
+    ...payouts,
+    ["Last premium", l.line.ppt === 1 ? "At start" : String(l.rows[Math.min(l.line.ppt, l.rows.length) - 1]?.calendarYear ?? "")],
+    ...(plan.category !== "pension" && l.rows[l.line.term - 1] ? [["Policy term ends", String(l.rows[l.line.term - 1].calendarYear)]] as [string, string][] : []),
+    ...(b.coverAfterMaturity ? [["Free cover after maturity", doc.t(`${short((b.coverAfterMaturity.pct / 100) * l.sumAssured)} to age ${b.coverAfterMaturity.tillAge}`)]] as [string, string][] : []),
+  ];
+  const leftW = CW * 0.54;
+  doc.ensure(Math.max(130, kv.length * 14 + 20));
+  const top = doc.y;
+  doc.font("body", 8.5, C.muted);
+  doc.text(`${CATEGORY_INFO[plan.category].label} · Plan ${plan.planNo}${plan.uin ? ` · UIN ${plan.uin}` : ""}`, M + 14, top + 10);
+  doc.font("head", 15, C.ink);
+  doc.text(plan.name, M + 14, top + 28, { maxWidth: leftW });
+  doc.y = top + 34;
+  doc.para(plan.tagline, M + 14, leftW, 9.5, 1.4, "body", C.ink);
+  for (const h of plan.highlights.slice(0, 4)) doc.para("•  " + h, M + 14, leftW, 8.5, 1.4, "body", C.muted);
+  const kvX = M + CW * 0.58, kvW = CW * 0.42;
+  let ky = top + 6;
+  for (const [a, v] of kv) {
+    doc.font("body", 8.5, C.muted);
+    doc.text(a, kvX, ky + 9);
+    doc.font("semi", 8.5, C.ink);
+    doc.text(v, kvX + kvW, ky + 9, { align: "right" });
+    ky += 14;
   }
+  const bottom = Math.max(doc.y, ky);
+  doc.fill(CATEGORY_INFO[plan.category].color.match(/\w\w/g)!.map((h) => parseInt(h, 16)) as RGB);
+  doc.d.rect(M, top, 4, bottom - top, "F");
+  doc.y = bottom + 20;
+}
 
-  if (!recommended) return;
+function yearTable(doc: Doc, o: OptionResult) {
   doc.ensure(120);
   doc.font("semi", 11, C.ink);
-  doc.text(`Year-by-year illustration: ${k.name}`, M, doc.y + 4);
+  doc.text("Year by year", M, doc.y + 4);
   doc.y += 12;
   // Every year while premiums are paid or payouts change, then every 5th year.
-  const all = trimRows(k.rows, 100);
+  const all = trimRows(o.rows, 100);
   let cumP = 0, cumE = 0;
   const shown: { r: YearRow; paid: number; got: number }[] = [];
   all.forEach((r, i) => {
@@ -614,23 +580,53 @@ function detailPages(doc: Doc, p: Proposal, k: ComboResult, recommended: boolean
   doc.y = lastY(doc) + 8;
   const skipped = shown.length < all.length;
   doc.para(
-    `${skipped ? "Every year is shown while premiums are paid or payouts change; after that, every fifth year. " : ""}Expected amounts use LIC's latest declared bonus rates and are not guaranteed. Highlighted rows are years with money paid to you. Life cover includes bonus accrued so far.`,
+    `${skipped ? "Every year is shown while premiums are paid or payouts change; after that, every fifth year. " : ""}Age is the age of ${o.coverOnChild ? "the child" : o.lines.some((l) => l.line.child) ? "the proposer" : "the life assured"}. Expected amounts use LIC's latest declared bonus rates and are not guaranteed. Highlighted rows are years with money paid out. Life cover includes bonus accrued so far.`,
     M, CW, 8, 1.4, "body", C.muted,
   );
 }
 
-function notesPage(doc: Doc, p: Proposal) {
+function optionPages(doc: Doc, q: QuoteDoc, o: OptionResult) {
+  doc.page();
+  const many = q.options.length > 1;
+  const plans = o.lines.map((l) => l.planName).join(" + ");
+  doc.heading(many ? o.name : "Quotation details", many && plans !== o.name ? plans : undefined);
+  doc.y += 10;
+  doc.font("semi", 11, C.ink);
+  doc.text("Premium in every payment mode", M, doc.y);
+  doc.y += 8;
+  modeTable(doc, q, o);
+  doc.ensure(40);
+  doc.font("semi", 11, C.ink);
+  doc.text(o.lines.length > 1 ? "What each plan pays" : "What the plan pays", M, doc.y);
+  doc.y += 14;
+  for (const l of o.lines) planCard(doc, q, l);
+  doc.ensure(190);
+  doc.font("semi", 11, C.ink);
+  doc.text("Money in and out, year by year", M, doc.y);
+  cashflowChart(doc, M, doc.y + 10, CW, 140, o.rows);
+  doc.y += 180;
+  if (o.initialCover > 0) {
+    doc.ensure(160);
+    doc.font("semi", 11, C.ink);
+    doc.text(`Life cover on ${o.coverOnChild ? o.lines[0].insuredName || "the child" : q.client.name || "the life assured"}`, M, doc.y);
+    coverChart(doc, M, doc.y + 10, CW, 110, o.rows);
+    doc.y += 150;
+  }
+  yearTable(doc, o);
+}
+
+function notesPage(doc: Doc, q: QuoteDoc) {
   doc.ensure(300);
   if (doc.y > M + 40) doc.y += 20;
   doc.heading("Important information");
   const notes = [
-    "This proposal is an illustration prepared by your LIC agent to compare options. It is not an LIC document or a contract. The policy document and LIC's sales brochure for each plan are final.",
+    "This quotation is an illustration prepared by your LIC agent. It is not an LIC document or a contract. The policy document and LIC's sales brochure for each plan are final.",
     "Premiums marked * are estimates calibrated to sample premiums in LIC's sales brochures. The exact premium depends on date of birth, underwriting and rebates, and is confirmed on LIC's official quotation.",
-    `Expected (non-guaranteed) amounts assume LIC's latest declared bonus rates continue${p.bonusFactor !== 1 ? ` at ${Math.round(p.bonusFactor * 100)}% of current rates` : ""}. Future bonuses depend on LIC's experience and may be higher or lower.`,
-    `GST on individual life insurance premiums: ${p.gstRate ? pct(p.gstRate, 2) : "nil (exempted from 22 September 2025)"}.`,
-    "Tax benefits, if any, depend on the tax regime you choose and prevailing tax laws. Please consult your tax advisor.",
-    "Riders, medical requirements and acceptance terms are subject to LIC's underwriting.",
-    "Plan for the long term: surrendering a policy early can return less than the premiums paid.",
+    `Expected (non-guaranteed) amounts assume LIC's latest declared bonus rates continue${q.bonusFactor !== 1 ? ` at ${Math.round(q.bonusFactor * 100)}% of current rates` : ""}. Future bonuses depend on LIC's experience and may be higher or lower.`,
+    `GST on individual life insurance premiums: ${q.gstRate ? pct(q.gstRate, 2) : "nil (exempted from 22 September 2025)"}.`,
+    "Tax benefits, if any, depend on the tax regime chosen and prevailing tax laws.",
+    "Riders, medical requirements and acceptance are subject to LIC's underwriting.",
+    "Surrendering a policy in the early years can return less than the premiums paid.",
   ];
   for (const n of notes) {
     doc.para("•  " + n, M, CW, 9, 1.5, "body", C.ink);
@@ -642,19 +638,19 @@ function notesPage(doc: Doc, p: Proposal) {
   doc.d.line(M, doc.y, M + 200, doc.y);
   doc.d.line(W - M - 200, doc.y, W - M, doc.y);
   doc.font("body", 9, C.muted);
-  doc.text(`Agent${p.agent.name ? ": " + p.agent.name : ""}`, M, doc.y + 14);
-  doc.text(`Client${p.client.name ? ": " + p.client.name : ""}`, W - M - 200, doc.y + 14);
+  doc.text(`Agent${q.agent.name ? ": " + q.agent.name : ""}`, M, doc.y + 14);
+  doc.text(`Client${q.client.name ? ": " + q.client.name : ""}`, W - M - 200, doc.y + 14);
   doc.y += 30;
 }
 
-function footers(doc: Doc, p: Proposal) {
+function footers(doc: Doc, q: QuoteDoc) {
   const n = doc.d.getNumberOfPages();
   for (let i = 2; i <= n; i++) {
     doc.d.setPage(i);
     doc.stroke(C.line, 0.5);
     doc.d.line(M, H - 40, W - M, H - 40);
     doc.font("body", 7.5, C.muted);
-    doc.text(`${p.client.name || "Client"} · Proposal ${p.ref} · ${p.date}${p.agent.name ? ` · ${p.agent.name}` : ""}`, M, H - 26);
+    doc.text(`${q.client.name || "Client"} · Quotation ${q.ref} · ${q.date}${q.agent.name ? ` · ${q.agent.name}` : ""}`, M, H - 26);
     doc.text(`Illustration only, not an LIC document · Page ${i} of ${n}`, W - M, H - 26, { align: "right" });
   }
   doc.d.setPage(1);
@@ -662,17 +658,14 @@ function footers(doc: Doc, p: Proposal) {
   doc.text("Illustration only, not an LIC document. Expected amounts include non-guaranteed bonus. See Important information.", W / 2, H - 22, { align: "center" });
 }
 
-export async function buildPdf(p: Proposal): Promise<Blob> {
+export async function buildPdf(q: QuoteDoc): Promise<Blob> {
   const fonts = await loadFonts();
   const doc = new Doc(fonts);
-  const best = p.packages.find((k) => k.id === p.recommendedId) ?? p.packages[0];
-  doc.d.setProperties({ title: `Plan proposal for ${p.client.name || "client"}`, subject: "Insurance plan proposal", author: p.agent.name || "LIC agent", creator: "PlanMitra" });
-  coverPage(doc, p, best);
-  needsPage(doc, p);
-  if (p.packages.length > 1) comparePage(doc, p);
-  detailPages(doc, p, best, true);
-  for (const k of p.packages.filter((x) => x.id !== best.id)) detailPages(doc, p, k, false);
-  notesPage(doc, p);
-  footers(doc, p);
+  doc.d.setProperties({ title: `LIC quotation for ${q.client.name || "client"}`, subject: "LIC policy quotation", author: q.agent.name || "LIC agent", creator: "PlanMitra" });
+  coverPage(doc, q);
+  if (q.options.length > 1) comparePage(doc, q);
+  for (const o of q.options) optionPages(doc, q, o);
+  notesPage(doc, q);
+  footers(doc, q);
   return doc.d.output("blob");
 }

@@ -1,9 +1,9 @@
 // Core domain types shared by the engine, the AI layer, the UI and the PDF.
 
 export type Gender = "male" | "female";
-export type Risk = "conservative" | "moderate" | "aggressive";
 export type Mode = "yearly" | "half-yearly" | "quarterly" | "monthly";
 
+/** What a plan is typically bought for (kept on catalog entries as plan facts). */
 export type GoalKey =
   | "protection"
   | "childEducation"
@@ -14,47 +14,6 @@ export type GoalKey =
   | "taxSaving"
   | "legacy"
   | "health";
-
-export interface Child {
-  name: string;
-  age: number;
-  gender?: Gender;
-}
-
-export interface ClientProfile {
-  name: string;
-  age: number;
-  gender: Gender;
-  smoker: boolean;
-  city: string;
-  occupation: string;
-  phone: string;
-  annualIncome: number;
-  spouseAge: number | null;
-  spouseWorking: boolean;
-  children: Child[];
-  existingCover: number;
-  existingPolicies: string;
-  loans: number;
-  savings: number;
-  monthlyExpenses: number;
-  goals: GoalKey[];
-  /** Today's cost of one child's graduation, in rupees. */
-  educationCost: number;
-  /** Today's cost of one child's wedding, in rupees. */
-  marriageCost: number;
-  retireAge: number;
-  /** Monthly income wanted in retirement, in today's rupees. */
-  retirementMonthly: number;
-  /** Monthly income wanted from savings, in rupees (regular income goal). */
-  incomeMonthly: number;
-  risk: Risk;
-  /** Premium the client can pay per year, all policies together. */
-  budgetAnnual: number;
-  /** Preferred premium paying term: short (≤ 10 yrs), long or no preference. */
-  pptPreference: "short" | "medium" | "long" | "any";
-  notes: string;
-}
 
 export type CategoryKey =
   | "protection"
@@ -69,20 +28,57 @@ export type CategoryKey =
 /** What the amount entered for a policy line means for this plan. */
 export type InputKind = "sumAssured" | "annualPremium" | "purchasePrice";
 
+/** The client the quotation is for. Only what a premium needs; null = not told yet. */
+export interface Client {
+  name: string;
+  age: number | null;
+  gender: Gender | null;
+  /** Tobacco user. Asked only when a quoted plan's premium depends on it. */
+  smoker: boolean | null;
+  phone: string;
+}
+
+/** A child who is the life assured of a child plan. */
+export interface ChildLife {
+  name: string;
+  age: number | null;
+  gender: Gender | null;
+}
+
+/** The life assured as the engine needs it. */
+export interface Insured {
+  name: string;
+  age: number;
+  gender: Gender;
+  smoker: boolean;
+}
+
+export type AssumedField = "term" | "ppt" | "mode" | "option";
+
 export interface PolicyLine {
   id: string;
   planId: string;
-  /** Sum assured, annual premium or purchase price depending on plan.inputKind. */
+  /** Sum assured, annual premium or purchase price depending on plan.inputKind. 0 = not given yet. */
   amount: number;
+  /** When the agent asked for a premium instead of a sum assured: the sum assured is sized to it. */
+  targetPremium?: number | null;
   term: number;
   ppt: number;
   mode: Mode;
-  /** Exact yearly premium from LIC's official quote, if the agent entered one. */
+  /** Exact premium per installment from LIC's official quote, if the agent entered one. */
   premiumOverride?: number | null;
-  /** Who is insured: the client or one of the children (index). */
-  insured: "self" | number;
   /** Plan specific option (e.g. income option, survival benefit option). */
   option?: string;
+  /** For plans on a child's life: the child. Otherwise the client is the life assured. */
+  child?: ChildLife | null;
+  /** Values the app chose because the request didn't give them. */
+  assumed?: AssumedField[];
+}
+
+export interface QuoteOption {
+  id: string;
+  name: string;
+  lines: PolicyLine[];
 }
 
 export interface YearRow {
@@ -129,17 +125,20 @@ export interface LineResult {
   warnings: string[];
 }
 
-export interface ComboResult {
+export interface OptionResult {
   id: string;
   name: string;
-  tagline: string;
   lines: LineResult[];
+  /** Regular premiums payable in a year (single premiums excluded). */
   annualOutgo: number;
+  /** One-time single premiums. */
+  singleOutgo: number;
   totalPremium: number;
   totalPayout: number;
   totalPayoutProjected: number;
   initialCover: number;
+  /** All lines are child plans: cover, and the age in rows, are the child's. */
+  coverOnChild: boolean;
   rows: YearRow[];
-  goalsCovered: GoalKey[];
   irrProjected: number | null;
 }

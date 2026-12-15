@@ -1,6 +1,7 @@
 // Vercel serverless function: the app's AI endpoint when it is deployed on its own.
 // The API key stays on the server (ANTHROPIC_API_KEY). Prompts are built here from
-// the shared prompt module, so this endpoint only does the three jobs the app needs.
+// the shared prompt module, so this endpoint only does the three jobs the app needs:
+// read a quotation request, answer the agent's question about a quotation, write a message.
 //
 // Env:
 //   ANTHROPIC_API_KEY  required
@@ -9,7 +10,7 @@
 
 import Anthropic from "@anthropic-ai/sdk";
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { ADVICE_SCHEMA, PROFILE_SCHEMA, advicePrompt, messagePrompt, profilePrompt, type AdviceInput, type MessageInput } from "../src/ai/prompts";
+import { REQUEST_SCHEMA, answerPrompt, messagePrompt, requestPrompt, type AnswerInput, type CurrentQuote, type MessageInput } from "../src/ai/prompts";
 
 export const config = { maxDuration: 120 };
 
@@ -56,16 +57,20 @@ export default async function handler(req: Req, res: ServerResponse) {
   let effort: "low" | "medium" = "medium";
   let maxTokens = 16000;
   switch (body?.task) {
-    case "profile":
-      if (typeof body.notes !== "string" || !body.notes.trim()) return send(res, 400, { error: "notes required" });
-      prompt = profilePrompt(body.notes, String(body.today || new Date().toDateString()));
-      schema = PROFILE_SCHEMA;
+    case "request":
+      if (typeof body.text !== "string" || !body.text.trim()) return send(res, 400, { error: "text required" });
+      prompt = requestPrompt(body.text, String(body.today || new Date().toDateString()), (body.current as CurrentQuote | null) ?? null);
+      schema = REQUEST_SCHEMA;
       effort = "low";
       break;
-    case "advice":
-      prompt = advicePrompt(body.input as AdviceInput);
-      schema = ADVICE_SCHEMA;
+    case "answer": {
+      const input = body.input as AnswerInput;
+      if (!input || typeof input.question !== "string" || !Array.isArray(input.facts)) return send(res, 400, { error: "question required" });
+      prompt = answerPrompt({ question: input.question, facts: input.facts.map(String).slice(0, 80) });
+      effort = "low";
+      maxTokens = 4000;
       break;
+    }
     case "message":
       prompt = messagePrompt(body.input as MessageInput);
       effort = "low";
