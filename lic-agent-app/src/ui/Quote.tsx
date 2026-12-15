@@ -53,7 +53,7 @@ const EXAMPLES = [
   "Ramesh 34 male non-smoker: Jeevan Anand 10 lakh 21 years and Yuva Term 1 crore till 60",
   "Compare Jeevan Labh and Jeevan Lakshya, 10 lakh 21/15, age 35",
   "Amritbaal for a 3 year old girl, 40,000 a year, pay 7 years",
-  "Jeevan Umang 5 lakh pay 15 years, age 30, monthly",
+  "43 male, one time 5L, returns in 15 years, high return",
 ];
 
 interface Props {
@@ -105,7 +105,7 @@ export function QuoteView(p: Props) {
             </div>
           </div>
           <p style={{ maxWidth: 760, margin: 0 }}>
-            {mic.available ? "Say or type" : "Type"} the plans, sum assured or premium, term and the client's age. You get exactly that quotation; you're only asked for what the premium can't be worked out without.
+            {mic.available ? "Say or type" : "Type"} the plans, sum assured or premium, term and the client's age, and you get exactly that quotation. No plan in mind? Give the amount, term and age to see the plans that fit.
           </p>
           <label>
             <span className="visually-hidden">Quotation request</span>
@@ -298,7 +298,7 @@ function OptionCard({ option, result, many, client, settled, plans, planMap, gst
         </label>
         <div className="row">
           {result && (
-            <span className="small"><b style={{ fontSize: 18 }}>{rupees(result.annualOutgo)}</b> a year{result.singleOutgo ? ` + ${rupees(result.singleOutgo)} once` : ""}{result.initialCover ? ` · cover ${short(result.initialCover)}` : ""}</span>
+            <span className="small">{result.annualOutgo > 0 ? <><b style={{ fontSize: 18 }}>{rupees(result.annualOutgo)}</b> a year{result.singleOutgo ? ` + ${rupees(result.singleOutgo)} once` : ""}</> : <><b style={{ fontSize: 18 }}>{rupees(result.singleOutgo)}</b> once</>}{result.initialCover ? ` · cover ${short(result.initialCover)}` : ""}</span>
           )}
           {many && <button className="btn small ghost" onClick={() => onRemove(option.id)}><Icon name="trash" />Remove option</button>}
         </div>
@@ -350,7 +350,7 @@ function LineEditor({ optionId, line: l, plan, client, result: r, gstRate, onLin
           </label>
         )}
       </div>
-      <label><span className="tiny">{amountLabel(plan)}</span><MoneyInput value={l.amount} onChange={(v) => set({ amount: v, targetPremium: null, premiumOverride: null })} /></label>
+      <label><span className="tiny">{plan.inputKind === "annualPremium" && l.ppt === 1 ? "Single premium" : amountLabel(plan)}</span><MoneyInput value={l.amount} onChange={(v) => set({ amount: v, targetPremium: null, premiumOverride: null })} /></label>
       <label><span className="tiny">{plan.category === "pension" && plan.inputKind === "purchasePrice" ? "Deferment (yrs)" : "Term (yrs)"}</span>
         <select value={l.term} disabled={!who} onChange={(e) => {
           const term = Number(e.target.value);
@@ -394,9 +394,9 @@ function LineEditor({ optionId, line: l, plan, client, result: r, gstRate, onLin
           <div className="row small muted">
             <span>Sum assured {rupees(r.sumAssured)}</span>
             <span>· death benefit {short(r.initialCover)}</span>
-            {r.maturityProjected > 0 && <span>· maturity {short(r.maturityGuaranteed)} guaranteed, {short(r.maturityProjected)} expected in {new Date().getFullYear() + r.maturityYear - 1}</span>}
+            {r.maturityProjected > 0 && <span>· maturity {r.maturityGuaranteed > 0 ? `${short(r.maturityGuaranteed)} guaranteed, ` : ""}{short(r.maturityProjected)} expected in {new Date().getFullYear() + r.maturityYear - 1}</span>}
             {r.totalPayout > r.maturityGuaranteed && <span>· other payouts {short(r.totalPayout - r.maturityGuaranteed)} guaranteed</span>}
-            {l.targetPremium ? <span>· sum assured sized for {rupees(l.targetPremium)} a year</span> : null}
+            {l.targetPremium ? <span>· sum assured sized for {l.ppt === 1 ? `a single premium of ${rupees(l.targetPremium)}` : `${rupees(l.targetPremium)} a year`}</span> : null}
           </div>
         </div>
       )}
@@ -449,7 +449,7 @@ function OptionDetails({ result, client }: { result: OptionResult; client: Clien
 function CompareTable({ options }: { options: OptionResult[] }) {
   const rows: [string, (o: OptionResult) => string][] = [
     ["Plans", (o) => o.lines.map((l) => l.planName).join(" + ")],
-    ["Premium a year", (o) => rupees(o.annualOutgo) + (o.singleOutgo ? ` + ${rupees(o.singleOutgo)} once` : "")],
+    ["Premium", (o) => [o.annualOutgo ? `${rupees(o.annualOutgo)} a year` : "", o.singleOutgo ? `${rupees(o.singleOutgo)} once` : ""].filter(Boolean).join(" + ")],
     ["Total premiums", (o) => rupees(o.totalPremium)],
     ["Life cover, year 1", (o) => rupees(o.initialCover)],
     ["Money back, guaranteed", (o) => rupees(o.totalPayout)],

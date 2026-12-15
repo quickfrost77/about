@@ -1,7 +1,7 @@
 // Built-in reader for the agent's request, used when no AI is connected.
 // It reads plain agent shorthand ("Ramesh 34 M, Jeevan Anand 10L 21/21 and Tech Term 1 Cr till 60,
-// monthly") into the same request the AI produces. It never adds plans the agent didn't name,
-// and suggests plans only when the agent asks for them.
+// monthly") into the same request the AI produces. It never adds plans the agent didn't name;
+// when no plan is named, it asks for options that fit the details given.
 
 import type { CategoryKey, ChildLife, Gender, Mode } from "../engine/types";
 import type { LineRequest, QuoteRequest, SuggestRequest } from "../engine/quote";
@@ -148,7 +148,8 @@ export function findFacts(text: string): Fact[] {
     }
   };
   // paying term first, so "pay 10 years" isn't read as the policy term
-  add(/\b(?:single\s+(?:premium|pay)|one[\s-]?time\s+(?:premium|payment))\b/gi, (m) => ({ at: m.index ?? 0, kind: "ppt", value: 1 }));
+  // "single premium", "one time 5L", "lump sum 5 lakh", "pay once"
+  add(/\b(?:single\s+(?:premium|pay(?:ment)?|investment)|one[\s-]?time(?:\s+(?:premium|payment|investment|pay))?|onetime|(?<=\d[^\d]{0,14})lump[\s-]?sum|lump[\s-]?sum(?=[^\d]{0,14}\d)|pay(?:ing)?\s+once|paid\s+once|ek\s+baar)\b/gi, (m) => ({ at: m.index ?? 0, kind: "ppt", value: 1 }));
   add(/\b(?:ppt|premium\s+paying\s+term|premium\s+paying|paying\s+term|pay(?:ing)?\s+(?:premiums?\s+)?(?:for|only)?|limited\s+(?:pay|premium)\s*(?:of|for)?)\s*(?:of|for|is|:|-|=)?\s*(\d{1,2})\b\s*(?:years?|yrs?)?/gi, (m) => ({ at: m.index ?? 0, kind: "ppt", value: Number(m[1]) }));
   add(/\b(\d{1,2})\b\s*(?:years?|yrs?)?\s*(?:pay|ppt|premium\s+paying)\b/gi, (m) => ({ at: m.index ?? 0, kind: "ppt", value: Number(m[1]) }));
   // "21/15": term / paying term
@@ -170,16 +171,18 @@ export function findFacts(text: string): Fact[] {
     const hasRupee = /₹|rs|inr/i.test(m[0].slice(0, 4));
     const value = rupees(m[1], m[2]);
     const endAt = (m.index ?? 0) + m[0].length;
-    const after = t.slice(endAt, endAt + 24);
+    const after = text.slice(endAt, endAt + 24);
     if (!m[2] && !hasRupee && value < 1000) continue; // a bare small number is an age or a term
     if (/^\s*(?:years?|yrs?)\b/i.test(after)) continue;
-    const before = t.slice(Math.max(0, at - 28), at);
+    // Context from the text as written: "one time 5L" is masked in t once read as single premium.
+    const before = text.slice(Math.max(0, at - 28), at);
     const perMonth = /^\s*(?:rs\.?|rupees)?\s*(?:(?:per|a|an|every|each|\/)\s*(?:month|mon|mo|m)\b|p\.?\s*m\.?(?![a-z])|monthly\b)/i.test(after);
     const perYear = /^\s*(?:rs\.?|rupees)?\s*(?:(?:per|a|an|every|each|\/)\s*(?:year|yr|annum|y)\b|p\.?\s*a\.?(?![a-z])|annually\b|yearly\b)/i.test(after);
-    const premiumBefore = /\b(?:premium|prem|budget|pay(?:ing)?|invest(?:ing|ment)?|spend|afford|installment|instalment)\b[^\d]{0,14}$/i.test(before);
+    const premiumBefore = /\b(?:premium|prem|budget|pay(?:ing)?|invest(?:ing|ment)?|spend|afford|installment|instalment|deposit|one[\s-]?time|onetime|lump[\s-]?sum|single)\b[^\d]{0,14}$/i.test(before);
+    const premiumAfter = /^\s*(?:one[\s-]?time|onetime|lump[\s-]?sum|single\s+(?:premium|pay)|once|invest)/i.test(after);
     const saBefore = /\b(?:sum\s+assured|sa|cover(?:age)?|risk|basic)\b[^\d]{0,10}$/i.test(before);
     const perYearSaid = perYear && /^\s*(?:rs\.?|rupees)?\s*(?:per|a|an|every|each|\/|p\.?\s*a)/i.test(after);
-    const isPremium = !saBefore && (premiumBefore || (perMonth && value <= 5e5) || perYearSaid || (perYear && value <= 2e5));
+    const isPremium = !saBefore && (premiumBefore || premiumAfter || (perMonth && value <= 5e5) || perYearSaid || (perYear && value <= 2e5));
     if (isPremium) facts.push({ at, kind: "premium", value: perMonth ? value * 12 : value, monthly: perMonth });
     else facts.push({ at, kind: "sa", value });
     t = mask(t, m.index ?? 0, (m.index ?? 0) + m[0].length);
@@ -202,8 +205,12 @@ const CATEGORY_WORDS: [CategoryKey, RegExp][] = [
   ["lifelong", /\b(life\s*long|whole\s+life|income\s+for\s+life|regular\s+income|lifetime\s+income)\b/i],
   ["market", /\b(ulip|market|equity|shares?|stocks?|mutual\s+fund|sip)\b/i],
   ["protection", /\b(term\s+(?:plan|insurance|cover|policy|assurance)|pure\s+(?:risk|protection|cover|term)|life\s+cover|protection)\b/i],
-  ["savings", /\b(savings?|endowment|guaranteed|returns?|investment|maturity|tax)\b/i],
+  ["savings", /\b(savings?|endowment|guaranteed)\b/i],
 ];
+
+/** Words for "money back with growth" that name no one category: options come from every savings-type category. */
+const INVEST_WORDS = /\b(returns?|invest(?:ment|ing)?|maturity|grow(?:th)?|wealth|tax\s+sav(?:ing|er)s?|fd|fixed\s+deposit)\b/i;
+const HIGH_RETURN = /\b(?:high(?:er|est)?|max(?:imum)?|best|good|better|more|maximum)\s+(?:returns?|growth|maturity|interest)\b|\breturns?\s+(?:should\s+be\s+)?(?:high|max(?:imum)?|best)\b/i;
 
 /** Plan aliases that are also category words. */
 const GENERIC = new Set(["money back", "moneyback", "endowment"]);
@@ -287,7 +294,8 @@ export function parseRequestOffline(input: string): QuoteRequest {
   });
 
   let suggest: SuggestRequest | null = null;
-  if (!ms.length && (SUGGEST_WORDS.test(text) || CATEGORY_WORDS.some(([, re]) => re.test(text)) || kids.children.length)) {
+  // No plan named: the agent wants options for what they described.
+  if (!ms.length && (SUGGEST_WORDS.test(text) || CATEGORY_WORDS.some(([, re]) => re.test(text)) || INVEST_WORDS.test(text) || kids.children.length || leftovers.length)) {
     const cat = CATEGORY_WORDS.find(([, re]) => re.test(text))?.[0] ?? (kids.children.length ? "child" : null);
     const get = (k: Fact["kind"]) => leftovers.find((f) => f.kind === k)?.value ?? null;
     const countWord = text.match(/\b(?:top\s+)?(\d|two|three|four|five)\s+(?:[a-z-]+\s+){0,3}(?:plans|options|policies)\b/i)?.[1]?.toLowerCase();
@@ -305,6 +313,7 @@ export function parseRequestOffline(input: string): QuoteRequest {
       mode: (get("mode") as Mode | null) ?? (monthly ? "monthly" : null),
       count,
       child,
+      sort: HIGH_RETURN.test(text) ? "return" : null,
     };
   }
 

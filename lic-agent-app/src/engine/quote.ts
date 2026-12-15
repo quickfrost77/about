@@ -1,6 +1,7 @@
 // A quotation is exactly what the agent asked for: the plans named, on the terms given.
 // The app fills only what a premium can't be worked out without (with a visible "assumed"
-// tag), lists the facts it still needs, and suggests plans only when the agent asks for them.
+// tag), and lists the facts it still needs. When the agent names no plan, it offers the plans
+// that can be quoted on the details given.
 
 import { PLANS, PLAN_MAP } from "./catalog";
 import type { Plan } from "./plan";
@@ -34,6 +35,8 @@ export interface SuggestRequest {
   mode: Mode | null;
   count: number | null;
   child: ChildLife | null;
+  /** "return": the agent asked for high returns, so options are sorted by expected return. */
+  sort?: "return" | null;
 }
 
 export interface QuoteRequest {
@@ -269,33 +272,64 @@ export function lineFrom(plan: Plan, r: LineRequest): { line: PolicyLine; notes:
 
 const CHANNEL_RANK = { agent: 0, both: 1, online: 2 } as const;
 
-/** Plans of one category for a suggestion, agent-sold first. Only when the agent asked for suggestions. */
-export function suggestOptions(sg: SuggestRequest, client: Client): { options: QuoteOption[]; notes: string[] } {
-  const cat: CategoryKey = sg.category ?? "savings";
+/** Where to look when the agent asks for options without naming a category: plans that give money back. */
+const INVESTMENT: CategoryKey[] = ["savings", "market", "moneyback", "lifelong"];
+
+/** Furthest a suggested plan's term may be from the term asked for. */
+const TERM_SLACK = 3;
+
+/**
+ * Plans that can be quoted exactly as asked, when the agent asks for options instead of naming plans.
+ * Every option returned can be priced as it stands: the paying term asked for (e.g. single premium)
+ * is on offer, the term is the one asked for or the nearest within a few years, and the plan's limits
+ * are met. Sorted by expected return when the agent asked for high returns.
+ */
+export function suggestOptions(sg: SuggestRequest, client: Client, s: CalcSettings = DEFAULT_SETTINGS): { options: QuoteOption[]; notes: string[] } {
+  const cats: CategoryKey[] = sg.category ? [sg.category] : sg.child ? ["child"] : INVESTMENT;
   const count = Math.min(Math.max(sg.count ?? 3, 1), 5);
-  const pool = PLANS.filter((p) => p.category === cat).sort(
-    (a, b) => CHANNEL_RANK[a.sellingChannel] - CHANNEL_RANK[b.sellingChannel] || Number(a.premiumConfidence !== "brochure") - Number(b.premiumConfidence !== "brochure"),
+  const pool = PLANS.filter((p) => cats.includes(p.category)).sort(
+    (a, b) =>
+      cats.indexOf(a.category) - cats.indexOf(b.category) ||
+      CHANNEL_RANK[a.sellingChannel] - CHANNEL_RANK[b.sellingChannel] ||
+      Number(a.premiumConfidence !== "brochure") - Number(b.premiumConfidence !== "brochure"),
   );
-  const picked: QuoteOption[] = [];
+  const fits: { option: QuoteOption; irr: number | null; note?: string }[] = [];
   for (const plan of pool) {
-    if (picked.length >= count) break;
     const gender = plan.insured === "child" ? sg.child?.gender ?? null : client.gender;
     // Plans for one gender only are suggested only when the client is known to be that gender.
     if (plan.gender && plan.gender !== gender) continue;
     const { line } = lineFrom(plan, {
       plan: plan.id, sumAssured: sg.sumAssured, premium: sg.premium, term: sg.term, ppt: sg.ppt, mode: sg.mode, option: null, child: sg.child,
     });
-    const x = settle(plan, line, client);
-    const who = lifeOf(plan, x, client);
+    const who = lifeOf(plan, line, client);
+    let note: string | undefined;
+    let irr: number | null = null;
     if (who) {
-      if (who.age < plan.entryAge[0] || who.age > plan.entryAge[1] || !plan.terms(who.age).length) continue;
-      if (x.amount > 0 && x.term !== UNSET && x.ppt !== UNSET && eligibility(plan, who.age, x.term, x.ppt, x.amount, who.gender).some((w) => !isApproxNote(w))) continue;
+      if (who.age < plan.entryAge[0] || who.age > plan.entryAge[1]) continue;
+      // Terms on which the paying term asked for is offered.
+      const terms = plan.terms(who.age).filter((t) => sg.ppt === null || plan.ppts(t, who.age).includes(sg.ppt));
+      if (!terms.length) continue;
+      if (line.term !== UNSET && !terms.includes(line.term)) {
+        const t = closest(terms, line.term);
+        if (Math.abs(t - line.term) > TERM_SLACK) continue;
+        note = `${plan.name} has no ${line.term}-year term: quoted for ${t} years.`;
+        line.term = t;
+      }
+      const x = settle(plan, line, client);
+      if (!ready(plan, x, client)) continue;
+      if (eligibility(plan, who.age, x.term, x.ppt, x.amount, who.gender).some((w) => !isApproxNote(w))) continue;
+      irr = illustrate(plan, x, who, s).irrProjected;
     }
-    picked.push({ id: uid(), name: plan.name, lines: [line] });
+    fits.push({ option: { id: uid(), name: plan.name, lines: [line] }, irr, note });
   }
-  const notes = !picked.length ? ["No plan in that category fits these details."]
-    : sg.count && picked.length < sg.count ? [`Only ${picked.length} plan${picked.length > 1 ? "s" : ""} in that category fit${picked.length > 1 ? "" : "s"} these details.`] : [];
-  return { options: picked, notes };
+  if (sg.sort === "return") fits.sort((a, b) => (b.irr ?? -1) - (a.irr ?? -1));
+  const picked = fits.slice(0, count);
+  const notes: string[] = [];
+  if (!picked.length) notes.push("No plan fits these details. Try another term, amount or category.");
+  else if (picked.length < count) notes.push(`Only ${picked.length} plan${picked.length > 1 ? "s" : ""} fit${picked.length > 1 ? "" : "s"} these details.`);
+  if (sg.sort === "return" && picked.length > 1) notes.push("Sorted by expected return, highest first. Expected returns include non-guaranteed bonus or fund growth.");
+  for (const f of picked) if (f.note) notes.push(f.note);
+  return { options: picked.map((f) => f.option), notes };
 }
 
 /** Turn a parsed request into a quotation. Keeps the current client when the request names no one. */

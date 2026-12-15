@@ -70,8 +70,14 @@ export default function App() {
         setBusy(false);
       }
     }
-    const built = buildQuote(req, append ? s.client : null);
-    if (!built.options.length) notes.push("No LIC plan found in the request. Name a plan (e.g. Jeevan Anand) or ask to suggest plans of a type (e.g. \"suggest a child plan\").");
+    let built = buildQuote(req, append ? s.client : null);
+    if (!built.options.length && source === "ai") {
+      // The AI found nothing to quote: the built-in reader may still read the request.
+      const fallback = parseRequestOffline(text);
+      const again = buildQuote(fallback, append ? s.client : null);
+      if (again.options.length) { req = fallback; built = again; source = "engine"; }
+    }
+    if (!built.options.length) notes.push("Nothing to quote yet. Name a plan (e.g. Jeevan Anand 10 lakh 21 years), or give the age, amount and term to see the plans that fit.");
     setS((cur) => {
       let options = built.options;
       if (append) {

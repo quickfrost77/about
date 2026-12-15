@@ -64,7 +64,7 @@ export function answerFacts(d: QuoteDoc): string[] {
 export function messageFacts(d: QuoteDoc): string[] {
   const facts: string[] = [];
   for (const o of d.options) {
-    const head = d.options.length > 1 ? `${o.name}: ` : "";
+    const head = d.options.length > 1 && !(o.lines.length === 1 && o.lines[0].planName === o.name) ? `${o.name}: ` : "";
     for (const l of o.lines) {
       const mat = l.maturityProjected > 0 ? `, maturity about ${short(l.maturityProjected)}` : "";
       facts.push(`${head}${l.planName}, sum assured ${short(l.sumAssured)}: ${rupees(l.installment)} ${modeLabel(l)}${mat}`);

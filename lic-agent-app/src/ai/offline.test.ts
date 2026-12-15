@@ -68,6 +68,14 @@ describe("built-in request reader", () => {
     expect(parseRequestOffline("Money back 5 lakh, age 30").options[0].lines[0].plan).toBe("new-money-back-20");
   });
 
+  it("reads a one-time investment with no plan named as a request for options", () => {
+    const r = parseRequestOffline("43 male, one time 5L, returns in 15 years, high return");
+    expect(r.options).toEqual([]);
+    expect(r.client).toMatchObject({ age: 43, gender: "male" });
+    expect(r.suggest).toMatchObject({ category: null, premium: 500000, sumAssured: null, term: 15, ppt: 1, sort: "return" });
+    expect(parseRequestOffline("age 30, 1 lakh lump sum, 10 years").suggest).toMatchObject({ premium: 100000, ppt: 1, term: 10 });
+  });
+
   it("keeps the agent's question", () => {
     expect(parseRequestOffline("Labh or Lakshya, 10 lakh 21 years, age 35. Which gives more at maturity?").question).toBe("Which gives more at maturity?");
   });
@@ -132,5 +140,30 @@ describe("quotation from a request", () => {
     const first = buildQuote(parseRequestOffline("Ramesh 34 male, Jeevan Anand 10 lakh 21 years"));
     const next = buildQuote(parseRequestOffline("add Jeevan Labh 5 lakh 16 years"), first.client);
     expect(next.client).toMatchObject({ name: "Ramesh", age: 34, gender: "male" });
+  });
+  it("shows quotable options, sorted by return when asked, for a one-time investment", () => {
+    const q = buildQuote(parseRequestOffline("43 male, one time 5L, returns in 15 years, high return"));
+    const c = computeQuote(q.client, q.options);
+    expect(c.needed).toEqual([]);
+    expect(c.options.length).toBe(q.options.length);
+    expect(c.options.length).toBeGreaterThanOrEqual(2);
+    for (const o of c.options) {
+      const l = o.lines[0];
+      expect(l.line.ppt).toBe(1);
+      expect(l.line.term).toBe(15);
+      expect(Math.abs(o.singleOutgo - 500000) / 500000).toBeLessThan(0.05);
+    }
+    const irrs = c.options.map((o) => o.irrProjected ?? -1);
+    expect([...irrs].sort((a, b) => b - a)).toEqual(irrs);
+  });
+
+  it("never offers an option that can't be priced as it stands", () => {
+    for (const text of ["40 year old, 5 lakh, 15 years", "35 female, 50000 a year for 20 years, good returns", "Suggest 3 money back plans for a 40 year old, budget 50,000 a year"]) {
+      const q = buildQuote(parseRequestOffline(text));
+      const c = computeQuote(q.client, q.options);
+      expect(q.options.length).toBeGreaterThan(0);
+      expect(c.options.length).toBe(q.options.length);
+      expect(c.needed).toEqual([]);
+    }
   });
 });

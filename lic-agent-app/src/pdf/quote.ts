@@ -504,13 +504,14 @@ function planCard(doc: Doc, q: QuoteDoc, l: LineResult) {
     plan.category === "protection" ? [["On survival to the end", "Nothing: pure life cover"]]
     : b.healthCover ? [["On diagnosis of a covered illness", "Lump sum and income, per the plan"]]
     : [
-        ...(l.maturityGuaranteed || l.maturityProjected ? [["Maturity, guaranteed", doc.money(l.maturityGuaranteed)], ["Maturity, expected", doc.money(l.maturityProjected)]] as [string, string][] : []),
+        ...(l.maturityGuaranteed ? [["Maturity, guaranteed", doc.money(l.maturityGuaranteed)]] as [string, string][] : []),
+        ...(l.maturityProjected ? [["Maturity, expected", doc.money(l.maturityProjected)]] as [string, string][] : []),
         ...(l.totalPayout > l.maturityGuaranteed ? [["All payouts, guaranteed", doc.money(l.totalPayout)], ["All payouts, expected", doc.money(l.totalPayoutProjected)]] as [string, string][] : []),
       ];
   const kv: [string, string][] = [
     ["Life assured", doc.t(`${l.insuredName}, age ${l.insuredAge}`)],
     ...(optLabel ? [["Plan option", doc.t(optLabel)]] as [string, string][] : []),
-    [amountLabel(plan), doc.money(l.line.amount || l.sumAssured)],
+    [plan.inputKind === "annualPremium" && l.line.ppt === 1 ? "Single premium" : amountLabel(plan), doc.money(l.line.amount || l.sumAssured)],
     ...(plan.inputKind !== "sumAssured" && l.sumAssured ? [["Sum assured", doc.money(l.sumAssured)]] as [string, string][] : []),
     ["Policy term", `${l.line.term} years`],
     ["Premium paying term", l.line.ppt === 1 ? "Single premium" : `${l.line.ppt} years`],

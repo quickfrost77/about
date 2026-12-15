@@ -9,7 +9,7 @@ PlanMitra makes the LIC quotation an agent asks for, and nothing more. It is a q
    - mode and plan option.
 2. **Only what's missing is asked.** If the premium can't be worked out, the app asks for exactly that: the client's age, or the child's age for a child plan. It asks for gender or tobacco use only when they change that plan's premium. A term or paying term not in the request is filled with a valid value and marked "assumed" for the agent to change.
 3. **Combine or compare.** Plans in one request go into one quotation. "Compare" or "vs" puts each plan in its own option, side by side. "Add to this quotation" adds plans to the current one.
-4. **Suggestions only when asked.** If the agent asks ("suggest 3 money back plans, 50,000 a year, age 40"), the app quotes plans from that category at that budget. Otherwise it never adds a plan.
+4. **No plan named: the plans that fit.** "43 male, one time 5L, returns in 15 years, high return" lists the plans that can be quoted exactly on those details: here the single-premium plans with a 15-year term, sorted by expected return because high return was asked for. A category can be named too ("suggest 3 money back plans, 50,000 a year, age 40"). Every option shown can be priced as it stands; if fewer plans fit than asked, the app says so. When plans are named, it never adds one.
 5. **Questions only when asked.** A question in the request ("what will she get at maturity?") is answered from the quotation's own figures, with AI connected.
 6. **Quotation out.** The A4 PDF has:
    - a summary of what was quoted;

@@ -31,7 +31,7 @@ export const REQUEST_SCHEMA = obj({
       },
     }),
   },
-  suggest: { anyOf: [obj({ category: oneOf(CATEGORIES), premium: num, sumAssured: num, term: num, ppt: num, mode: oneOf(MODES), count: num, child }), { type: "null" }] },
+  suggest: { anyOf: [obj({ category: oneOf(CATEGORIES), premium: num, sumAssured: num, term: num, ppt: num, mode: oneOf(MODES), count: num, child, sort: oneOf(["return"]) }), { type: "null" }] },
   question: str,
 });
 
@@ -49,10 +49,13 @@ export function requestPrompt(text: string, today: string, current: CurrentQuote
 Rules:
 - options: the policies to quote. Plans quoted together (with "and", "+", "plus", "along with") go in ONE option. When the agent wants to compare alternatives ("compare", "or", "vs", "which is better"), put each alternative in its own option. Details said once for a comparison ("compare Labh and Lakshya, 10 lakh 21 years") apply to each alternative.
 - plan: the id from the plan list below. Old plan numbers: 914→new-endowment, 915→new-jeevan-anand, 917→single-premium-endowment, 920→new-money-back-20, 921→new-money-back-25, 932→children-money-back, 933→jeevan-lakshya, 934→jeevan-tarun, 936→jeevan-labh, 945→jeevan-umang, 948→bima-shree. If the plan isn't in the list, write its name as the agent said it.
-- Never add a plan the agent didn't name. Use suggest only when the agent asks for plans without naming them ("suggest a child plan", "which pension plan for 10 lakh", "term plan options"): give the category and the details they gave; leave options empty unless they also named plans.
+- Never add a plan the agent didn't name. When the agent names no plan, they want options: use suggest with the details they gave ("suggest a child plan", "which pension plan for 10 lakh", "43 male, one time 5L, returns in 15 years") and leave options empty. When they name plans, use options and leave suggest null.
+- suggest.category: only if the agent named a kind of plan (term plan → protection, child plan → child, pension → pension, money back → moneyback, ULIP/market → market, endowment/guaranteed savings → savings, lifelong income → lifelong, cancer/health → health). "Returns", "investment" or "maturity" alone name no kind: category null, and the app looks across all savings-type plans.
+- suggest.sort: "return" when the agent asks for high, maximum or best returns; otherwise null.
+- One-time payment: "one time", "lump sum", "single premium", "pay once" mean ppt 1, and the amount said with it is the premium paid once (premium = that amount), not a sum assured.
 - Money in rupees as plain numbers: "10 lakh"/"10L" = 1000000, "1 cr" = 10000000, "50k" = 50000.
-- sumAssured: the sum assured (or purchase price / premium amount for plans whose amount is not a sum assured, as the list says). premium: what the client wants to pay PER YEAR when they give a premium instead of a sum assured ("5000 a month" = 60000, and mode monthly).
-- term and ppt in years. "21/15" means term 21, premium paying term 15. "Single premium" = ppt 1. "Till age 60" = term 60 minus the life assured's age.
+- sumAssured: the sum assured (or purchase price / premium amount for plans whose amount is not a sum assured, as the list says). premium: what the client wants to pay PER YEAR when they give a premium instead of a sum assured ("5000 a month" = 60000, and mode monthly), or the one-time amount for a single premium. An amount the client will pay or invest ("budget", "invest", "one time 5L") is a premium; an amount of cover is a sum assured.
+- term and ppt in years. "21/15" means term 21, premium paying term 15. "Single premium" = ppt 1. "Till age 60" = term 60 minus the life assured's age. "Returns in 15 years" or "maturity after 15 years" = term 15.
 - mode only if said. option only if the agent named a plan option (e.g. "option C").
 - child: for plans on a child's life, the child's name, age and gender if given.
 - client: the person the quotation is for (the proposer / life assured). Only what was said: null for anything not stated. Never guess ages, gender or amounts.
@@ -118,6 +121,7 @@ export function cleanRequest(raw: unknown): QuoteRequest {
           mode: asMode(s.mode),
           count: clampNum(s.count, 1, 5),
           child: asChild(s.child),
+          sort: s.sort === "return" ? "return" : null,
         }
       : null,
     question: asStr(r.question) ? String(r.question).trim().slice(0, 300) : null,
