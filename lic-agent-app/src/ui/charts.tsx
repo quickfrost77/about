@@ -31,7 +31,8 @@ function trimRows(rows: YearRow[], maxYears = 45): YearRow[] {
 }
 
 /** Premiums below the line, payouts above (guaranteed solid, bonus lighter). */
-export function CashflowChart({ rows, height = 240 }: { rows: YearRow[]; height?: number }) {
+/** ml: whether market-linked plans are in it; their lower bar is the fund at 4% and the upper the extra at 8%. */
+export function CashflowChart({ rows, height = 240, ml = "none" }: { rows: YearRow[]; height?: number; ml?: "none" | "all" | "some" }) {
   const [ref, w] = useWidth<HTMLDivElement>();
   const data = trimRows(rows);
   const padL = 56, padR = 8, padT = 14, padB = 28;
@@ -53,12 +54,13 @@ export function CashflowChart({ rows, height = 240 }: { rows: YearRow[]; height?
         {data.map((r, i) => {
           const x = padL + i * bw + bw * 0.15;
           const bwi = Math.max(1, bw * 0.7);
-          const g = r.payout * scale, p = (r.payoutProjected - r.payout) * scale, prem = r.premium * scale;
+          const base = r.payoutLow ?? r.payout;
+          const g = base * scale, p = (r.payoutProjected - base) * scale, prem = r.premium * scale;
           return (
             <g key={r.year}>
               {prem > 0 && <rect x={x} y={zero} width={bwi} height={prem} fill="var(--muted)" opacity=".55"><title>{`${r.calendarYear}: you pay ${short(r.premium)}`}</title></rect>}
-              {g > 0 && <rect x={x} y={zero - g} width={bwi} height={g} fill="var(--green)"><title>{`${r.calendarYear}: guaranteed ${short(r.payout)}`}</title></rect>}
-              {p > 0 && <rect x={x} y={zero - g - p} width={bwi} height={p} fill="var(--green)" opacity=".4"><title>{`${r.calendarYear}: with bonus ${short(r.payoutProjected)}`}</title></rect>}
+              {g > 0 && <rect x={x} y={zero - g} width={bwi} height={g} fill="var(--green)"><title>{`${r.calendarYear}: ${ml === "all" ? "at 4%" : ml === "some" ? "guaranteed, or at 4%" : "guaranteed"} ${short(base)}`}</title></rect>}
+              {p > 0 && <rect x={x} y={zero - g - p} width={bwi} height={p} fill="var(--green)" opacity=".4"><title>{`${r.calendarYear}: ${ml === "all" ? "at 8%" : ml === "some" ? "with bonus, or at 8%" : "with bonus"} ${short(r.payoutProjected)}`}</title></rect>}
               {i % labelEvery === 0 && <text x={x + bwi / 2} y={height - 8} textAnchor="middle" fontSize="11" fill="var(--muted)">{r.calendarYear}</text>}
             </g>
           );
@@ -66,15 +68,15 @@ export function CashflowChart({ rows, height = 240 }: { rows: YearRow[]; height?
       </svg>
       <div className="legend">
         <span><i style={{ background: "var(--muted)", opacity: 0.55 }} />Premium you pay</span>
-        <span><i style={{ background: "var(--green)" }} />Guaranteed money back</span>
-        <span><i style={{ background: "var(--green)", opacity: 0.4 }} />Expected bonus (not guaranteed)</span>
+        <span><i style={{ background: "var(--green)" }} />{ml === "all" ? "If funds earn 4%" : ml === "some" ? "Guaranteed, or market-linked at 4%" : "Guaranteed money back"}</span>
+        <span><i style={{ background: "var(--green)", opacity: 0.4 }} />{ml === "all" ? "Extra if funds earn 8%" : ml === "some" ? "Bonus, or market-linked at 8%" : "Expected bonus (not guaranteed)"}</span>
       </div>
     </div>
   );
 }
 
 /** Life cover on the client's life, year by year. */
-export function CoverChart({ rows, height = 200 }: { rows: YearRow[]; height?: number }) {
+export function CoverChart({ rows, height = 200, ml = "none" }: { rows: YearRow[]; height?: number; ml?: "none" | "all" | "some" }) {
   const [ref, w] = useWidth<HTMLDivElement>();
   const data = trimRows(rows.filter((r) => r.age <= 100), 60);
   const padL = 56, padR = 8, padT = 12, padB = 28;
@@ -99,8 +101,8 @@ export function CoverChart({ rows, height = 200 }: { rows: YearRow[]; height?: n
         {data.map((r, i) => (i % labelEvery === 0 ? <text key={r.year} x={x(i) + 2} y={height - 8} fontSize="11" fill="var(--muted)">{`${r.calendarYear} · ${r.age}`}</text> : null))}
       </svg>
       <div className="legend">
-        <span><i style={{ background: "var(--green)", opacity: 0.85 }} />Guaranteed life cover</span>
-        <span><i style={{ background: "var(--green)", opacity: 0.25 }} />With bonus accrued</span>
+        <span><i style={{ background: "var(--green)", opacity: 0.85 }} />{ml === "all" ? "Sum assured" : "Guaranteed life cover"}</span>
+        <span><i style={{ background: "var(--green)", opacity: 0.25 }} />{ml === "all" ? "Fund value at 8%, when higher" : ml === "some" ? "With bonus, or fund at 8%" : "With bonus accrued"}</span>
         <span>Axis: year · age</span>
       </div>
     </div>

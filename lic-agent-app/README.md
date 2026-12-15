@@ -9,7 +9,7 @@ PlanMitra makes the LIC quotation an agent asks for, and nothing more. It is a q
    - mode and plan option.
 2. **Only what's missing is asked.** If the premium can't be worked out, the app asks for exactly that: the client's age, or the child's age for a child plan. It asks for gender or tobacco use only when they change that plan's premium. A term or paying term not in the request is filled with a valid value and marked "assumed" for the agent to change.
 3. **Combine or compare.** Plans in one request go into one quotation. "Compare" or "vs" puts each plan in its own option, side by side. "Add to this quotation" adds plans to the current one.
-4. **No plan named: the plans that fit.** "43 male, one time 5L, returns in 15 years, high return" lists the plans that can be quoted exactly on those details: here the single-premium plans with a 15-year term, sorted by expected return because high return was asked for. A category can be named too ("suggest 3 money back plans, 50,000 a year, age 40"). Every option shown can be priced as it stands; if fewer plans fit than asked, the app says so. When plans are named, it never adds one.
+4. **No plan named: the plans that fit.** "43 male, one time 5L, returns in 15 years, high return" lists the plans that can be quoted exactly on those details: here the single-premium plans with a 15-year term, sorted by expected return because high return was asked for (market-linked plans are ranked by their 8% figure, and the note says so). A category can be named too ("suggest 3 money back plans, 50,000 a year, age 40"). Every option shown can be priced as it stands; if fewer plans fit than asked, the app says so. When plans are named, it never adds one.
 5. **Questions only when asked.** A question in the request ("what will she get at maturity?") is answered from the quotation's own figures, with AI connected.
 6. **Quotation out.** The A4 PDF has:
    - a summary of what was quoted;
@@ -21,6 +21,8 @@ PlanMitra makes the LIC quotation an agent asks for, and nothing more. It is a q
    - important information and signature lines.
 
    The app also writes a short WhatsApp message with the figures.
+
+Each option is a result card with four figures: what the client pays, what they get back, the life cover and the return a year. Traditional plans show the amount with bonus and, beside it, what is guaranteed. Market-linked plans are marked "nothing guaranteed" and show a range: the fund value if funds earn 4% a year and if they earn 8%, the two rates IRDAI allows for illustrations, after the plan's charges. The plan inputs open under "Change details", the charts and year-by-year table under "Charts and year by year", and the PDF and WhatsApp buttons sit under the results.
 
 Every field can be edited on screen, including LIC's exact premium from its official quotation, which then replaces the estimate everywhere. Quotations are saved in the browser, and in the artifact's own storage when the app runs as a claude.ai artifact.
 
@@ -37,7 +39,7 @@ The AI never produces a number. It only reads the request into policy lines and,
 
 The built-in reader is `src/ai/offline.ts`. The tests in `src/engine/engine.test.ts` check the engine against brochure sample premiums and benefits, and `src/ai/offline.test.ts` checks the reader and the quotation built from it.
 
-Premiums are **indicative**. Plans marked "approximate" are shown with a note, and the agent should enter LIC's exact premium from LIC's premium calculator before giving the quotation to a client. Expected amounts use LIC's latest declared bonus rates, and final additional bonus is assumed at half of LIC's historical scale. GST on individual life insurance is nil from 22 September 2025.
+Premiums are **indicative**. Plans marked "approximate" are shown with a note, and the agent should enter LIC's exact premium from LIC's premium calculator before giving the quotation to a client. Expected amounts use LIC's latest declared bonus rates, and final additional bonus is assumed at half of LIC's historical scale. Market-linked plans have no expected amount: they are illustrated at 4% and 8% gross fund growth, net of the plan's charges, and nothing is shown as guaranteed. GST on individual life insurance is nil from 22 September 2025.
 
 PlanMitra is an independent tool for agents. It is not an LIC product, is not affiliated with or endorsed by Life Insurance Corporation of India, and its quotations are illustrations, not LIC documents.
 

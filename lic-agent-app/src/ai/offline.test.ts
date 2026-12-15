@@ -157,6 +157,25 @@ describe("quotation from a request", () => {
     expect([...irrs].sort((a, b) => b - a)).toEqual(irrs);
   });
 
+  it("shows market-linked plans at 4% and 8% with nothing guaranteed, and traditional ones with their guarantee", () => {
+    const q = buildQuote(parseRequestOffline("43 male, one time 5L, returns in 15 years, high return"));
+    const c = computeQuote(q.client, q.options);
+    const ml = c.options.find((o) => o.marketLinked);
+    const trad = c.options.find((o) => !o.marketLinked && o.totalPayout > 0);
+    expect(ml).toBeDefined();
+    expect(trad).toBeDefined();
+    // Market-linked: no guarantee, a lower and a higher scenario.
+    expect(ml!.totalPayout).toBe(0);
+    expect(ml!.totalPayoutLow).toBeGreaterThan(0);
+    expect(ml!.totalPayoutLow).toBeLessThan(ml!.totalPayoutProjected);
+    expect(ml!.irrLow!).toBeLessThan(ml!.irrProjected!);
+    expect(ml!.lines[0].maturityLow).toBeLessThan(ml!.lines[0].maturityProjected);
+    // Traditional: the guaranteed return sits under the return with bonus.
+    expect(trad!.irrGuaranteed!).toBeLessThanOrEqual(trad!.irrProjected!);
+    expect(trad!.totalPayoutLow).toBe(trad!.totalPayout);
+    expect(q.notes.join(" ")).toMatch(/8% fund growth/);
+  });
+
   it("never offers an option that can't be priced as it stands", () => {
     for (const text of ["40 year old, 5 lakh, 15 years", "35 female, 50000 a year for 20 years, good returns", "Suggest 3 money back plans for a 40 year old, budget 50,000 a year"]) {
       const q = buildQuote(parseRequestOffline(text));

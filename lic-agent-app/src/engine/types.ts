@@ -89,8 +89,10 @@ export interface YearRow {
   premium: number;
   /** Guaranteed money paid to the client in this year (survival, income, maturity). */
   payout: number;
-  /** Payout including projected (non-guaranteed) bonus or fund growth. */
+  /** Payout including projected (non-guaranteed) bonus or fund growth (market-linked: at 8%). */
   payoutProjected: number;
+  /** Market-linked: payout if funds earn 4% a year. Otherwise the guaranteed payout. */
+  payoutLow?: number;
   /** Guaranteed death benefit if death happens in this year. */
   cover: number;
   /** Death benefit including projected bonus accrued so far. */
@@ -117,9 +119,14 @@ export interface LineResult {
   maturityYear: number;
   maturityGuaranteed: number;
   maturityProjected: number;
+  /** Market-linked (ULIP): nothing is guaranteed; projected = 8% and low = 4% fund growth. */
+  marketLinked: boolean;
+  /** Market-linked: maturity if funds earn 4% a year. Otherwise the guaranteed maturity. */
+  maturityLow: number;
   initialCover: number;
   irrGuaranteed: number | null;
   irrProjected: number | null;
+  irrLow: number | null;
   insuredName: string;
   insuredAge: number;
   warnings: string[];
@@ -141,4 +148,10 @@ export interface OptionResult {
   coverOnChild: boolean;
   rows: YearRow[];
   irrProjected: number | null;
+  /** Any line is market-linked: its money back ranges from the 4% to the 8% fund growth figure. */
+  marketLinked: boolean;
+  /** Money back with market-linked lines at 4% fund growth and the rest guaranteed. */
+  totalPayoutLow: number;
+  irrGuaranteed: number | null;
+  irrLow: number | null;
 }

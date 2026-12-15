@@ -92,25 +92,29 @@ export function QuoteView(p: Props) {
   const mic = useDictation((t) => p.onRequest((req.current ? req.current.replace(/\s*$/, " ") : "") + t));
   const hasQuote = s.options.length > 0;
   const results = new Map(computed.options.map((o) => [o.id, o]));
+  const many = s.options.length > 1;
+  const ready = !!p.doc && computed.needed.length === 0 && computed.options.length > 0;
 
   return (
     <>
-      <div className="band">
-        <div className="wrap grid" style={{ gap: 14 }}>
+      <div className={"band" + (hasQuote ? " compact" : "")}>
+        <div className="wrap grid" style={{ gap: hasQuote ? 10 : 14 }}>
           <div className="spread">
-            <h1>What quotation do you need?</h1>
+            {hasQuote ? <h2 style={{ fontSize: 22 }}>Quotation request</h2> : <h1>What quotation do you need?</h1>}
             <div className="row">
               {hasQuote && <button className="btn small" onClick={p.onClear}><Icon name="plus" />New quotation</button>}
               {!hasQuote && !s.request && <button className="btn small" onClick={p.onSample}>Try a sample</button>}
             </div>
           </div>
-          <p style={{ maxWidth: 760, margin: 0 }}>
-            {mic.available ? "Say or type" : "Type"} the plans, sum assured or premium, term and the client's age, and you get exactly that quotation. No plan in mind? Give the amount, term and age to see the plans that fit.
-          </p>
+          {!hasQuote && (
+            <p style={{ maxWidth: 760, margin: 0 }}>
+              {mic.available ? "Say or type" : "Type"} the plans, sum assured or premium, term and the client's age, and you get exactly that quotation. No plan in mind? Give the amount, term and age to see the plans that fit.
+            </p>
+          )}
           <label>
             <span className="visually-hidden">Quotation request</span>
             <textarea
-              rows={3}
+              rows={hasQuote ? 2 : 3}
               value={s.request + (mic.partial ? " " + mic.partial : "")}
               onChange={(e) => p.onRequest(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && s.request.trim()) p.onMake(false); }}
@@ -138,9 +142,8 @@ export function QuoteView(p: Props) {
               {EXAMPLES.map((x) => <button key={x} className="chip" style={{ background: "rgba(255,255,255,.12)", color: "#fff", borderColor: "rgba(255,255,255,.35)" }} onClick={() => p.onRequest(x)}>{x}</button>)}
             </div>
           )}
-          {s.source && (
-            <div className="small" style={{ background: "rgba(0,0,0,.14)", borderRadius: 12, padding: "10px 14px" }}>
-              <b>{s.source === "ai" ? "Read by Claude" : "Read by the built-in reader"}.</b> Check the details below; change anything that's not what you asked.
+          {s.source && s.notes.length > 0 && (
+            <div className="small" style={{ background: "rgba(0,0,0,.14)", borderRadius: 12, padding: "8px 14px" }}>
               {s.notes.map((n) => <div key={n}>{n}</div>)}
             </div>
           )}
@@ -151,26 +154,30 @@ export function QuoteView(p: Props) {
         <div className="wrap grid" style={{ gap: 18 }}>
           {computed.needed.length > 0 && <NeededPanel needed={computed.needed} client={s.client} options={s.options} settled={computed.settled} planMap={p.planMap} onClient={p.onClient} onLine={p.onLine} />}
 
-          {hasQuote && <ClientCard client={s.client} onClient={p.onClient} />}
+          {hasQuote && <ClientStrip client={s.client} source={s.source} onClient={p.onClient} />}
 
-          {s.options.map((o) => (
-            <OptionCard
-              key={o.id}
-              option={o}
-              result={results.get(o.id) ?? null}
-              many={s.options.length > 1}
-              client={s.client}
-              settled={computed.settled}
-              plans={p.plans}
-              planMap={p.planMap}
-              gstRate={p.doc?.gstRate ?? 0}
-              onLine={p.onLine}
-              onRemoveLine={p.onRemoveLine}
-              onAddPlan={p.onAddPlan}
-              onRename={p.onRenameOption}
-              onRemove={p.onRemoveOption}
-            />
-          ))}
+          {hasQuote && (
+            <div className="results">
+              {s.options.map((o) => (
+                <ResultCard
+                  key={o.id}
+                  option={o}
+                  result={results.get(o.id) ?? null}
+                  many={many}
+                  client={s.client}
+                  settled={computed.settled}
+                  plans={p.plans}
+                  planMap={p.planMap}
+                  gstRate={p.doc?.gstRate ?? 0}
+                  onLine={p.onLine}
+                  onRemoveLine={p.onRemoveLine}
+                  onAddPlan={p.onAddPlan}
+                  onRename={p.onRenameOption}
+                  onRemove={p.onRemoveOption}
+                />
+              ))}
+            </div>
+          )}
 
           {hasQuote && (
             <label className="row small" style={{ gap: 8 }}>
@@ -178,8 +185,6 @@ export function QuoteView(p: Props) {
               <PlanSelect plans={p.plans} onPick={(id) => p.onAddPlan(null, id)} label="Add as a new option…" />
             </label>
           )}
-
-          {computed.options.length > 1 && <CompareTable options={computed.options} />}
 
           {s.question && (
             <div className="card grid" style={{ gap: 8 }}>
@@ -193,9 +198,9 @@ export function QuoteView(p: Props) {
             </div>
           )}
 
-          {p.doc && (computed.needed.length
-            ? <div className="card small muted">The PDF and the WhatsApp message are ready once the details above under "To finish the quotation" are filled in.</div>
-            : <SharePanel doc={p.doc} provider={p.provider} pdfBusy={p.pdfBusy} onPdf={p.onPdf} onSave={p.onSave} onMessage={p.onMessage} toast={p.toast} />)}
+          {hasQuote && (ready
+            ? <ShareBar doc={p.doc!} provider={p.provider} pdfBusy={p.pdfBusy} onPdf={p.onPdf} onSave={p.onSave} onMessage={p.onMessage} toast={p.toast} />
+            : computed.needed.length > 0 && <div className="card small muted">The PDF and the WhatsApp message are ready once the details under "To finish the quotation" are filled in.</div>)}
         </div>
       </section>
     </>
@@ -258,22 +263,20 @@ function NeededPanel({ needed, client, options, settled, planMap, onClient, onLi
   );
 }
 
-function ClientCard({ client, onClient }: { client: Client; onClient: (c: Client) => void }) {
+function ClientStrip({ client, source, onClient }: { client: Client; source: Session["source"]; onClient: (c: Client) => void }) {
   const set = (patch: Partial<Client>) => onClient({ ...client, ...patch });
   return (
-    <div className="card grid" style={{ gap: 10 }}>
-      <h3>Client</h3>
-      <div className="grid g4" style={{ alignItems: "end" }}>
-        <label><span>Name</span><input value={client.name} onChange={(e) => set({ name: e.target.value })} placeholder="For the PDF" /></label>
-        <label><span>Age</span><NumInput value={client.age} min={0} max={99} onChange={(v) => set({ age: v })} /></label>
-        <label><span>Gender</span>
-          <select value={client.gender ?? ""} onChange={(e) => set({ gender: (e.target.value || null) as Gender | null })}><option value="">Not given</option><option value="male">Male</option><option value="female">Female</option></select>
-        </label>
-        <label><span>Tobacco</span>
-          <select value={client.smoker === null ? "" : client.smoker ? "y" : "n"} onChange={(e) => set({ smoker: e.target.value === "" ? null : e.target.value === "y" })}><option value="">Not given</option><option value="n">Non-smoker</option><option value="y">Smoker / tobacco user</option></select>
-        </label>
-        <label><span>Mobile (for WhatsApp)</span><input inputMode="tel" value={client.phone} onChange={(e) => set({ phone: e.target.value })} /></label>
-      </div>
+    <div className="card flat strip" aria-label="Client">
+      <label className="name"><span>Client</span><input value={client.name} onChange={(e) => set({ name: e.target.value })} placeholder="Name, for the PDF" /></label>
+      <label className="short"><span>Age</span><NumInput value={client.age} min={0} max={99} onChange={(v) => set({ age: v })} /></label>
+      <label><span>Gender</span>
+        <select value={client.gender ?? ""} onChange={(e) => set({ gender: (e.target.value || null) as Gender | null })}><option value="">Not given</option><option value="male">Male</option><option value="female">Female</option></select>
+      </label>
+      <label><span>Tobacco</span>
+        <select value={client.smoker === null ? "" : client.smoker ? "y" : "n"} onChange={(e) => set({ smoker: e.target.value === "" ? null : e.target.value === "y" })}><option value="">Not given</option><option value="n">No</option><option value="y">Yes</option></select>
+      </label>
+      <label><span>Mobile</span><input inputMode="tel" value={client.phone} onChange={(e) => set({ phone: e.target.value })} placeholder="For WhatsApp" /></label>
+      {source && <span className="tiny muted" style={{ flexBasis: "100%" }}>{source === "ai" ? "Read by Claude" : "Read by the built-in reader"}: check these details, and change anything that isn't what you asked.</span>}
     </div>
   );
 }
@@ -284,36 +287,144 @@ function amountLabel(p: Plan) {
   return p.inputKind === "sumAssured" ? "Sum assured" : p.inputKind === "annualPremium" ? "Yearly premium" : "Purchase price";
 }
 
-function OptionCard({ option, result, many, client, settled, plans, planMap, gstRate, onLine, onRemoveLine, onAddPlan, onRename, onRemove }: {
+const yearsOf = (rows: { calendarYear: number; payoutProjected: number }[]) => {
+  const paid = rows.filter((r) => r.payoutProjected > 0);
+  if (!paid.length) return "";
+  const a = paid[0].calendarYear, b = paid[paid.length - 1].calendarYear;
+  return a === b ? `in ${a}` : `${a} to ${b}`;
+};
+
+function returnNote(r: OptionResult, planMap: Map<string, Plan>) {
+  const g = r.irrGuaranteed, p = r.irrProjected ?? 0;
+  const mixed = r.lines.some((l) => planMap.get(l.planId)?.category === "protection") ? "on the savings plan, " : "";
+  if (g === null || Math.abs(g - p) <= 0.0005) return `${mixed}guaranteed`;
+  return g < 0
+    ? `${mixed}with bonus · the guaranteed amount alone is less than the premiums`
+    : `${mixed}with bonus · ${pct(g)} guaranteed`;
+}
+
+const payText = (l: LineResult) =>
+  l.line.ppt === 1 ? `${rupees(l.installment)} once` : `${rupees(l.installment)} ${modeLabel(l)}, for ${l.line.ppt} years`;
+
+/** One option as plain figures: what the client pays, gets back, the cover and the return. */
+function ResultCard({ option, result, many, client, settled, plans, planMap, gstRate, onLine, onRemoveLine, onAddPlan, onRename, onRemove }: {
   option: QuoteOption; result: OptionResult | null; many: boolean; client: Client; settled: Map<string, PolicyLine>; plans: Plan[]; planMap: Map<string, Plan>; gstRate: number;
   onLine: (o: string, l: string, patch: Partial<PolicyLine>) => void; onRemoveLine: (o: string, l: string) => void; onAddPlan: (o: string, planId: string) => void;
   onRename: (id: string, name: string) => void; onRemove: (id: string) => void;
 }) {
+  const [editing, setEditing] = useState(false);
+  const [details, setDetails] = useState(false);
   const lineResults = new Map((result?.lines ?? []).map((l) => [l.line.id, l]));
+  const open = editing || !result;
+  const lineList = option.lines.map((stored) => settled.get(stored.id) ?? stored);
+  const cats = [...new Set(lineList.map((l) => planMap.get(l.planId)?.category).filter(Boolean))] as Plan["category"][];
+  const pureCover = !!result && result.totalPayoutProjected === 0;
+  const annuity = !!result && result.lines.every((l) => planMap.get(l.planId)?.benefits.annuity);
+  const firstPension = annuity ? result!.rows.find((r) => r.payout > 0) : undefined;
+  const estimate = !!result && result.lines.some((l) => l.premiumIsEstimate);
+  const assumed = lineList.flatMap((l) => (l.assumed ?? []).filter((f) => f !== "mode").map((f) => ASSUMED_LABEL[f]));
+  const warnings = (result?.lines ?? []).flatMap((l) => l.warnings.filter((w) => !isApproxNote(w)));
+  const single = result && result.lines.length === 1 ? result.lines[0] : null;
+
   return (
-    <div className="card grid" style={{ gap: 14 }}>
-      <div className="spread">
-        <label style={{ flex: "1 1 260px" }}><span className="visually-hidden">Option name</span>
-          <input value={option.name} onChange={(e) => onRename(option.id, e.target.value)} style={{ fontFamily: "var(--head)", fontSize: 22, fontWeight: 700 }} />
-        </label>
-        <div className="row">
-          {result && (
-            <span className="small">{result.annualOutgo > 0 ? <><b style={{ fontSize: 18 }}>{rupees(result.annualOutgo)}</b> a year{result.singleOutgo ? ` + ${rupees(result.singleOutgo)} once` : ""}</> : <><b style={{ fontSize: 18 }}>{rupees(result.singleOutgo)}</b> once</>}{result.initialCover ? ` · cover ${short(result.initialCover)}` : ""}</span>
-          )}
-          {many && <button className="btn small ghost" onClick={() => onRemove(option.id)}><Icon name="trash" />Remove option</button>}
+    <article className={"card result" + (open || details ? " wide" : "")}>
+      <header>
+        <div className="grid" style={{ gap: 4 }}>
+          <span className="tiny" style={{ fontWeight: 700, color: cats.length === 1 ? CATEGORY_INFO[cats[0]].color : "var(--muted)" }}>
+            {cats.map((c) => CATEGORY_INFO[c].label).join(" + ")}
+            {single ? ` · plan ${planMap.get(single.planId)?.planNo}` : ""}
+          </span>
+          <h3>{option.name}</h3>
+          <div className="row" style={{ gap: 6 }}>
+            {result?.marketLinked && <span className="tag warn">Market-linked: nothing guaranteed</span>}
+            {result && !result.marketLinked && result.totalPayout > 0 && <span className="tag">Guaranteed {result.totalPayoutProjected > result.totalPayout ? "+ bonus" : ""}</span>}
+            {pureCover && <span className="tag">Pure life cover</span>}
+            {estimate && <span className="tag warn" title="Estimated from LIC brochure sample rates. Enter LIC's exact premium under Change details to replace it.">Premium is an estimate</span>}
+          </div>
         </div>
+        {many && <button className="btn small ghost" onClick={() => onRemove(option.id)} aria-label={`Remove ${option.name}`}><Icon name="trash" /></button>}
+      </header>
+
+      {result ? (
+        <dl className="facts">
+          <div>
+            <dt>Client pays</dt>
+            <dd>{result.annualOutgo > 0 ? <>{rupees(result.annualOutgo)} <small>a year</small></> : <>{rupees(result.singleOutgo)} <small>once</small></>}</dd>
+            <span className="sub">
+              {single ? (single.line.ppt === 1 ? "single premium" : `${single.line.mode !== "yearly" ? `${modeLabel(single)} ${rupees(single.installment)} · ` : ""}for ${single.line.ppt} years · ${short(result.totalPremium)} in all`)
+                : result.lines.map((l) => `${l.planName}: ${payText(l)}`).join(" · ")}
+              {result.annualOutgo > 0 && result.singleOutgo > 0 ? ` · plus ${rupees(result.singleOutgo)} once` : ""}
+            </span>
+          </div>
+          <div>
+            <dt>{annuity ? "Pension" : "Gets back"}</dt>
+            {annuity && firstPension ? (
+              <><dd>{rupees(firstPension.payout)} <small>a year</small></dd><span className="sub">from {firstPension.calendarYear}, for life</span></>
+            ) : pureCover ? (
+              <><dd>Nothing</dd><span className="sub">on survival: pure life cover</span></>
+            ) : result.marketLinked ? (
+              <><dd>{short(result.totalPayoutLow)} – {short(result.totalPayoutProjected)}</dd><span className="sub">if funds earn 4% to 8% a year, {yearsOf(result.rows)}. Not guaranteed.</span></>
+            ) : result.totalPayoutProjected > result.totalPayout ? (
+              <><dd>{short(result.totalPayoutProjected)}</dd><span className="sub">{short(result.totalPayout)} guaranteed, the rest is bonus at current rates · {yearsOf(result.rows)}</span></>
+            ) : (
+              <><dd>{short(result.totalPayout)}</dd><span className="sub">guaranteed · {yearsOf(result.rows)}</span></>
+            )}
+          </div>
+          <div>
+            <dt>Life cover</dt>
+            <dd>{result.initialCover ? short(result.initialCover) : "–"}</dd>
+            <span className="sub">{result.coverOnChild ? `on ${result.lines[0].insuredName || "the child"}` : "from day one"}</span>
+          </div>
+          <div>
+            <dt>Return a year</dt>
+            {result.irrProjected === null ? (
+              <><dd>–</dd><span className="sub">{pureCover ? "pure cover: no return" : "not worked out"}</span></>
+            ) : result.marketLinked ? (
+              <><dd>{pct(result.irrLow ?? 0)} – {pct(result.irrProjected)}</dd><span className="sub">at 4% to 8% fund growth, after charges</span></>
+            ) : (
+              <><dd>{pct(result.irrProjected)}</dd><span className="sub">{returnNote(result, planMap)}</span></>
+            )}
+          </div>
+        </dl>
+      ) : (
+        <p className="small muted">Fill in the details below to see the figures.</p>
+      )}
+
+      {single && single.line.ppt !== 1 && (
+        <p className="tiny muted">
+          {modePremiums(single, gstRate).filter((m) => m.amount !== null).map((m) => `${m.label} ${rupees(m.amount!)}`).join(" · ")}
+        </p>
+      )}
+      {result?.marketLinked && (
+        <p className="tiny muted">4% and 8% a year are the two rates IRDAI allows for illustrating market-linked plans. Figures are after the plan's charges; actual value depends on fund performance and can be lower or higher.</p>
+      )}
+      {assumed.length > 0 && !open && <p className="tiny muted">Not in your request, so the app chose the {[...new Set(assumed)].join(" and ")}. Change it under Change details.</p>}
+      {warnings.length > 0 && <div className="notice">{warnings.join(" · ")}</div>}
+
+      <div className="row" style={{ gap: 8 }}>
+        {result && <button className="btn small" aria-expanded={editing} onClick={() => setEditing(!editing)}>{editing ? "Done" : "Change details"}</button>}
+        {result && <button className="btn small ghost" aria-expanded={details} onClick={() => setDetails(!details)}>{details ? "Hide year by year" : "Charts and year by year"}</button>}
       </div>
-      <div className="lines">
-        {option.lines.map((stored) => {
-          const l = settled.get(stored.id) ?? stored;
-          const plan = planMap.get(l.planId);
-          if (!plan) return null;
-          return <LineEditor key={l.id} optionId={option.id} line={l} plan={plan} client={client} result={lineResults.get(l.id) ?? null} gstRate={gstRate} onLine={onLine} onRemove={onRemoveLine} />;
-        })}
-      </div>
-      <label className="row small" style={{ gap: 8 }}><span>Add a plan to {many ? "this option" : "this quotation"}</span><PlanSelect plans={plans} onPick={(id) => onAddPlan(option.id, id)} label="Choose a plan…" /></label>
-      {result && <OptionDetails result={result} client={client} />}
-    </div>
+
+      {open && (
+        <div className="grid" style={{ gap: 12 }}>
+          {many && (
+            <label style={{ maxWidth: 360 }}><span className="tiny">Option name</span>
+              <input value={option.name} onChange={(e) => onRename(option.id, e.target.value)} />
+            </label>
+          )}
+          <div className="lines">
+            {lineList.map((l) => {
+              const plan = planMap.get(l.planId);
+              if (!plan) return null;
+              return <LineEditor key={l.id} optionId={option.id} line={l} plan={plan} client={client} result={lineResults.get(l.id) ?? null} gstRate={gstRate} onLine={onLine} onRemove={onRemoveLine} />;
+            })}
+          </div>
+          <label className="row small" style={{ gap: 8 }}><span>Add a plan to {many ? "this option" : "this quotation"}</span><PlanSelect plans={plans} onPick={(id) => onAddPlan(option.id, id)} label="Choose a plan…" /></label>
+        </div>
+      )}
+      {details && result && <OptionDetails result={result} client={client} />}
+    </article>
   );
 }
 
@@ -418,58 +529,46 @@ export function keyYears(rows: { year: number; premium: number; payoutProjected:
 
 function OptionDetails({ result, client }: { result: OptionResult; client: Client }) {
   const years = useMemo(() => keyYears(result.rows), [result.rows]);
+  const ml = result.marketLinked ? "all" : result.lines.some((l) => l.marketLinked) ? "some" : "none";
+  const lowHead = ml === "all" ? "Money back if funds earn 4%" : ml === "some" ? "Money back (guaranteed, or at 4%)" : "Money back (guaranteed)";
+  const highHead = ml === "all" ? "Money back if funds earn 8%" : ml === "some" ? "Money back (expected, or at 8%)" : "Money back (expected)";
   return (
-    <details className="card flat">
-      <summary>Totals, charts and year-by-year</summary>
-      <div className="grid" style={{ gap: 14, marginTop: 10 }}>
-        <div className="figs" style={{ color: "var(--ink)" }}>
+    <div className="card flat" style={{ marginTop: 2 }}>
+      <div className="grid" style={{ gap: 14 }}>
+        <div className="figs" style={{ color: "var(--ink)", borderTop: 0, paddingTop: 0, marginTop: 0 }}>
           <div className="fig"><span>Total premiums</span><b>{short(result.totalPremium)}</b></div>
-          <div className="fig"><span>Guaranteed back</span><b>{short(result.totalPayout)}</b></div>
-          <div className="fig"><span>Expected back (with bonus)</span><b>{short(result.totalPayoutProjected)}</b>{result.irrProjected !== null && <span>about {pct(result.irrProjected)} a year on savings</span>}</div>
+          {ml === "all" ? (
+            <>
+              <div className="fig"><span>Back if funds earn 4%</span><b>{short(result.totalPayoutLow)}</b>{result.irrLow !== null && <span>about {pct(result.irrLow)} a year</span>}</div>
+              <div className="fig"><span>Back if funds earn 8%</span><b>{short(result.totalPayoutProjected)}</b>{result.irrProjected !== null && <span>about {pct(result.irrProjected)} a year</span>}</div>
+            </>
+          ) : (
+            <>
+              <div className="fig"><span>Guaranteed back</span><b>{short(result.totalPayout)}</b></div>
+              <div className="fig"><span>Expected back {ml === "some" ? "(bonus, market-linked at 8%)" : "(with bonus)"}</span><b>{short(result.totalPayoutProjected)}</b>{result.irrProjected !== null && <span>about {pct(result.irrProjected)} a year on savings</span>}</div>
+            </>
+          )}
         </div>
         <div className="grid g2">
-          <div className="grid"><h3>Money in and out, year by year</h3><CashflowChart rows={result.rows} /></div>
-          <div className="grid"><h3>Life cover on {result.coverOnChild ? result.lines[0].insuredName || "the child" : client.name || "the client"}</h3><CoverChart rows={result.rows} /></div>
+          <div className="grid"><h3>Money in and out, year by year</h3><CashflowChart rows={result.rows} ml={ml} /></div>
+          <div className="grid"><h3>Life cover on {result.coverOnChild ? result.lines[0].insuredName || "the child" : client.name || "the client"}</h3><CoverChart rows={result.rows} ml={ml} /></div>
         </div>
         <div className="scroll">
           <table>
-            <thead><tr><th>Year</th><th>Age</th><th>Premium</th><th>Money back (guaranteed)</th><th>Money back (expected)</th><th>Life cover</th></tr></thead>
+            <thead><tr><th>Year</th><th>Age</th><th>Premium</th><th>{lowHead}</th><th>{highHead}</th><th>{ml === "none" ? "Life cover" : "Life cover (at 8%)"}</th></tr></thead>
             <tbody>
               {result.rows.filter((r) => years.includes(r.year)).map((r) => (
-                <tr key={r.year}><td>{r.calendarYear} (yr {r.year})</td><td>{r.age}</td><td>{r.premium ? rupees(r.premium) : "–"}</td><td>{r.payout ? rupees(r.payout) : "–"}</td><td>{r.payoutProjected ? rupees(r.payoutProjected) : "–"}</td><td>{rupees(r.coverProjected)}</td></tr>
+                <tr key={r.year}><td>{r.calendarYear} (yr {r.year})</td><td>{r.age}</td><td>{r.premium ? rupees(r.premium) : "–"}</td><td>{(ml === "none" ? r.payout : r.payoutLow ?? r.payout) ? rupees(ml === "none" ? r.payout : r.payoutLow ?? r.payout) : "–"}</td><td>{r.payoutProjected ? rupees(r.payoutProjected) : "–"}</td><td>{rupees(r.coverProjected)}</td></tr>
               ))}
             </tbody>
           </table>
         </div>
       </div>
-    </details>
-  );
-}
-
-function CompareTable({ options }: { options: OptionResult[] }) {
-  const rows: [string, (o: OptionResult) => string][] = [
-    ["Plans", (o) => o.lines.map((l) => l.planName).join(" + ")],
-    ["Premium", (o) => [o.annualOutgo ? `${rupees(o.annualOutgo)} a year` : "", o.singleOutgo ? `${rupees(o.singleOutgo)} once` : ""].filter(Boolean).join(" + ")],
-    ["Total premiums", (o) => rupees(o.totalPremium)],
-    ["Life cover, year 1", (o) => rupees(o.initialCover)],
-    ["Money back, guaranteed", (o) => rupees(o.totalPayout)],
-    ["Money back, expected", (o) => rupees(o.totalPayoutProjected)],
-    ["Maturity, expected", (o) => { const m = o.lines.reduce((t, l) => t + l.maturityProjected, 0); return m ? rupees(m) : "–"; }],
-  ];
-  return (
-    <div className="card grid">
-      <h3>Side by side</h3>
-      <div className="scroll">
-        <table>
-          <thead><tr><th /> {options.map((o) => <th key={o.id}>{o.name}</th>)}</tr></thead>
-          <tbody>{rows.map(([label, f]) => <tr key={label}><td><b>{label}</b></td>{options.map((o) => <td key={o.id}>{f(o)}</td>)}</tr>)}</tbody>
-        </table>
-      </div>
     </div>
   );
 }
 
-function SharePanel({ doc, provider, pdfBusy, onPdf, onSave, onMessage, toast }: {
+function ShareBar({ doc, provider, pdfBusy, onPdf, onSave, onMessage, toast }: {
   doc: QuoteDoc; provider: Provider; pdfBusy: boolean; onPdf: () => void; onSave: () => void;
   onMessage: (language: string, onText: (t: string) => void) => Promise<string>; toast: (m: string) => void;
 }) {
@@ -479,6 +578,7 @@ function SharePanel({ doc, provider, pdfBusy, onPdf, onSave, onMessage, toast }:
   const [lang, setLang] = useState("English");
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [showMsg, setShowMsg] = useState(false);
   const text = msg ?? base;
   const phone = doc.client.phone.replace(/\D/g, "").replace(/^0/, "");
   const wa = `https://wa.me/${phone.length === 10 ? "91" + phone : phone}?text=${encodeURIComponent(text)}`;
@@ -492,36 +592,37 @@ function SharePanel({ doc, provider, pdfBusy, onPdf, onSave, onMessage, toast }:
       setBusy(false);
     }
   };
-  const estimates = doc.options.some((o) => o.lines.some((l) => l.premiumIsEstimate));
   return (
-    <div className="grid g2" style={{ alignItems: "start" }}>
-      <div className="card grid">
-        <h3>Quotation PDF</h3>
-        <p className="small muted" style={{ margin: 0 }}>
-          {doc.options.length > 1 ? `${doc.options.length} options side by side, then each option` : "Premium in every mode"} with benefits, charts and a year-by-year illustration.
-          {estimates ? " Premiums marked as estimates: enter LIC's exact premium above to print it instead." : ""}
-        </p>
+    <div className="card grid share" style={{ gap: 12 }}>
+      <div className="spread">
+        <div className="grid" style={{ gap: 2 }}>
+          <h3>Send the quotation</h3>
+          <span className="tiny muted">
+            The PDF has {doc.options.length > 1 ? "the options side by side, then each one" : "the premium in every mode"} with benefits, charts and a year-by-year table.
+            {doc.agent.name ? "" : " Add your name and agency code in Settings to print them on it."}
+          </span>
+        </div>
         <div className="row">
           <button className="btn primary" onClick={onPdf} disabled={pdfBusy}>{pdfBusy ? <span className="spin" /> : <Icon name="download" />}Download PDF</button>
-          <button className="btn" onClick={onSave}><Icon name="save" />Save quotation</button>
+          <button className="btn green" aria-expanded={showMsg} onClick={() => setShowMsg(!showMsg)}><Icon name="whatsapp" />WhatsApp</button>
+          <button className="btn" onClick={onSave}><Icon name="save" />Save</button>
         </div>
-        {!doc.agent.name && <p className="tiny muted" style={{ margin: 0 }}>Add your name and agency code in Settings to print them on the PDF.</p>}
       </div>
-      <div className="card grid">
-        <div className="spread"><h3><Icon name="whatsapp" /> WhatsApp message</h3>
+      {showMsg && (
+        <div className="grid" style={{ gap: 10 }}>
           <div className="row">
-            <select aria-label="Message language" style={{ width: 140 }} value={lang} onChange={(e) => setLang(e.target.value)}>{LANGUAGES.map((l) => <option key={l}>{l}</option>)}</select>
-            {provider !== "offline" && <button className="btn small" onClick={write} disabled={busy}>{busy ? <span className="spin" /> : <Icon name="spark" />}Write</button>}
+            <select aria-label="Message language" style={{ width: 150 }} value={lang} onChange={(e) => setLang(e.target.value)}>{LANGUAGES.map((l) => <option key={l}>{l}</option>)}</select>
+            {provider !== "offline" && <button className="btn small" onClick={write} disabled={busy}>{busy ? <span className="spin" /> : <Icon name="spark" />}Write in {lang}</button>}
+            {provider === "offline" && lang !== "English" && <span className="tiny muted">Other languages need AI. Showing English.</span>}
+          </div>
+          <textarea rows={7} value={text} onChange={(e) => setMsg(e.target.value)} aria-label="Message text" />
+          <div className="row">
+            <button className="btn small" onClick={() => navigator.clipboard?.writeText(text).then(() => toast("Message copied"), () => toast("Select the text and copy it"))}><Icon name="copy" />Copy</button>
+            <a className="btn small green" href={wa} target="_blank" rel="noreferrer"><Icon name="whatsapp" />Open WhatsApp</a>
+            {!phone && <span className="tiny muted">Add the client's mobile above to open their chat directly.</span>}
           </div>
         </div>
-        {provider === "offline" && lang !== "English" && <p className="tiny muted" style={{ margin: 0 }}>Other languages need AI. Showing English.</p>}
-        <textarea rows={7} value={text} onChange={(e) => setMsg(e.target.value)} aria-label="Message text" />
-        <div className="row">
-          <button className="btn small" onClick={() => navigator.clipboard?.writeText(text).then(() => toast("Message copied"), () => toast("Select the text and copy it"))}><Icon name="copy" />Copy</button>
-          <a className="btn small green" href={wa} target="_blank" rel="noreferrer"><Icon name="whatsapp" />Open WhatsApp</a>
-        </div>
-        {!phone && <span className="tiny muted">Add the client's mobile above to open their chat directly.</span>}
-      </div>
+      )}
     </div>
   );
 }

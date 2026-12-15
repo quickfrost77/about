@@ -123,9 +123,10 @@ export function illustrate(plan: Plan, line: PolicyLine, who: Insured, s: CalcSe
   const srb = (b.srb?.(line.term, line.ppt, sa) ?? 0) * s.bonusFactor;
   const matPct = maturityPctOf(b, line.term, option);
   const fab = (b.fab?.(line.term, sa) ?? 0) * s.bonusFactor;
-  let maturityG = 0, maturityP = 0;
+  let maturityG = 0, maturityP = 0, maturityL = 0;
   const flowsG: number[] = new Array(horizon + 1).fill(0);
   const flowsP: number[] = new Array(horizon + 1).fill(0);
+  const flowsL: number[] = new Array(horizon + 1).fill(0);
 
   for (let y = 1; y <= horizon; y++) {
     const age = who.age + y - 1;
@@ -134,6 +135,7 @@ export function illustrate(plan: Plan, line: PolicyLine, who: Insured, s: CalcSe
     paid += premium;
     flowsG[y - 1] -= premium;
     flowsP[y - 1] -= premium;
+    flowsL[y - 1] -= premium;
 
     if (inTerm) {
       accGA += (b.ga?.(y, line.term, line.ppt) ?? 0) * k;
@@ -159,11 +161,15 @@ export function illustrate(plan: Plan, line: PolicyLine, who: Insured, s: CalcSe
     }
 
     payoutP = payout;
+    let payoutL = payout;
     if (y === line.term && !b.annuity && !b.noMaturity) {
       if (b.ulip) {
+        // IRDAI's two illustration rates: 4% and 8% a year gross, shown after charges.
         maturityG = 0;
         maturityP = Math.round(fundHigh);
+        maturityL = Math.round(fundLow);
         payoutP += maturityP;
+        payoutL += maturityL;
       } else if (b.maturityReturnsPremium) {
         maturityG = maturityP = Math.round(paid / gst);
         payout += maturityG; payoutP += maturityG;
@@ -194,8 +200,10 @@ export function illustrate(plan: Plan, line: PolicyLine, who: Insured, s: CalcSe
       cover = coverP = (b.coverAfterMaturity.pct / 100) * sa;
     }
 
+    if (!b.ulip) payoutL = payout;
     flowsG[y] += payout;
     flowsP[y] += payoutP;
+    flowsL[y] += payoutL;
     rows.push({
       year: y,
       calendarYear: s.startYear + y - 1,
@@ -203,6 +211,7 @@ export function illustrate(plan: Plan, line: PolicyLine, who: Insured, s: CalcSe
       premium: Math.round(premium),
       payout: Math.round(payout),
       payoutProjected: Math.round(payoutP),
+      payoutLow: Math.round(payoutL),
       cover: Math.round(cover),
       coverProjected: Math.round(coverP),
     });
@@ -233,9 +242,12 @@ export function illustrate(plan: Plan, line: PolicyLine, who: Insured, s: CalcSe
     maturityYear: line.term,
     maturityGuaranteed: maturityG,
     maturityProjected: maturityP,
+    marketLinked: !!b.ulip,
+    maturityLow: b.ulip ? maturityL : maturityG,
     initialCover: rows[0]?.cover ?? 0,
     irrGuaranteed: totalPayout > 0 ? irr(flowsG) : null,
     irrProjected: totalPayoutProjected > 0 ? irr(flowsP) : null,
+    irrLow: b.ulip ? (maturityL > 0 ? irr(flowsL) : null) : totalPayout > 0 ? irr(flowsG) : null,
     insuredName: who.name,
     insuredAge: who.age,
     warnings,
@@ -250,27 +262,35 @@ export function combine(id: string, name: string, lines: LineResult[], plans: Ma
   const baseAge = coverOnChild ? lines[0].insuredAge : age;
   const rows: YearRow[] = [];
   for (let y = 1; y <= horizon; y++) {
-    const r: YearRow = { year: y, calendarYear: s.startYear + y - 1, age: baseAge + y - 1, premium: 0, payout: 0, payoutProjected: 0, cover: 0, coverProjected: 0 };
+    const r: YearRow = { year: y, calendarYear: s.startYear + y - 1, age: baseAge + y - 1, premium: 0, payout: 0, payoutProjected: 0, payoutLow: 0, cover: 0, coverProjected: 0 };
     for (const l of lines) {
       const x = l.rows[y - 1];
       if (!x) continue;
       r.premium += x.premium;
       r.payout += x.payout;
       r.payoutProjected += x.payoutProjected;
+      r.payoutLow = (r.payoutLow ?? 0) + (x.payoutLow ?? x.payout);
       if (!l.line.child || coverOnChild) { r.cover += x.cover; r.coverProjected += x.coverProjected; }
     }
     rows.push(r);
   }
   // Return on the savings part only: term and health premiums buy cover, not returns.
   const flows = new Array(horizon + 1).fill(0);
+  const flowsG = new Array(horizon + 1).fill(0);
+  const flowsL = new Array(horizon + 1).fill(0);
   for (const l of lines) {
     const cat = plans.get(l.planId)?.category;
     if (cat === "protection" || cat === "health") continue;
-    l.rows.forEach((x, i) => { flows[i] -= x.premium; flows[i + 1] += x.payoutProjected; });
+    l.rows.forEach((x, i) => {
+      flows[i] -= x.premium; flows[i + 1] += x.payoutProjected;
+      flowsG[i] -= x.premium; flowsG[i + 1] += x.payout;
+      flowsL[i] -= x.premium; flowsL[i + 1] += x.payoutLow ?? x.payout;
+    });
   }
   const totalPremium = rows.reduce((t, r) => t + r.premium, 0);
   const totalPayout = rows.reduce((t, r) => t + r.payout, 0);
   const totalPayoutProjected = rows.reduce((t, r) => t + r.payoutProjected, 0);
+  const totalPayoutLow = rows.reduce((t, r) => t + (r.payoutLow ?? r.payout), 0);
   return {
     id,
     name,
@@ -284,5 +304,9 @@ export function combine(id: string, name: string, lines: LineResult[], plans: Ma
     coverOnChild,
     rows,
     irrProjected: totalPayoutProjected > 0 ? irr(flows) : null,
+    marketLinked: lines.some((l) => l.marketLinked),
+    totalPayoutLow,
+    irrGuaranteed: totalPayout > 0 ? irr(flowsG) : null,
+    irrLow: totalPayoutLow > 0 ? irr(flowsL) : null,
   };
 }

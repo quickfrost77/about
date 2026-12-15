@@ -165,7 +165,7 @@ function nice(v: number) {
   return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p;
 }
 
-function cashflowChart(doc: Doc, x: number, y: number, w: number, h: number, rows: YearRow[]) {
+function cashflowChart(doc: Doc, x: number, y: number, w: number, h: number, rows: YearRow[], ml: "none" | "all" | "some" = "none") {
   const d = doc.d;
   const data = trimRows(rows);
   const padL = 44, padB = 16;
@@ -181,7 +181,8 @@ function cashflowChart(doc: Doc, x: number, y: number, w: number, h: number, row
   data.forEach((r, i) => {
     const bx = x + padL + i * bw + bw * 0.15, bwi = Math.max(0.8, bw * 0.7);
     if (r.premium) { doc.fill(C.grey); d.rect(bx, zero, bwi, r.premium * scale, "F"); }
-    const g = r.payout * scale, pr = (r.payoutProjected - r.payout) * scale;
+    const base = r.payoutLow ?? r.payout;
+    const g = base * scale, pr = (r.payoutProjected - base) * scale;
     if (g > 0) { doc.fill(C.green); d.rect(bx, zero - g, bwi, g, "F"); }
     if (pr > 0) { doc.fill(C.greenLight); d.rect(bx, zero - g - pr, bwi, pr, "F"); }
   });
@@ -190,10 +191,13 @@ function cashflowChart(doc: Doc, x: number, y: number, w: number, h: number, row
   const every = Math.ceil(data.length / 8);
   doc.font("body", 7.5, C.muted);
   data.forEach((r, i) => { if (i % every === 0) doc.text(String(r.calendarYear), x + padL + i * bw + bw / 2, y + h - 2, { align: "center" }); });
-  legend(doc, x, y + h + 12, [["Premium you pay", C.grey], ["Guaranteed money back", C.green], ["Expected bonus (not guaranteed)", C.greenLight]]);
+  legend(doc, x, y + h + 12,
+    ml === "all" ? [["Premium you pay", C.grey], ["Fund value if funds earn 4%", C.green], ["Extra if funds earn 8%", C.greenLight]]
+    : ml === "some" ? [["Premium you pay", C.grey], ["Guaranteed, or market-linked at 4%", C.green], ["Bonus, or market-linked at 8%", C.greenLight]]
+    : [["Premium you pay", C.grey], ["Guaranteed money back", C.green], ["Expected bonus (not guaranteed)", C.greenLight]]);
 }
 
-function coverChart(doc: Doc, x: number, y: number, w: number, h: number, rows: YearRow[]) {
+function coverChart(doc: Doc, x: number, y: number, w: number, h: number, rows: YearRow[], ml: "none" | "all" | "some" = "none") {
   const d = doc.d;
   const data = trimRows(rows.filter((r) => r.age <= 100), 60);
   const padL = 44, padB = 16;
@@ -219,7 +223,7 @@ function coverChart(doc: Doc, x: number, y: number, w: number, h: number, rows: 
   const every = Math.ceil(data.length / 6);
   doc.font("body", 7.5, C.muted);
   data.forEach((r, i) => { if (i % every === 0) doc.text(`${r.calendarYear} (age ${r.age})`, x + padL + i * bw + 1, y + h - 2); });
-  legend(doc, x, y + h + 12, [["Guaranteed life cover", C.green], ["With bonus accrued", C.greenLight]]);
+  legend(doc, x, y + h + 12, [[ml === "all" ? "Sum assured" : "Guaranteed life cover", C.green], [ml === "all" ? "Fund value at 8%, when higher" : ml === "some" ? "With bonus, or fund at 8%" : "With bonus accrued", C.greenLight]]);
 }
 
 function legend(doc: Doc, x: number, y: number, items: [string, RGB][]) {
@@ -351,7 +355,9 @@ function coverPage(doc: Doc, q: QuoteDoc) {
       o.annualOutgo ? ["Premium a year", doc.money(o.annualOutgo), o.singleOutgo ? doc.t(`plus ${short(o.singleOutgo)} once`) : "in the modes quoted"] : ["Single premium", doc.money(o.singleOutgo), "paid once"],
       [o.coverOnChild ? "Life cover on the child" : "Life cover from day one", doc.short(o.initialCover), ""],
       ["Total premiums", doc.short(o.totalPremium), "over the paying terms"],
-      ["Money back, expected", doc.short(o.totalPayoutProjected), o.totalPayout ? doc.t(`${short(o.totalPayout)} guaranteed`) : ""],
+      o.marketLinked
+        ? ["Fund value at 4% to 8%", doc.t(`${short(o.totalPayoutLow)} – ${short(o.totalPayoutProjected)}`), "not guaranteed"]
+        : ["Money back, expected", doc.short(o.totalPayoutProjected), o.totalPayout ? doc.t(`${short(o.totalPayout)} guaranteed`) : ""],
     ];
     figs.forEach(([l, v, n], i) => {
       const bx = M + i * (boxW + 10);
@@ -400,8 +406,9 @@ function coverPage(doc: Doc, q: QuoteDoc) {
 
 function comparePage(doc: Doc, q: QuoteDoc) {
   doc.page();
-  doc.heading("The options side by side", "Each column is one option as quoted. Expected amounts include bonus at LIC's current rates and are not guaranteed.");
   const os = q.options;
+  const anyMl = os.some((o) => o.marketLinked);
+  doc.heading("The options side by side", `Each column is one option as quoted. Expected amounts include bonus at LIC's current rates and are not guaranteed.${anyMl ? " Market-linked plans show the fund value if funds earn 4% or 8% a year, the two rates IRDAI allows." : ""}`);
   const hasSingle = os.some((o) => o.singleOutgo > 0);
   const row = (label: string, f: (o: OptionResult) => string) => [label, ...os.map((o) => doc.t(f(o)))];
   const body = [
@@ -411,8 +418,8 @@ function comparePage(doc: Doc, q: QuoteDoc) {
     row("Total premiums", (o) => rupees(o.totalPremium)),
     row("Life cover from day one", (o) => rupees(o.initialCover)),
     row("Money back, guaranteed", (o) => (o.totalPayout ? rupees(o.totalPayout) : "–")),
-    row("Money back, expected", (o) => (o.totalPayoutProjected ? rupees(o.totalPayoutProjected) : "–")),
-    row("Expected yearly return on savings", (o) => (o.irrProjected !== null ? pct(o.irrProjected) : "–")),
+    row("Money back, expected", (o) => (!o.totalPayoutProjected ? "–" : o.marketLinked ? `${rupees(o.totalPayoutLow)} at 4%\n${rupees(o.totalPayoutProjected)} at 8%` : rupees(o.totalPayoutProjected))),
+    row("Yearly return on savings", (o) => (o.irrProjected === null ? "–" : o.marketLinked ? `${pct(o.irrLow ?? 0)} at 4%\n${pct(o.irrProjected)} at 8%` : o.irrGuaranteed !== null && Math.abs(o.irrGuaranteed - o.irrProjected) > 0.0005 ? `${pct(o.irrProjected)} with bonus\n${o.irrGuaranteed < 0 ? "guaranteed alone: less than premiums" : `${pct(o.irrGuaranteed)} guaranteed`}` : pct(o.irrProjected))),
   ];
   const colW = (CW - 130) / os.length;
   autoTable(doc.d, {
@@ -436,7 +443,11 @@ function comparePage(doc: Doc, q: QuoteDoc) {
     doc.font("semi", 9, C.ink);
     doc.text(o.name, M, doc.y + 8);
     doc.y += 14;
-    doc.y += hbars(doc, M, doc.y, CW, [
+    doc.y += hbars(doc, M, doc.y, CW, o.marketLinked ? [
+      { label: "Total premiums", value: o.totalPremium, color: C.grey },
+      { label: "If funds earn 4%", value: o.totalPayoutLow, color: C.green },
+      { label: "If funds earn 8%", value: o.totalPayoutProjected, color: C.greenLight },
+    ] : [
       { label: "Total premiums", value: o.totalPremium, color: C.grey },
       { label: "Money back, guaranteed", value: o.totalPayout, color: C.green },
       { label: "Money back, expected", value: o.totalPayoutProjected, color: C.greenLight },
@@ -503,6 +514,11 @@ function planCard(doc: Doc, q: QuoteDoc, l: LineResult) {
   const payouts: [string, string][] =
     plan.category === "protection" ? [["On survival to the end", "Nothing: pure life cover"]]
     : b.healthCover ? [["On diagnosis of a covered illness", "Lump sum and income, per the plan"]]
+    : l.marketLinked ? [
+        ["Guaranteed on maturity", "Nothing: market-linked"],
+        ["Fund value if funds earn 4%", doc.money(l.maturityLow)],
+        ["Fund value if funds earn 8%", doc.money(l.maturityProjected)],
+      ]
     : [
         ...(l.maturityGuaranteed ? [["Maturity, guaranteed", doc.money(l.maturityGuaranteed)]] as [string, string][] : []),
         ...(l.maturityProjected ? [["Maturity, expected", doc.money(l.maturityProjected)]] as [string, string][] : []),
@@ -548,6 +564,7 @@ function planCard(doc: Doc, q: QuoteDoc, l: LineResult) {
 }
 
 function yearTable(doc: Doc, o: OptionResult) {
+  const mlAll = o.marketLinked, mlSome = !mlAll && o.lines.some((l) => l.marketLinked);
   doc.ensure(120);
   doc.font("semi", 11, C.ink);
   doc.text("Year by year", M, doc.y + 4);
@@ -565,23 +582,28 @@ function yearTable(doc: Doc, o: OptionResult) {
   autoTable(doc.d, {
     ...tableTheme(doc),
     startY: doc.y,
-    head: [["Year", "Age", "Premium", "Paid so far", "Money back (guaranteed)", "Money back (expected)", "Received so far (expected)", "Life cover"]],
-    body: shown.map(({ r, paid, got }) => [
-      `${r.calendarYear} (yr ${r.year})`, String(r.age), r.premium ? doc.money(r.premium) : "–", doc.money(paid),
-      r.payout ? doc.money(r.payout) : "–", r.payoutProjected ? doc.money(r.payoutProjected) : "–", doc.money(got), doc.money(r.coverProjected),
-    ]),
+    head: [mlAll
+      ? ["Year", "Age", "Premium", "Paid so far", "Money back if funds earn 4%", "Money back if funds earn 8%", "Received so far (at 8%)", "Life cover (at 8%)"]
+      : ["Year", "Age", "Premium", "Paid so far", mlSome ? "Money back (guaranteed, or at 4%)" : "Money back (guaranteed)", mlSome ? "Money back (expected, or at 8%)" : "Money back (expected)", "Received so far (expected)", "Life cover"]],
+    body: shown.map(({ r, paid, got }) => {
+      const low = mlAll || mlSome ? r.payoutLow ?? r.payout : r.payout;
+      return [
+        `${r.calendarYear} (yr ${r.year})`, String(r.age), r.premium ? doc.money(r.premium) : "–", doc.money(paid),
+        low ? doc.money(low) : "–", r.payoutProjected ? doc.money(r.payoutProjected) : "–", doc.money(got), doc.money(r.coverProjected),
+      ];
+    }),
     styles: { ...tableTheme(doc).styles, fontSize: 7.5, cellPadding: 3.2, halign: "right" },
     columnStyles: { 0: { halign: "left", cellWidth: 66 }, 1: { cellWidth: 28 } },
     didParseCell: (h) => {
       if (h.section === "head") h.cell.styles.halign = h.column.index === 0 ? "left" : "right";
       const x = shown[h.row.index];
-      if (h.section === "body" && x && x.r.payout > 0) h.cell.styles.fillColor = C.mist;
+      if (h.section === "body" && x && (x.r.payout > 0 || (mlAll || mlSome) && x.r.payoutProjected > 0)) h.cell.styles.fillColor = C.mist;
     },
   });
   doc.y = lastY(doc) + 8;
   const skipped = shown.length < all.length;
   doc.para(
-    `${skipped ? "Every year is shown while premiums are paid or payouts change; after that, every fifth year. " : ""}Age is the age of ${o.coverOnChild ? "the child" : o.lines.some((l) => l.line.child) ? "the proposer" : "the life assured"}. Expected amounts use LIC's latest declared bonus rates and are not guaranteed. Highlighted rows are years with money paid out. Life cover includes bonus accrued so far.`,
+    `${skipped ? "Every year is shown while premiums are paid or payouts change; after that, every fifth year. " : ""}Age is the age of ${o.coverOnChild ? "the child" : o.lines.some((l) => l.line.child) ? "the proposer" : "the life assured"}. ${mlAll ? "Market-linked: nothing is guaranteed; the fund value depends on how the funds perform and is shown if funds earn 4% or 8% a year, after charges." : `Expected amounts use LIC's latest declared bonus rates and are not guaranteed.${mlSome ? " Market-linked plans are shown at 4% and 8% a year fund growth, after charges, and are not guaranteed." : ""}`} Highlighted rows are years with money paid out. ${mlAll ? "Life cover is the higher of the sum assured and the fund value at 8%." : "Life cover includes bonus accrued so far."}`,
     M, CW, 8, 1.4, "body", C.muted,
   );
 }
@@ -604,13 +626,13 @@ function optionPages(doc: Doc, q: QuoteDoc, o: OptionResult) {
   doc.ensure(190);
   doc.font("semi", 11, C.ink);
   doc.text("Money in and out, year by year", M, doc.y);
-  cashflowChart(doc, M, doc.y + 10, CW, 140, o.rows);
+  cashflowChart(doc, M, doc.y + 10, CW, 140, o.rows, o.marketLinked ? "all" : o.lines.some((l) => l.marketLinked) ? "some" : "none");
   doc.y += 180;
   if (o.initialCover > 0) {
     doc.ensure(160);
     doc.font("semi", 11, C.ink);
     doc.text(`Life cover on ${o.coverOnChild ? o.lines[0].insuredName || "the child" : q.client.name || "the life assured"}`, M, doc.y);
-    coverChart(doc, M, doc.y + 10, CW, 110, o.rows);
+    coverChart(doc, M, doc.y + 10, CW, 110, o.rows, o.marketLinked ? "all" : o.lines.some((l) => l.marketLinked) ? "some" : "none");
     doc.y += 150;
   }
   yearTable(doc, o);
@@ -624,6 +646,7 @@ function notesPage(doc: Doc, q: QuoteDoc) {
     "This quotation is an illustration prepared by your LIC agent. It is not an LIC document or a contract. The policy document and LIC's sales brochure for each plan are final.",
     "Premiums marked * are estimates calibrated to sample premiums in LIC's sales brochures. The exact premium depends on date of birth, underwriting and rebates, and is confirmed on LIC's official quotation.",
     `Expected (non-guaranteed) amounts assume LIC's latest declared bonus rates continue${q.bonusFactor !== 1 ? ` at ${Math.round(q.bonusFactor * 100)}% of current rates` : ""}. Future bonuses depend on LIC's experience and may be higher or lower.`,
+    ...(q.options.some((o) => o.lines.some((l) => l.marketLinked)) ? ["Market-linked (unit-linked) plans guarantee no maturity amount. As IRDAI requires, their fund value is illustrated at 4% and 8% a year gross fund growth, after the plan's charges. These are not the upper or lower limits of what the client might get back; the actual value depends on how the chosen funds perform, and the investment risk is borne by the policyholder."] : []),
     `GST on individual life insurance premiums: ${q.gstRate ? pct(q.gstRate, 2) : "nil (exempted from 22 September 2025)"}.`,
     "Tax benefits, if any, depend on the tax regime chosen and prevailing tax laws.",
     "Riders, medical requirements and acceptance are subject to LIC's underwriting.",

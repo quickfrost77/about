@@ -293,7 +293,7 @@ export function suggestOptions(sg: SuggestRequest, client: Client, s: CalcSettin
       CHANNEL_RANK[a.sellingChannel] - CHANNEL_RANK[b.sellingChannel] ||
       Number(a.premiumConfidence !== "brochure") - Number(b.premiumConfidence !== "brochure"),
   );
-  const fits: { option: QuoteOption; irr: number | null; note?: string }[] = [];
+  const fits: { option: QuoteOption; irr: number | null; ml: boolean; note?: string }[] = [];
   for (const plan of pool) {
     const gender = plan.insured === "child" ? sg.child?.gender ?? null : client.gender;
     // Plans for one gender only are suggested only when the client is known to be that gender.
@@ -320,14 +320,19 @@ export function suggestOptions(sg: SuggestRequest, client: Client, s: CalcSettin
       if (eligibility(plan, who.age, x.term, x.ppt, x.amount, who.gender).some((w) => !isApproxNote(w))) continue;
       irr = illustrate(plan, x, who, s).irrProjected;
     }
-    fits.push({ option: { id: uid(), name: plan.name, lines: [line] }, irr, note });
+    fits.push({ option: { id: uid(), name: plan.name, lines: [line] }, irr, ml: !!plan.benefits.ulip, note });
   }
   if (sg.sort === "return") fits.sort((a, b) => (b.irr ?? -1) - (a.irr ?? -1));
   const picked = fits.slice(0, count);
   const notes: string[] = [];
   if (!picked.length) notes.push("No plan fits these details. Try another term, amount or category.");
   else if (picked.length < count) notes.push(`Only ${picked.length} plan${picked.length > 1 ? "s" : ""} fit${picked.length > 1 ? "" : "s"} these details.`);
-  if (sg.sort === "return" && picked.length > 1) notes.push("Sorted by expected return, highest first. Expected returns include non-guaranteed bonus or fund growth.");
+  if (sg.sort === "return" && picked.length > 1)
+    notes.push(
+      picked.some((p) => p.ml)
+        ? "Sorted by expected return, highest first: with bonus for traditional plans, at 8% fund growth for market-linked ones. Market-linked plans guarantee nothing; at 4% fund growth they return less."
+        : "Sorted by expected return, highest first. Expected returns include non-guaranteed bonus.",
+    );
   for (const f of picked) if (f.note) notes.push(f.note);
   return { options: picked.map((f) => f.option), notes };
 }
