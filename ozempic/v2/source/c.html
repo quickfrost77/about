@@ -1,0 +1,65 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:PM;src:url(node_modules/@fontsource/permanent-marker/files/permanent-marker-latin-400-normal.woff2) format('woff2')}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden}
+</style></head><body>
+<svg viewBox="0 0 1080 1920" width="1080" height="1920" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <filter id="mk" x="-5%" y="-5%" width="110%" height="110%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="3" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="9" result="d"/>
+    <feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="1" seed="8" result="g"/>
+    <feColorMatrix in="g" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.6 -0.95" result="spk"/>
+    <feComposite in="spk" in2="d" operator="in" result="holes"/>
+    <feComposite in="d" in2="holes" operator="out"/>
+  </filter>
+  <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="2"/><feColorMatrix type="matrix" values="0 0 0 0 0.3  0 0 0 0 0.25  0 0 0 0 0.2  0 0 0 0.35 -0.1"/></filter>
+</defs>
+<rect width="1080" height="1920" fill="#fbfaf5"/>
+
+<!-- title -->
+<g font-family="PM" text-anchor="middle" fill="#161616" filter="url(#mk)">
+  <text x="504" y="372" font-size="72">How does your brain</text>
+  <text x="504" y="462" font-size="72">know when to <tspan fill="#1565e0">STOP?</tspan></text>
+</g>
+<path d="M610,486 C680,470 780,498 860,478" fill="none" stroke="#1565e0" stroke-width="10" stroke-linecap="round" filter="url(#mk)"/>
+
+<!-- one continuous marker line: table, bowl of food, neck, face, head, throat, stomach -->
+<g fill="none" stroke="#161616" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" filter="url(#mk)">
+  <path d="M70,1420 L170,1420
+    C200,1320 390,1320 420,1420
+    C420,1530 170,1530 170,1420
+    L420,1420 L520,1420
+    C580,1420 600,1360 596,1290
+    C592,1230 570,1196 536,1186
+    C500,1176 486,1150 500,1122
+    L548,1104 L494,1078
+    C486,1050 500,1040 482,1030
+    L436,1008
+    C462,970 492,950 494,896
+    C484,750 610,660 740,676
+    C890,696 950,850 916,990
+    C900,1060 866,1110 856,1150
+    C846,1200 860,1260 900,1300
+    C820,1290 740,1310 730,1390
+    C722,1470 820,1470 850,1540
+    C880,1630 770,1700 680,1660
+    C610,1630 620,1540 690,1530
+    C740,1524 760,1570 730,1596"/>
+  <!-- eye, spoon -->
+  <path d="M556,930 q26,-22 52,0"/>
+  <path d="M250,1250 C300,1180 380,1130 452,1118 M452,1118 C480,1096 520,1100 524,1120 C526,1140 486,1146 452,1118" stroke-width="12"/>
+  <!-- brain scribble -->
+  <path d="M620,800 C590,760 640,720 680,750 C700,700 780,710 780,760 C830,750 860,810 820,840 C850,880 800,920 760,896 C740,930 670,926 664,884 C620,890 596,840 620,800 Z M680,750 C700,790 690,820 720,840 M780,760 C760,790 780,820 760,850" stroke-width="10"/>
+</g>
+
+<!-- the only colour: the messenger and its route -->
+<path d="M716,1560 C640,1420 800,1240 800,1120 C800,1040 760,980 736,930" fill="none" stroke="#1565e0" stroke-width="9" stroke-dasharray="4 26" stroke-linecap="round"/>
+<g filter="url(#mk)"><circle cx="716" cy="1590" r="44" fill="#1565e0"/></g>
+<g fill="#fff"><circle cx="702" cy="1582" r="9"/><circle cx="730" cy="1582" r="9"/></g>
+<path d="M702,1604 q14,11 28,0" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+<g fill="#161616" filter="url(#mk)"><ellipse cx="262" cy="1392" rx="16" ry="8" transform="rotate(20 262 1392)"/><ellipse cx="300" cy="1380" rx="16" ry="8" transform="rotate(-30 300 1380)"/><ellipse cx="340" cy="1392" rx="16" ry="8" transform="rotate(40 340 1392)"/></g>
+
+<rect width="1080" height="1920" filter="url(#grain)" opacity="0.5" style="mix-blend-mode:multiply"/>
+</svg>
+<script>document.fonts.ready.then(()=>document.body.dataset.ready=1)</script>
+</body></html>

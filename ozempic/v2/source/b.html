@@ -1,0 +1,106 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:F;src:url(node_modules/@fontsource/fredoka/files/fredoka-latin-700-normal.woff2) format('woff2');font-weight:700}
+@font-face{font-family:F;src:url(node_modules/@fontsource/fredoka/files/fredoka-latin-600-normal.woff2) format('woff2');font-weight:600}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden}
+</style></head><body>
+<svg viewBox="0 0 1080 1920" width="1080" height="1920" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <filter id="wood" x="-5%" y="-5%" width="110%" height="110%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.006 0.22" numOctaves="4" seed="7" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.32  0 0 0 0 0.18  0 0 0 0 0.06  0 0 0 1.5 -0.55" result="g"/>
+    <feComposite in="g" in2="SourceGraphic" operator="in" result="gi"/>
+    <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gi"/></feMerge>
+  </filter>
+  <filter id="woodV" x="-5%" y="-5%" width="110%" height="110%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.25 0.008" numOctaves="4" seed="3" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.25  0 0 0 0 0.12  0 0 0 0 0.04  0 0 0 1.4 -0.5" result="g"/>
+    <feComposite in="g" in2="SourceGraphic" operator="in" result="gi"/>
+    <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gi"/></feMerge>
+  </filter>
+  <filter id="sh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="14" stdDeviation="12" flood-color="#2a1608" flood-opacity="0.35"/></filter>
+  <filter id="shS" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="7" stdDeviation="5" flood-color="#2a1608" flood-opacity="0.4"/></filter>
+  <filter id="paint"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="2" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.5 -0.12" result="g"/><feComposite in="g" in2="SourceGraphic" operator="in" result="gi"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gi"/></feMerge></filter>
+  <radialGradient id="mb" cx="0.36" cy="0.3" r="0.75"><stop offset="0" stop-color="#c9f1ff"/><stop offset="0.25" stop-color="#4fc3f7"/><stop offset="0.7" stop-color="#1687d9"/><stop offset="1" stop-color="#0b4f9c"/></radialGradient>
+  <radialGradient id="ms" cx="0.36" cy="0.3" r="0.8"><stop offset="0" stop-color="#ffffff"/><stop offset="0.3" stop-color="#cfd6de"/><stop offset="0.7" stop-color="#7d8894"/><stop offset="1" stop-color="#3c444e"/></radialGradient>
+  <linearGradient id="brass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9a3"/><stop offset="0.45" stop-color="#f2b632"/><stop offset="1" stop-color="#a86f10"/></linearGradient>
+  <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset="0.5" stop-color="#b9c2cc"/><stop offset="1" stop-color="#7f8a96"/></linearGradient>
+  <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c98b4f"/><stop offset="1" stop-color="#b3773e"/></linearGradient>
+</defs>
+
+<!-- wall + table -->
+<rect width="1080" height="1920" fill="#bfe6da"/>
+<rect y="1650" width="1080" height="270" fill="url(#floor)" filter="url(#wood)"/>
+<rect y="1650" width="1080" height="10" fill="#8a5a2b" opacity="0.5"/>
+<ellipse cx="540" cy="1668" rx="460" ry="26" fill="#2a1608" opacity="0.28"/>
+
+<!-- title (inside the Shorts safe area) -->
+<g font-family="F" font-weight="700" text-anchor="middle" fill="#3b2414">
+  <text x="504" y="356" font-size="74">How does your brain</text>
+  <text x="504" y="444" font-size="74">know when to <tspan fill="#e5483b">STOP?</tspan></text>
+</g>
+
+<!-- backboard -->
+<g filter="url(#sh)"><rect x="120" y="500" width="840" height="1150" rx="34" fill="#f0d2a0" filter="url(#wood)"/></g>
+<rect x="120" y="500" width="840" height="1150" rx="34" fill="none" stroke="#c99a5b" stroke-width="6"/>
+<g fill="#b98a4e"><circle cx="160" cy="540" r="9"/><circle cx="920" cy="540" r="9"/><circle cx="160" cy="1610" r="9"/><circle cx="920" cy="1610" r="9"/></g>
+
+<!-- funnel = tummy -->
+<g filter="url(#shS)">
+  <path d="M190,560 H520 L420,720 H330 Z" fill="#f0705a" filter="url(#paint)"/>
+  <rect x="330" y="712" width="90" height="26" rx="8" fill="#d9573f" filter="url(#paint)"/>
+</g>
+<text x="355" y="650" font-family="F" font-weight="700" font-size="50" fill="#fff5e6" text-anchor="middle">TUMMY</text>
+
+<!-- rails -->
+<g filter="url(#shS)">
+  <g fill="#9a6532" filter="url(#wood)">
+    <path d="M240,800 L880,880 L880,922 L240,842 Z"/>
+    <rect x="866" y="820" width="26" height="90" rx="8"/>
+    <path d="M860,1030 L210,1110 L210,1152 L860,1072 Z"/>
+    <rect x="198" y="1050" width="26" height="90" rx="8"/>
+    <path d="M230,1260 L700,1330 L700,1372 L230,1302 Z"/>
+  </g>
+</g>
+
+<!-- brain + bell -->
+<g filter="url(#shS)">
+  <g fill="#f48fb1" filter="url(#paint)"><circle cx="700" cy="1500" r="78"/><circle cx="780" cy="1460" r="74"/><circle cx="850" cy="1510" r="70"/><circle cx="760" cy="1550" r="72"/><circle cx="660" cy="1550" r="50"/></g>
+  <g fill="none" stroke="#d86a92" stroke-width="9" stroke-linecap="round"><path d="M770,1400 C760,1460 790,1500 770,1610"/><path d="M660,1490 q40,-24 70,10"/><path d="M800,1500 q40,-20 70,14"/><path d="M690,1570 q30,-16 56,10"/></g>
+</g>
+<text x="760" y="1626" font-family="F" font-weight="700" font-size="34" fill="#7a2d4c" text-anchor="middle" opacity="0">BRAIN</text>
+<g filter="url(#shS)">
+  <rect x="604" y="1348" width="12" height="70" rx="6" fill="#6b4420"/>
+  <path d="M560,1420 C560,1350 660,1350 660,1420 Z" fill="url(#brass)"/>
+  <rect x="552" y="1414" width="116" height="16" rx="8" fill="#a86f10"/>
+  <circle cx="610" cy="1352" r="13" fill="url(#brass)"/>
+  <ellipse cx="588" cy="1388" rx="10" ry="18" fill="#fff" opacity="0.5" transform="rotate(20 588 1388)"/>
+</g>
+<g font-family="F" font-weight="700" text-anchor="middle"><rect x="826" y="1350" width="110" height="52" rx="12" fill="#3b2414"/><text x="881" y="1388" font-size="34" fill="#ffe9a3">BRAIN</text></g>
+
+<!-- messenger marble at the start gate -->
+<g filter="url(#shS)"><circle cx="375" cy="775" r="42" fill="url(#mb)"/></g>
+<ellipse cx="360" cy="757" rx="12" ry="8" fill="#fff" opacity="0.8" transform="rotate(-30 360 757)"/>
+<g fill="#0b2545"><circle cx="365" cy="779" r="6.5"/><circle cx="391" cy="779" r="6.5"/></g>
+<path d="M368,793 q10,9 20,0" fill="none" stroke="#0b2545" stroke-width="4.5" stroke-linecap="round"/>
+
+<!-- spoon dropping biryani into the funnel -->
+<g transform="translate(640,590) rotate(-14)" filter="url(#shS)">
+  <rect x="60" y="-12" width="300" height="24" rx="12" fill="url(#steel)"/>
+  <ellipse cx="0" cy="0" rx="84" ry="52" fill="url(#steel)"/>
+  <ellipse cx="0" cy="-4" rx="66" ry="38" fill="#8d97a3"/>
+  <g fill="#f6c443"><ellipse cx="-22" cy="-16" rx="15" ry="8" transform="rotate(20 -22 -16)"/><ellipse cx="10" cy="-22" rx="15" ry="8" transform="rotate(-30 10 -22)"/><ellipse cx="30" cy="-6" rx="15" ry="8" transform="rotate(50 30 -6)"/><ellipse cx="-4" cy="-2" rx="15" ry="8"/></g>
+  <circle cx="-34" cy="2" r="12" fill="#a4572a"/><ellipse cx="20" cy="8" rx="8" ry="5" fill="#4caf50"/>
+</g>
+<g fill="#f6c443" filter="url(#shS)"><ellipse cx="520" cy="548" rx="14" ry="8" transform="rotate(40 520 548)"/><ellipse cx="470" cy="590" rx="14" ry="8" transform="rotate(-20 470 590)"/><ellipse cx="392" cy="604" rx="14" ry="8" transform="rotate(70 392 604)" opacity="0"/></g>
+<circle cx="498" cy="578" r="10" fill="#a4572a"/>
+
+<!-- on the table: the steel copy and its pen -->
+<g filter="url(#shS)"><circle cx="250" cy="1716" r="46" fill="url(#ms)"/></g>
+<ellipse cx="234" cy="1696" rx="13" ry="8" fill="#fff" opacity="0.9" transform="rotate(-30 234 1696)"/>
+<g transform="translate(640,1748) rotate(-6)" filter="url(#shS)">
+  <rect x="-230" y="-30" width="460" height="60" rx="30" fill="#f4f6fa"/><rect x="-230" y="4" width="460" height="26" rx="13" fill="#dfe3ec"/>
+  <rect x="150" y="-34" width="90" height="68" rx="16" fill="#1f6fe5"/><rect x="-60" y="-18" width="120" height="36" rx="12" fill="#9ee6ff"/><rect x="-250" y="-22" width="40" height="44" rx="10" fill="#9aa3b5"/><rect x="100" y="-30" width="22" height="60" fill="#1f6fe5"/>
+</g>
+</svg>
+<script>document.fonts.ready.then(()=>document.body.dataset.ready=1)</script>
+</body></html>
