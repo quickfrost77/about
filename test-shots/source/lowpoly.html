@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:'Inter';font-weight:700;src:url(fonts/inter-700-normal.woff2) format('woff2')}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#1a0f0a}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden;background:#1a0f0a;font-family:'Inter',sans-serif}
+#c{position:absolute;left:0;top:0;width:1080px;height:1920px;display:block;image-rendering:pixelated;image-rendering:crisp-edges}
+.cap{position:absolute;left:60px;width:960px;top:1272px;text-align:center;font:700 50px/1.1 'Inter';color:#fff21a;letter-spacing:.05em;
+  visibility:hidden;white-space:nowrap;
+  text-shadow:-3px -3px 0 #000,3px -3px 0 #000,-3px 3px 0 #000,3px 3px 0 #000,0 -3px 0 #000,0 3px 0 #000,-3px 0 0 #000,3px 0 0 #000,0 4px 0 #000}
+#fade{position:absolute;inset:0;background:#000;opacity:0}
+#flash{position:absolute;inset:0;background:#c0102a;opacity:0;mix-blend-mode:screen}
+</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
+</head>
+<body>
+<div id="root">
+<canvas id="c" width="360" height="640"></canvas>
+<div id="flash"></div>
+<div class="cap" id="cap"></div>
+<div id="fade"></div>
+<script type="module">
+import * as THREE from "three";
+import { ENV } from "./src/env.js";
+
+// Low-poly (PS1) Ep 1, shots 4-5: Duryodhana crushes the goblet; Shakuni's hand on his shoulder.
+// Internal render 360x640 shown 3x nearest-neighbour; vertex snapping + 15-bit dither on every material.
+const RW = 360, RH = 640, DUR = 7.4, A = 3.7, DU0 = 0.6, SK0 = A + 1.45;
+const CAPS = [[0.72, 2.05, 'everything they have'], [2.05, 3.45, 'will be mine'], [SK0 + 0.1, SK0 + 1.2, 'leave it to me'], [SK0 + 1.2, SK0 + 2.1, 'nephew']];
+let seed = 1977;
+const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const lerp = (a, b, k) => a + (b - a) * k;
+const env = (t, key, t0) => { const a = ENV[key], i = (t - t0) * 60; if (i < 0 || i >= a.length - 1) return 0; const k = Math.floor(i), f = i - k; return a[k] * (1 - f) + a[k + 1] * f; };
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: false, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(RW, RH, false);
+const scene = new THREE.Scene();
+const FOG = 0x2e1c14;
+scene.background = new THREE.Color(FOG);
+scene.fog = new THREE.Fog(FOG, 3.5, 11);
+const camera = new THREE.PerspectiveCamera(52, RW / RH, 0.05, 60);
+
+// ------------------------------------------------------------ PS1 shader patch
+const SNX = (RW / 2).toFixed(1), SNY = (RH / 2).toFixed(1);
+function ps1(m) {
+  m.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+      if (gl_Position.w > 0.0) { vec2 sn = vec2(${SNX}, ${SNY});
+        gl_Position.xy = floor(gl_Position.xy / gl_Position.w * sn + 0.5) / sn * gl_Position.w; }`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', `#include <dithering_fragment>
+      { const float BY[16] = float[16](0.,8.,2.,10.,12.,4.,14.,6.,3.,11.,1.,9.,15.,7.,13.,5.);
+        ivec2 q = ivec2(mod(gl_FragCoord.xy, 4.0));
+        float th = (BY[q.x + q.y * 4] + 0.5) / 16.0 - 0.5;
+        gl_FragColor.rgb = clamp(floor(gl_FragColor.rgb * 31.0 + th + 0.5) / 31.0, 0.0, 1.0); }`);
+  };
+  m.customProgramCacheKey = () => 'ps1';
+  return m;
+}
+const lam = (o) => ps1(new THREE.MeshLambertMaterial(Object.assign({ flatShading: true }, o)));
+const basic = (o) => ps1(new THREE.MeshBasicMaterial(o));
+
+// ------------------------------------------------------------ pixel textures
+function tex(w, h, draw) {
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; draw(g, w, h);
+  const t = new THREE.CanvasTexture(cv);
+  t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; t.generateMipmaps = false;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+const rgbOf = (h) => [(h >> 16) & 255, (h >> 8) & 255, h & 255];
+const col = (h, k = 1) => { const [r, g, b] = rgbOf(h); return `rgb(${clamp(r * k, 0, 255) | 0},${clamp(g * k, 0, 255) | 0},${clamp(b * k, 0, 255) | 0})`; };
+const px = (g, x, y, c, w = 1, h = 1) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+const noise = (g, x0, y0, w, h, base, j) => { for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) px(g, x, y, col(base, 1 + (rnd() * 2 - 1) * j)); };
+function uvs(geo, sx, sy) { const a = geo.attributes.uv; for (let i = 0; i < a.count; i++) a.setXY(i, a.getX(i) * sx, a.getY(i) * sy); return geo; }
+
+const T = {};
+T.floor = tex(32, 32, (g) => {                   // polished red sandstone, 2x2 slabs with brass inlay dots
+  noise(g, 0, 0, 32, 32, 0x7a3a2a, .07);
+  noise(g, 0, 0, 16, 16, 0x6a3024, .07); noise(g, 16, 16, 16, 16, 0x6a3024, .07);
+  for (let i = 0; i < 32; i++) { px(g, i, 0, col(0x3a1a12)); px(g, 0, i, col(0x3a1a12)); px(g, i, 16, col(0x3a1a12)); px(g, 16, i, col(0x3a1a12)); }
+  for (const [x, y] of [[0, 0], [16, 0], [0, 16], [16, 16]]) px(g, x, y, col(0xd8a040), 2, 2);
+});
+T.wall = tex(32, 32, (g) => {                    // sandstone blocks
+  noise(g, 0, 0, 32, 32, 0x8c5a3a, .06);
+  for (let y = 0; y < 32; y += 8) for (let x = 0; x < 32; x++) px(g, x, y, col(0x5a3622));
+  for (let y = 0; y < 32; y += 8) for (let x = ((y / 8) & 1) * 8; x < 32; x += 16) for (let j = 0; j < 8; j++) px(g, x, y + j, col(0x5a3622));
+});
+T.frieze = tex(32, 16, (g) => {                  // carved band: gold lotus row on maroon
+  noise(g, 0, 0, 32, 16, 0x5a1420, .05);
+  px(g, 0, 0, col(0xc89238), 32, 2); px(g, 0, 14, col(0xc89238), 32, 2);
+  for (let x = 2; x < 32; x += 8) { px(g, x + 1, 5, col(0xe0b050), 2, 6); px(g, x, 7, col(0xe0b050), 4, 2); px(g, x - 1, 9, col(0xa87028), 6, 1); }
+});
+T.pillar = tex(16, 32, (g) => {                  // fluted sandstone pillar
+  for (let x = 0; x < 16; x++) for (let y = 0; y < 32; y++) px(g, x, y, col((x % 4 === 0) ? 0x6a4028 : 0x9a6a44, .92 + rnd() * .12));
+  for (let x = 0; x < 16; x++) { px(g, x, 0, col(0xc89238), 1, 2); px(g, x, 30, col(0xc89238), 1, 2); }
+});
+T.gold = tex(16, 16, (g) => {
+  noise(g, 0, 0, 16, 16, 0xc8922e, .12);
+  for (let k = 0; k < 14; k++) px(g, rnd() * 16 | 0, rnd() * 16 | 0, col(0xffe08a));
+  for (let k = 0; k < 10; k++) px(g, rnd() * 16 | 0, rnd() * 16 | 0, col(0x7a5014));
+});
+T.goldCarve = tex(32, 32, (g) => {               // throne back: gold with a sun-wheel and border
+  noise(g, 0, 0, 32, 32, 0xb8822a, .1);
+  for (let i = 0; i < 32; i++) { px(g, i, 0, col(0x6a4410), 1, 2); px(g, i, 30, col(0x6a4410), 1, 2); px(g, 0, i, col(0x6a4410), 2, 1); px(g, 30, i, col(0x6a4410), 2, 1); }
+  for (let a = 0; a < 16; a++) { const an = a / 16 * Math.PI * 2; for (let r = 4; r < 12; r++) px(g, 16 + Math.cos(an) * r | 0, 16 + Math.sin(an) * r | 0, col(0xffd870)); }
+  px(g, 13, 13, col(0x9a1020), 6, 6); px(g, 14, 14, col(0xe03040), 2, 2);
+});
+T.velvet = tex(16, 16, (g) => { noise(g, 0, 0, 16, 16, 0x8a1020, .1); for (let k = 0; k < 6; k++) px(g, rnd() * 16 | 0, rnd() * 16 | 0, col(0xd8a040)); });
+T.banner = tex(16, 32, (g) => {
+  noise(g, 0, 0, 16, 32, 0x9a1424, .06);
+  for (let y = 0; y < 32; y++) { px(g, 0, y, col(0xd8a040)); px(g, 15, y, col(0xd8a040)); }
+  px(g, 0, 0, col(0xd8a040), 16, 2); px(g, 6, 8, col(0xf0c860), 4, 4); px(g, 7, 6, col(0xf0c860), 2, 8); px(g, 4, 9, col(0xf0c860), 8, 2);
+  for (let x = 0; x < 16; x += 2) px(g, x, 29, col(0xd8a040), 1, 3);
+});
+T.night = tex(16, 32, (g) => {                   // through the arches: deep blue night with a few stars
+  for (let y = 0; y < 32; y++) for (let x = 0; x < 16; x++) px(g, x, y, col(lerp(0x0c1430, 0x0c1430, 0), .8 + y / 32 * .5));
+  for (let k = 0; k < 8; k++) px(g, rnd() * 16 | 0, rnd() * 20 | 0, col(0xd8e0ff));
+});
+// Duryodhana
+T.skinD = tex(16, 16, (g) => noise(g, 0, 0, 16, 16, 0xb87850, .05));
+T.armour = tex(16, 16, (g) => {                  // gold scale armour over crimson
+  noise(g, 0, 0, 16, 16, 0x7a1018, .06);
+  for (let y = 0; y < 16; y += 4) for (let x = ((y / 4) & 1) * 2; x < 16; x += 4) { px(g, x, y, col(0xd8a040), 3, 2); px(g, x + 1, y + 2, col(0x8a5a18), 1, 1); }
+});
+T.dhoti = tex(16, 16, (g) => { noise(g, 0, 0, 16, 16, 0xe0b040, .06); for (let x = 0; x < 16; x++) { px(g, x, 14, col(0x8a1020), 1, 2); } for (let y = 0; y < 16; y += 4) px(g, 0, y, col(0xb88a28), 16, 1); });
+T.hair = tex(16, 16, (g) => { for (let x = 0; x < 16; x++) for (let y = 0; y < 16; y++) px(g, x, y, col((x + (y >> 2)) % 3 ? 0x1a120e : 0x2e2018, .9 + rnd() * .2)); });
+// Shakuni
+T.skinS = tex(16, 16, (g) => noise(g, 0, 0, 16, 16, 0xa87050, .06));
+T.robe = tex(16, 16, (g) => {                    // dark green robe with small gold diamonds
+  noise(g, 0, 0, 16, 16, 0x1e3a2c, .07);
+  for (let y = 2; y < 16; y += 6) for (let x = 2 + ((y / 6) & 1) * 3; x < 16; x += 6) { px(g, x, y, col(0xc8a040)); px(g, x - 1, y + 1, col(0x8a7030), 3, 1); px(g, x, y + 2, col(0xc8a040)); }
+});
+T.shawl = tex(16, 16, (g) => { noise(g, 0, 0, 16, 16, 0x4a1438, .07); for (let y = 0; y < 16; y++) { px(g, 0, y, col(0xc8a040)); px(g, 15, y, col(0xc8a040)); } });
+T.turban = tex(16, 16, (g) => { for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) px(g, x, y, col(((x + y * 2) % 6) < 2 ? 0x4a0e24 : 0x6a1a34, .92 + rnd() * .1)); });
+T.grey = tex(16, 16, (g) => { for (let x = 0; x < 16; x++) for (let y = 0; y < 16; y++) px(g, x, y, col(x % 3 ? 0xb8b0a8 : 0x8a847c, .9 + rnd() * .15)); });
+T.dice = tex(16, 16, (g) => {
+  noise(g, 0, 0, 16, 16, 0xeadcc0, .03); px(g, 0, 0, col(0x8a7a60), 16, 1); px(g, 0, 0, col(0x8a7a60), 1, 16);
+  for (const [x, y] of [[3, 3], [11, 3], [7, 7], [3, 11], [11, 11]]) px(g, x, y, col(0x1a1010), 2, 2);
+});
+
+T.armour.repeat.set(4, 3); T.robe.repeat.set(3, 3); T.turban.repeat.set(2, 1); T.dhoti.repeat.set(1, 2); T.goldCarve.repeat.set(1, 1); T.shawl.repeat.set(1, 3);
+// ------------------------------------------------------------ helpers
+const box = (parent, w, h, d, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.position.set(x, y, z); m.rotation.set(rx, ry, rz); parent.add(m); return m;
+};
+const frustum = (parent, wt, wb, h, dz, mat, x = 0, y = 0, z = 0, seg = 4) => {
+  const geo = new THREE.CylinderGeometry(wt / Math.SQRT2, wb / Math.SQRT2, h, seg, 1); if (seg === 4) geo.rotateY(Math.PI / 4); geo.scale(1, 1, dz);
+  const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); parent.add(m); return m;
+};
+const cyl = (parent, rt, rb, h, seg, mat, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat); m.position.set(x, y, z); parent.add(m); return m; };
+const group = (parent, x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g); return g; };
+
+// ------------------------------------------------------------ lights
+scene.add(new THREE.HemisphereLight(0xffd2a0, 0x2a1810, 0.62));
+const key = new THREE.DirectionalLight(0xffc08a, 1.05); key.position.set(-3, 5, 6); scene.add(key);
+const fill = new THREE.DirectionalLight(0x8090ff, 0.4); fill.position.set(5, 2, 4); scene.add(fill);
+const rim = new THREE.DirectionalLight(0xff6030, 0.9); rim.position.set(1, 3, -6); scene.add(rim);
+const lampL = new THREE.PointLight(0xffa050, 4, 0, 2); lampL.position.set(-1.1, 1.6, 0.4); scene.add(lampL);
+const lampR = new THREE.PointLight(0xffa050, 3, 0, 2); lampR.position.set(1.15, 1.6, 0.5); scene.add(lampR);
+const lampBack = new THREE.PointLight(0xff8a40, 5, 0, 2); lampBack.position.set(0, 2.2, -2.2); scene.add(lampBack);
+
+// ------------------------------------------------------------ the court
+const M = {
+  floor: lam({ map: T.floor }), wall: lam({ map: T.wall }), frieze: lam({ map: T.frieze }), pillar: lam({ map: T.pillar }),
+  gold: lam({ map: T.gold, color: 0xd8c0a0 }), goldCarve: lam({ map: T.goldCarve }), velvet: lam({ map: T.velvet }), banner: lam({ map: T.banner, side: THREE.DoubleSide }),
+  night: basic({ map: T.night }), dark: lam({ color: 0x24140e }), flame: basic({ color: 0xffd060 }), flame2: basic({ color: 0xff7a20 }),
+  bronze: lam({ color: 0x8a5a28 }),
+};
+{
+  const f = new THREE.Mesh(uvs(new THREE.PlaneGeometry(14, 14, 14, 14), 14 / 1.4, 14 / 1.4), M.floor); f.rotation.x = -Math.PI / 2; scene.add(f);
+  // dais under the throne
+  box(scene, 1.6, 0.12, 1.3, lam({ map: T.floor, color: 0xc0a090 }), 0, 0.06, -0.05);
+  box(scene, 1.64, 0.03, 1.34, M.gold, 0, 0.125, -0.05);
+  // back wall with arches open to the night
+  const w = new THREE.Mesh(uvs(new THREE.PlaneGeometry(14, 5, 14, 5), 14 / 1.2, 5 / 1.2), M.wall); w.position.set(0, 2.5, -3.4); scene.add(w);
+  for (const x of [-2.6, -1.3, 1.3, 2.6]) {
+    const n = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 1.5), M.night); n.position.set(x, 1.75, -3.39); scene.add(n);
+    const arch = frustum(scene, 0.0, 0.7, 0.45, 0.05, M.night, x, 2.72, -3.39); arch.scale.z = 0.02;
+    box(scene, 0.08, 1.9, 0.12, M.gold, x - 0.39, 1.75, -3.36); box(scene, 0.08, 1.9, 0.12, M.gold, x + 0.39, 1.75, -3.36);
+  }
+  const fr = new THREE.Mesh(uvs(new THREE.PlaneGeometry(14, 0.4, 14, 1), 14 / 0.8, 1), M.frieze); fr.position.set(0, 3.25, -3.38); scene.add(fr);
+  // pillars
+  for (const [x, z] of [[-1.55, -1.3], [1.55, -1.3], [-2.2, 0.6], [2.2, 0.6], [-1.9, -2.6], [1.9, -2.6]]) {
+    const p = cyl(scene, 0.16, 0.18, 3.6, 8, M.pillar, x, 1.8, z);
+    cyl(scene, 0.26, 0.26, 0.14, 8, M.gold, x, 0.07, z); cyl(scene, 0.24, 0.17, 0.18, 8, M.gold, x, 3.4, z);
+    box(scene, 0.38, 1.3, 0.01, M.banner, x, 2.4, z + 0.2);
+  }
+  // throne: gold back with sun-wheel, velvet cushion, lion-head armrests
+  const th = group(scene, 0, 0.125, -0.12);
+  box(th, 0.86, 0.42, 0.66, M.gold, 0, 0.21, 0);
+  box(th, 0.74, 0.1, 0.6, M.velvet, 0, 0.47, 0.02);
+  box(th, 0.86, 1.2, 0.12, M.goldCarve, 0, 0.98, -0.3);
+  { const halo = cyl(th, 0.4, 0.4, 0.04, 12, M.goldCarve, 0, 1.62, -0.37); halo.rotation.x = Math.PI / 2; const r2 = cyl(th, 0.44, 0.44, 0.03, 12, M.dark, 0, 1.62, -0.39); r2.rotation.x = Math.PI / 2; }
+  box(th, 0.68, 0.9, 0.04, M.velvet, 0, 0.95, -0.23);
+  for (const s of [-1, 1]) {
+    box(th, 0.1, 0.24, 0.6, M.gold, s * 0.43, 0.62, 0.02);
+    const lion = box(th, 0.14, 0.14, 0.14, M.gold, s * 0.43, 0.78, 0.33);
+    box(th, 0.06, 0.04, 0.03, M.dark, s * 0.43, 0.78, 0.41);
+    box(th, 0.12, 1.4, 0.12, M.gold, s * 0.43, 0.95, -0.3);
+    cyl(th, 0.0, 0.08, 0.16, 4, M.gold, s * 0.43, 1.72, -0.3);
+  }
+}
+// standing oil lamps (diya stands) with flickering flames
+const flames = [];
+function lampStand(x, z, light) {
+  const g = group(scene, x, 0, z);
+  cyl(g, 0.05, 0.14, 0.08, 6, M.bronze, 0, 0.04, 0); cyl(g, 0.025, 0.035, 1.4, 6, M.bronze, 0, 0.74, 0);
+  cyl(g, 0.16, 0.05, 0.07, 8, M.bronze, 0, 1.47, 0);
+  for (let i = 0; i < 5; i++) {
+    const a = i / 5 * Math.PI * 2, f = new THREE.Mesh(new THREE.ConeGeometry(0.025, 0.09, 4), i % 2 ? M.flame : M.flame2);
+    f.position.set(Math.cos(a) * 0.11, 1.55, Math.sin(a) * 0.11); g.add(f); flames.push({ m: f, ph: rnd() * 6.28, base: f.position.y });
+  }
+  light.position.set(x, 1.65, z);
+}
+lampStand(-1.1, 0.35, lampL); lampStand(1.15, 0.5, lampR);
+{ // back brazier
+  const g = group(scene, 0, 0, -2.6);
+  cyl(g, 0.3, 0.12, 0.3, 8, M.bronze, 0, 1.55, 0); cyl(g, 0.05, 0.05, 1.4, 6, M.bronze, 0, 0.7, 0);
+  for (let i = 0; i < 9; i++) { const f = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.22, 4), i % 2 ? M.flame : M.flame2); f.position.set((rnd() - .5) * .4, 1.8, (rnd() - .5) * .3); g.add(f); flames.push({ m: f, ph: rnd() * 6.28, base: 1.8, big: 1 }); }
+}
+// embers drifting up
+const embers = [];
+{
+  const em = basic({ color: 0xffa040 }), eg = new THREE.PlaneGeometry(0.018, 0.018);
+  for (let i = 0; i < 40; i++) { const m = new THREE.Mesh(eg, em); scene.add(m); embers.push({ m, x: (rnd() - .5) * 4, z: -2.8 + rnd() * 3.2, ph: rnd(), sp: 0.15 + rnd() * 0.2, w: rnd() * 6.28 }); }
+}
+
+// ------------------------------------------------------------ faces (geometry features so they can act)
+const M2 = { white: basic({ color: 0xf0e8d8 }), pupil: basic({ color: 0x140a06 }), mouth: basic({ color: 0x3a0a0a }), teeth: basic({ color: 0xe8e0c8 }) };
+function face(head, { w = 0.2, h = 0.24, d = 0.22, skin, browCol, browW = 0.07, browH = 0.018, narrow = 0, yo = 0 }) {
+  const fz = d / 2 + 0.002, F = { lids: [], eyes: [], pupils: [], brows: [] };
+  for (const s of [-1, 1]) {
+    const ex = s * w * 0.24, ey = h * 0.1 + yo;
+    F.eyes.push(box(head, 0.05, 0.026 * (1 - narrow * 0.35), 0.006, M2.white, ex, ey, fz));
+    F.pupils.push(box(head, 0.02, 0.022 * (1 - narrow * 0.35), 0.006, M2.pupil, ex, ey, fz + 0.003));
+    const lid = box(head, 0.056, 0.03, 0.012, skin, ex, ey + 0.028, fz + 0.004); lid.userData = { y0: ey + 0.028, ey }; F.lids.push(lid);
+    const br = box(head, browW, browH, 0.02, browCol, ex, ey + 0.034, fz + 0.006); br.userData = { x0: ex, y0: ey + 0.034, s }; F.brows.push(br);
+  }
+  F.nose = frustum(head, 0.02, 0.05, 0.07, 1.0, skin, 0, h * -0.04 + yo, fz + 0.012);
+  F.nose.rotation.x = -0.35;
+  F.mouth = box(head, 0.07, 0.012, 0.01, M2.mouth, 0, -h * 0.27 + yo, fz);
+  F.teeth = box(head, 0.06, 0.01, 0.006, M2.teeth, 0, -h * 0.25 + yo, fz + 0.004); F.teeth.visible = false;
+  F.mouthY = -h * 0.27 + yo;
+  return F;
+}
+// look: [x,y] in -1..1, lid 0 open..1 closed, open 0..1 jaw, brows: angle (+ angry), raise per side
+function act(F, { look = [0, 0], lid = 0, open = 0, angry = 0, raise = [0, 0], smirk = 0, teeth = 0 }) {
+  F.pupils.forEach((p, i) => { p.position.x = F.eyes[i].position.x + look[0] * 0.012; p.position.y = F.eyes[i].position.y + look[1] * 0.006; });
+  F.lids.forEach((l) => { l.position.y = lerp(l.userData.y0, l.userData.ey, clamp(lid)); });
+  F.brows.forEach((b, i) => {
+    const s = b.userData.s;
+    b.rotation.z = s * angry * 0.55;               // inner ends down = angry
+    b.position.y = b.userData.y0 - angry * 0.008 + raise[i] * 0.022;
+  });
+  F.mouth.scale.y = 1 + open * 3.2; F.mouth.scale.x = 1 - open * 0.25 + smirk * 0.1;
+  F.mouth.position.y = F.mouthY - open * 0.014 + smirk * 0.006;
+  F.mouth.position.x = smirk * 0.012; F.mouth.rotation.z = smirk * 0.14;
+  F.teeth.visible = teeth > 0.5; F.teeth.position.y = F.mouth.position.y;
+}
+
+// simple two-bone IK: shoulder group (child segment hangs along -Y), elbow group at -L1 inside it
+const _q = new THREE.Quaternion(), _p = new THREE.Quaternion(), _s = new THREE.Vector3(), _e = new THREE.Vector3(), _d = new THREE.Vector3(), _n = new THREE.Vector3(), DOWN = V(0, -1, 0);
+function aimWorld(obj, dir) {                    // rotate obj so its local -Y points along dir (world)
+  obj.parent.getWorldQuaternion(_p);
+  _q.setFromUnitVectors(DOWN, dir.clone().normalize());
+  obj.quaternion.copy(_p.invert().multiply(_q));
+}
+function ik2(sh, el, L1, L2, target, pole) {
+  sh.updateWorldMatrix(true, false); sh.getWorldPosition(_s);
+  _d.subVectors(target, _s); const dist = clamp(_d.length(), 0.01, (L1 + L2) * 0.999); _d.normalize();
+  const a = (L1 * L1 + dist * dist - L2 * L2) / (2 * L1 * dist), h = L1 * Math.sqrt(Math.max(0, 1 - a * a));
+  _n.subVectors(pole, _s); _n.addScaledVector(_d, -_n.dot(_d)).normalize();
+  _e.copy(_s).addScaledVector(_d, a * L1).addScaledVector(_n, h);
+  aimWorld(sh, _e.clone().sub(_s)); sh.updateWorldMatrix(true, true);
+  el.quaternion.identity(); el.updateWorldMatrix(true, false);
+  const tgt = target.clone().sub(_e); aimWorld(el, tgt);
+}
+function arm(parent, x, y, z, mats, { L1 = 0.28, L2 = 0.26, w = 0.09 } = {}) {
+  const sh = group(parent, x, y, z);
+  box(sh, w, L1, w, mats.upper, 0, -L1 / 2, 0);
+  const el = group(sh, 0, -L1, 0);
+  box(el, w * 0.92, L2, w * 0.92, mats.fore, 0, -L2 / 2, 0);
+  if (mats.band) box(el, w * 1.05, 0.05, w * 1.05, mats.band, 0, -L2 + 0.04, 0);
+  const hand = group(el, 0, -L2, 0);
+  const palm = box(hand, w * 0.95, 0.09, w * 0.6, mats.skin, 0, -0.045, 0);
+  return { sh, el, hand, palm, L1, L2 };
+}
+
+// ------------------------------------------------------------ Duryodhana (seated on the throne)
+const MD = {
+  skin: lam({ map: T.skinD }), armour: lam({ map: T.armour }), dhoti: lam({ map: T.dhoti }), hair: lam({ map: T.hair }),
+  gold: M.gold, ruby: lam({ color: 0xc01020, emissive: 0x300004 }), brow: basic({ color: 0x140c08 }), pearl: lam({ color: 0xf0e8d8 }),
+};
+const D = group(scene, 0, 0.125, -0.05);
+const dHip = group(D, 0, 0.6, 0);
+for (const s of [-1, 1]) {                       // thighs forward, shins down, feet
+  box(dHip, 0.15, 0.14, 0.46, MD.dhoti, s * 0.1, 0.0, 0.2);
+  box(D, 0.12, 0.5, 0.13, MD.dhoti, s * 0.1, 0.33, 0.44);
+  box(D, 0.11, 0.06, 0.2, MD.skin, s * 0.1, 0.05, 0.5);
+  box(D, 0.13, 0.04, 0.13, MD.gold, s * 0.1, 0.12, 0.44);
+}
+const dTorso = group(dHip, 0, 0.04, 0);
+frustum(dTorso, 0.5, 0.36, 0.52, 0.56, MD.armour, 0, 0.26, 0);
+box(dTorso, 0.4, 0.07, 0.24, MD.gold, 0, 0.03, 0);                       // belt
+box(dTorso, 0.08, 0.08, 0.02, MD.ruby, 0, 0.03, 0.125);
+frustum(dTorso, 0.3, 0.46, 0.08, 0.6, MD.gold, 0, 0.53, 0);               // gorget
+for (let i = 0; i < 5; i++) box(dTorso, 0.035, 0.035, 0.02, i === 2 ? MD.ruby : MD.pearl, (i - 2) * 0.06, 0.47 - Math.abs(i - 2) * 0.02, 0.145);
+for (const s of [-1, 1]) { const p = frustum(dTorso, 0.14, 0.2, 0.1, 1.0, MD.gold, s * 0.28, 0.48, 0); p.rotation.z = -s * 0.35; }
+const dNeck = box(dTorso, 0.1, 0.1, 0.1, MD.skin, 0, 0.6, 0);
+const dHead = group(dTorso, 0, 0.64, 0.01);
+box(dHead, 0.2, 0.24, 0.22, MD.skin, 0, 0.12, 0);
+box(dHead, 0.22, 0.12, 0.2, MD.hair, 0, 0.17, -0.03);                      // hair under crown, falls to the neck
+box(dHead, 0.22, 0.2, 0.06, MD.hair, 0, 0.06, -0.1);
+for (const s of [-1, 1]) { box(dHead, 0.03, 0.06, 0.06, MD.skin, s * 0.105, 0.11, -0.01); box(dHead, 0.03, 0.05, 0.03, MD.gold, s * 0.11, 0.06, -0.01); }
+const crown = group(dHead, 0, 0.24, 0);
+box(crown, 0.23, 0.05, 0.23, MD.gold, 0, 0.0, 0);
+frustum(crown, 0.07, 0.2, 0.15, 1.0, MD.gold, 0, 0.1, 0);
+cyl(crown, 0.0, 0.035, 0.07, 4, MD.gold, 0, 0.21, 0);
+box(crown, 0.05, 0.05, 0.02, MD.ruby, 0, 0.04, 0.118);
+for (const s of [-1, 1]) { const sp = cyl(crown, 0.0, 0.03, 0.09, 4, MD.gold, s * 0.09, 0.07, 0.07); sp.rotation.z = -s * 0.3; }
+const FD = face(dHead, { skin: MD.skin, browCol: MD.brow, browW: 0.08, browH: 0.024, yo: 0.12 });
+// thick moustache, upturned
+for (const s of [-1, 1]) { const m = box(dHead, 0.06, 0.014, 0.02, MD.brow, s * 0.034, 0.088, 0.118); m.rotation.z = -s * 0.18; }
+box(dHead, 0.12, 0.05, 0.2, MD.skin, 0, -0.005, 0.005);                 // square jaw
+const dMat = { upper: MD.skin, fore: MD.skin, band: MD.gold, skin: MD.skin };
+const dR = arm(dTorso, -0.27, 0.46, 0, dMat), dL = arm(dTorso, 0.27, 0.46, 0, dMat);
+for (const a of [dR, dL]) box(a.sh, 0.1, 0.05, 0.1, MD.gold, 0, -0.1, 0);
+// goblet (gold, ruby band) with wine
+const gob = group(scene);
+const cup = group(gob, 0, 0, 0);
+const cupM = frustum(cup, 0.12, 0.06, 0.1, 1.0, MD.gold, 0, 0.05, 0, 8);
+box(cup, 0.1, 0.02, 0.1, MD.ruby, 0, 0.05, 0).scale.set(1.08, 1, 1.08);
+const wine = cyl(cup, 0.05, 0.05, 0.01, 8, basic({ color: 0x5a0614 }), 0, 0.09, 0);
+cyl(gob, 0.012, 0.012, 0.09, 6, MD.gold, 0, -0.045, 0);
+cyl(gob, 0.05, 0.05, 0.015, 8, MD.gold, 0, -0.09, 0);
+// splash
+const drops = [];
+{
+  const dm = [basic({ color: 0x8a0a1c }), basic({ color: 0xc0182c }), basic({ color: 0x5a0614 })];
+  for (let i = 0; i < 46; i++) {
+    const s = 0.008 + rnd() * 0.014, m = new THREE.Mesh(new THREE.BoxGeometry(s, s * (1 + rnd()), s), dm[i % 3]); m.visible = false; scene.add(m);
+    const a = rnd() * Math.PI * 2, up = 0.4 + rnd() * 1.4, out = 0.25 + rnd() * 0.8;
+    drops.push({ m, v: V(Math.cos(a) * out, up, Math.sin(a) * out * 0.7 + 0.25), t0: 2.5 + rnd() * 0.08 });
+  }
+}
+
+// ------------------------------------------------------------ Shakuni (walks in from the dark)
+const MS = {
+  skin: lam({ map: T.skinS }), robe: lam({ map: T.robe }), shawl: lam({ map: T.shawl }), turban: lam({ map: T.turban }),
+  grey: lam({ map: T.grey }), brow: basic({ color: 0x8a847c }), gold: M.gold, ruby: MD.ruby, dice: lam({ map: T.dice }), shoe: lam({ color: 0x3a1a10 }),
+};
+const S = group(scene, 1.3, 0, -1.7);
+const sFeet = [box(S, 0.1, 0.06, 0.2, MS.shoe, -0.08, 0.03, 0.04), box(S, 0.1, 0.06, 0.2, MS.shoe, 0.08, 0.03, 0.04)];
+const sBody = group(S, 0, 0, 0);
+frustum(sBody, 0.32, 0.5, 0.9, 0.7, MS.robe, 0, 0.5, 0);                  // robe skirt
+box(sBody, 0.34, 0.05, 0.24, MS.gold, 0, 0.94, 0);
+const sChest = group(sBody, 0, 0.95, 0);
+sChest.rotation.x = 0.14;                                                   // a scheming stoop
+frustum(sChest, 0.42, 0.32, 0.42, 0.62, MS.robe, 0, 0.21, 0);
+const sh1 = box(sChest, 0.1, 0.5, 0.27, MS.shawl, 0.12, 0.2, 0.02); sh1.rotation.z = 0.5;
+box(sChest, 0.44, 0.08, 0.28, MS.shawl, 0, 0.4, 0);
+box(sChest, 0.08, 0.08, 0.08, MS.skin, 0, 0.46, 0.01);
+const sHead = group(sChest, 0, 0.5, 0.02);
+box(sHead, 0.18, 0.23, 0.2, MS.skin, 0, 0.11, 0);
+for (const s of [-1, 1]) box(sHead, 0.025, 0.05, 0.05, MS.skin, s * 0.095, 0.1, -0.01);
+// turban: wrapped stack + brooch + feather
+const tb = group(sHead, 0, 0.21, -0.01); tb.scale.setScalar(0.84);
+frustum(tb, 0.26, 0.22, 0.1, 1.0, MS.turban, 0, 0.0, 0);
+frustum(tb, 0.22, 0.27, 0.08, 1.0, MS.turban, 0, 0.09, 0, 6);
+frustum(tb, 0.08, 0.2, 0.06, 1.0, MS.turban, 0, 0.16, 0, 6);
+box(tb, 0.05, 0.05, 0.02, MS.ruby, 0, 0.05, 0.13); box(tb, 0.07, 0.07, 0.015, MS.gold, 0, 0.05, 0.125);
+const feather = box(tb, 0.025, 0.18, 0.01, lam({ color: 0xe8e0d0 }), 0.02, 0.17, 0.12); feather.rotation.z = -0.25;
+const FS = face(sHead, { h: 0.23, d: 0.2, skin: MS.skin, browCol: MS.brow, browW: 0.065, browH: 0.018, narrow: 0.5, yo: 0.11 });
+// grey beard (pointed, forward) and drooping moustache
+const beard = frustum(sHead, 0.14, 0.03, 0.2, 0.5, MS.grey, 0, -0.06, 0.07);
+beard.rotation.x = 0.2; beard.rotation.y = 0;
+beard.geometry.rotateX(Math.PI);                                           // narrow end down
+for (const s of [-1, 1]) { const m = box(sHead, 0.06, 0.016, 0.02, MS.grey, s * 0.032, 0.065, 0.105); m.rotation.z = -s * 0.35; }
+FS.mouth.position.z += 0.012;
+const sMat = { upper: MS.robe, fore: MS.robe, band: MS.gold, skin: MS.skin };
+const sR = arm(sChest, -0.22, 0.36, 0, sMat, { L1: 0.27, L2: 0.27, w: 0.085 }), sL = arm(sChest, 0.22, 0.36, 0, sMat, { L1: 0.27, L2: 0.25, w: 0.085 });
+// ring on the hand that lands on the shoulder
+box(sR.hand, 0.03, 0.02, 0.06, MS.gold, -0.02, -0.06, 0);
+const dice = [box(scene, 0.04, 0.04, 0.04, MS.dice), box(scene, 0.04, 0.04, 0.04, MS.dice)];
+
+// ------------------------------------------------------------ camera rig
+const cp = new THREE.Vector3(), ct = new THREE.Vector3();
+const blink = (t, at) => at.reduce((k, b) => Math.max(k, 1 - Math.abs((t - b) / 0.07)), 0);
+const capEl = document.getElementById('cap'), fadeEl = document.getElementById('fade'), flashEl = document.getElementById('flash');
+const tmp = V(0, 0, 0);
+
+function renderAt(t) {
+  const s4 = t < A;
+  // ---- flames, embers
+  for (const f of flames) { const k = 0.8 + 0.35 * Math.sin(t * 17 + f.ph) * Math.sin(t * 7.3 + f.ph * 2); f.m.scale.set(1, k, 1); f.m.position.y = f.base + (k - 1) * 0.04 * (f.big ? 2 : 1); }
+  const fl = 1 + 0.12 * Math.sin(t * 13) * Math.sin(t * 5.7);
+  lampL.intensity = 4 * fl; lampR.intensity = 3 * (2 - fl); lampBack.intensity = 5 * fl;
+  for (const e of embers) {
+    const y = ((t * e.sp + e.ph * 3) % 3);
+    e.m.position.set(e.x + 0.1 * Math.sin(t * 1.3 + e.w), 0.3 + y, e.z); e.m.lookAt(camera.position);
+  }
+
+  // ---- Duryodhana
+  const crushK = smooth(2.45, 2.62, t);            // goblet squeezed shut
+  const vD = env(t, 'du', DU0);
+  const shake = s4 ? 0.006 * Math.sin(t * 40) * smooth(2.3, 2.5, t) * (1 - smooth(2.9, 3.4, t)) : 0;
+  dHip.rotation.x = -0.05 + 0.08 * smooth(1.6, 2.4, t) * (s4 ? 1 : 0.4);   // leans in as the rage builds
+  dHead.rotation.set(0.05 + shake * 4 + (s4 ? -0.05 * smooth(2.7, 3.2, t) : 0), s4 ? -0.12 * (1 - smooth(1.2, 2.0, t)) : 0.18 * smooth(A + 1.1, A + 1.6, t), shake * 3);
+  dTorso.rotation.y = s4 ? 0 : 0.1 * smooth(A + 1.1, A + 1.6, t);
+  const lookGob = s4 ? 1 - smooth(1.8, 2.1, t) : 0;
+  act(FD, {
+    look: s4 ? [lerp(0, -0.6, lookGob), lerp(0, -0.8, lookGob)] : [0.8 * smooth(A + 1.1, A + 1.5, t), 0.3 * smooth(A + 1.1, A + 1.5, t)],
+    lid: 0.25 + blink(t, [0.4, 3.3, 4.6]) * 0.75 - (s4 ? 0.2 * smooth(2.0, 2.4, t) : 0),
+    open: clamp(vD * 0.75), angry: s4 ? lerp(0.6, 1.0, smooth(1.5, 2.4, t)) : 0.55, teeth: s4 && t > 2.4 && t < 3.0 ? 1 : 0,
+  });
+  // right hand holds the goblet up near the chest; crush tightens the fist
+  const gobBase = V(-0.12, 1.36, 0.3);
+  const lift = s4 ? 0.04 * smooth(1.6, 2.4, t) : -0.18;
+  const gobP = gobBase.clone(); gobP.y += lift + shake; gobP.z += s4 ? 0.03 * smooth(1.6, 2.4, t) : -0.05;
+  D.updateMatrixWorld(true);
+  const handT = gobP.clone().add(V(0.0, -0.03, -0.0));
+  if (s4) ik2(dR.sh, dR.el, dR.L1, dR.L2, handT, V(-0.6, 0.7, -0.4));
+  else ik2(dR.sh, dR.el, dR.L1, dR.L2, V(-0.43, 0.98 + 0.01 * Math.sin(t * 1.1), 0.16), V(-1.0, 0.8, -0.6));
+  dR.hand.rotation.set(0, 0, 0); dR.hand.updateWorldMatrix(true, false);
+  dR.palm.scale.set(1 - 0.25 * crushK, 1, 1 + 0.4 * crushK);
+  // left hand on the lion armrest
+  dL.hand.updateWorldMatrix(true, false);
+  ik2(dL.sh, dL.el, dL.L1, dL.L2, V(0.43, 0.98 + 0.01 * Math.sin(t * 1.3), 0.16), V(1.0, 0.8, -0.6));
+  // goblet sits in the fist (upright), then crushes
+  gob.position.copy(gobP).add(V(0, 0.07, 0.0));
+  gob.rotation.set(0.15 * crushK, 0, -0.35 * crushK);
+  cup.scale.set(1 - 0.62 * crushK, 1 - 0.35 * crushK, 1 - 0.45 * crushK);
+  wine.visible = crushK < 0.5;
+  gob.visible = s4 || true;
+  if (!s4) { gob.position.set(-0.3, 0.17, 0.5); gob.rotation.set(0, 0.6, Math.PI / 2); }
+  // splash
+  for (const d of drops) {
+    const lt = t - d.t0;
+    if (!s4 || lt < 0) { d.m.visible = false; continue; }
+    d.m.visible = true;
+    const y = gob.position.y + 0.06 + d.v.y * lt - 4.9 * lt * lt;
+    d.m.position.set(gob.position.x + d.v.x * lt * 0.5, Math.max(0.13, y), gob.position.z + d.v.z * lt * 0.5);
+    d.m.rotation.set(lt * 9, lt * 7, 0);
+  }
+
+  // ---- Shakuni: out of the dark, hand to the shoulder, smirk to camera
+  const w = smooth(A + 0.05, A + 1.1, t);
+  const P0 = V(1.3, 0, -1.7), P1 = V(0.47, 0.125, -0.42);
+  S.position.lerpVectors(P0, P1, s4 ? 0 : w);
+  S.rotation.y = lerp(-0.7, -0.35, w);
+  const walking = !s4 && t < A + 1.1;
+  const ph = (t - A) * Math.PI * 2 * 1.6;
+  const stride = walking ? 1 - smooth(A + 0.85, A + 1.1, t) : 0;
+  sFeet[0].position.z = 0.04 + 0.12 * Math.sin(ph) * stride; sFeet[1].position.z = 0.04 - 0.12 * Math.sin(ph) * stride;
+  sFeet[0].position.y = 0.03 + 0.04 * Math.max(0, Math.cos(ph)) * stride; sFeet[1].position.y = 0.03 + 0.04 * Math.max(0, -Math.cos(ph)) * stride;
+  sBody.position.y = 0.015 * Math.abs(Math.sin(ph)) * stride;
+  sBody.rotation.z = 0.04 * Math.sin(ph) * stride;
+  sChest.rotation.x = 0.14 + 0.06 * smooth(A + 0.9, A + 1.3, t);
+  sChest.rotation.y = 0.12 * smooth(A + 0.9, A + 1.3, t);
+  // head: towards Duryodhana, then turns to the camera on "nephew"
+  const turn = smooth(SK0 + 1.0, SK0 + 1.5, t);
+  sHead.rotation.set(0.1 - 0.12 * turn, lerp(-0.35, 0.55, turn) * (s4 ? 0 : 1), 0.08 * turn);
+  const vS = env(t, 'sk', SK0);
+  act(FS, {
+    look: [lerp(-0.7, 0.2, turn), lerp(-0.3, 0.1, turn)],
+    lid: 0.45 + blink(t, [A + 1.3, SK0 + 0.9]) * 0.55 - 0.1 * turn,
+    open: clamp(vS * 0.7), raise: [0, 0.9 * smooth(SK0 + 1.15, SK0 + 1.4, t)], angry: 0.15, smirk: smooth(SK0 - 0.4, SK0, t),
+  });
+  S.updateMatrixWorld(true); D.updateMatrixWorld(true);
+  // right hand onto Duryodhana's left shoulder
+  const shoulder = new THREE.Vector3(); dL.sh.getWorldPosition(shoulder); shoulder.add(V(0.02, 0.11, -0.03));
+  sR.sh.getWorldPosition(tmp);
+  const rest = tmp.clone().add(V(-0.05, -0.5, 0.1));
+  const reach = smooth(A + 0.8, A + 1.35, t);
+  const pat = 0.012 * Math.max(0, Math.sin((t - A - 1.4) * 5)) * smooth(A + 1.4, A + 1.6, t) * (1 - smooth(A + 2.4, A + 2.6, t));
+  const hT = rest.clone().lerp(shoulder, reach); hT.y -= pat;
+  ik2(sR.sh, sR.el, sR.L1, sR.L2, hT, tmp.clone().add(V(-0.3, 0.1, -0.6)));
+  // left hand rolls two dice at his chest
+  sL.sh.getWorldPosition(tmp);
+  const dicePos = tmp.clone().add(V(-0.03, -0.38, 0.22));
+  ik2(sL.sh, sL.el, sL.L1, sL.L2, dicePos, tmp.clone().add(V(0.5, -0.2, -0.4)));
+  sL.hand.getWorldPosition(tmp);
+  dice.forEach((dc, i) => { dc.position.copy(tmp).add(V((i - 0.5) * 0.05, 0.0 + 0.012 * Math.sin(t * 8 + i * 2), 0.03)); dc.rotation.set(t * 3 + i, t * 2.3 + i * 1.7, t * 1.1); dc.visible = !s4; });
+  S.visible = !s4;
+
+  // ---- camera
+  if (s4) {
+    const k = smooth(0, A, t), kick = Math.exp(-(((t - 2.53) / 0.1) ** 2));
+    cp.set(lerp(-0.02, -0.05, k), lerp(1.52, 1.5, k), lerp(1.2, 0.9, k) - 0.07 * kick);
+    ct.set(lerp(-0.06, -0.07, k), 1.43, 0);
+    cp.x += 0.01 * Math.sin(t * 50) * kick; cp.y += 0.01 * Math.sin(t * 43) * kick;
+  } else {
+    const k = smooth(A, A + 1.4, t), k2 = smooth(SK0 + 0.9, SK0 + 1.8, t);
+    cp.set(lerp(0.55, 0.42, k), lerp(1.42, 1.48, k), lerp(2.25, 1.75, k));
+    ct.set(lerp(0.45, 0.22, k), lerp(1.25, 1.32, k), lerp(-0.6, -0.2, k));
+    cp.lerp(V(0.34, 1.74, 0.78), k2); ct.lerp(V(0.44, 1.66, -0.4), k2);
+  }
+  camera.position.copy(cp); camera.lookAt(ct);
+  camera.updateMatrixWorld();
+  renderer.render(scene, camera);
+
+  // ---- overlays
+  const c = CAPS.find(([a, b]) => t >= a && t < b);
+  capEl.style.visibility = c ? 'visible' : 'hidden'; if (c) capEl.textContent = c[2];
+  fadeEl.style.opacity = String(Math.max(smooth(7.0, 7.4, t), 1 - smooth(0, 0.15, t)));
+  flashEl.style.opacity = String(0.35 * Math.exp(-(((t - 2.53) / 0.06) ** 2)));
+}
+window.DURATION = DUR;
+window.renderAt = renderAt;
+window.ready = document.fonts.ready.then(() => true);
+renderAt(0);
+</script>
+</div>
+</body></html>
