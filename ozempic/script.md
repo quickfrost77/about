@@ -1,7 +1,7 @@
 # Ozempic, explained like you're 5 (9:16 short, about 55 s)
 
 **Style:** flat 2D explainer (Kurzgesagt / TED-Ed-like): flat shapes, bright colour per scene, bold captions with yellow key words. (The earlier 3D storyboard was rejected.)
-**Status:** this is the storyboard for approval. The full video is not rendered yet.
+**Status:** final video rendered: `ozempic-explained-like-youre-5.mp4` (1080×1920, 57.5 s, voice en-IN-PrabhatNeural).
 
 | # | Time | Voice-over | Caption |
 |---|------|-----------|---------|
