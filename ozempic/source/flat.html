@@ -6,7 +6,7 @@
 html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #000; }
 #stage { position: relative; width: 1080px; height: 1920px; }
 svg { position: absolute; inset: 0; }
-#cap { position: absolute; left: 0; right: 0; top: 1330px; text-align: center; font: 900 92px/1 'M'; color: #fff; letter-spacing: -1px;
+#cap { position: absolute; left: 0; right: 0; top: 1330px; text-align: center; font: 900 92px/1 'M', 'DejaVu Sans'; color: #fff; letter-spacing: -1px;
   paint-order: stroke fill; -webkit-text-stroke: 16px #1d1b3a; text-transform: lowercase; }
 #cap b { color: #ffd23f; }
 </style></head>
@@ -47,7 +47,7 @@ function face(mood) {
   const blush = mood === 'sick' ? '' : circ(-68, -728, 18, '#ff8a8a', 'opacity="0.45"') + circ(68, -728, 18, '#ff8a8a', 'opacity="0.45"');
   return eye(-42) + eye(42) + m + blush + brow.map(b => line([[b[0], b[1]], [b[2], b[3]]], C.ink, 9)).join('');
 }
-function person({ x, y, s = 1, mood = 'happy', armL, armR, skin = C.skin, skinD = C.skinD, shirt = C.shirt, shirtD = C.shirtD, coat = false, glasses = false, sickTint = false, torso = '' }) {
+function person({ x, y, s = 1, mood = 'happy', armL, armR, skin = C.skin, skinD = C.skinD, shirt = C.shirt, shirtD = C.shirtD, coat = false, glasses = false, sickTint = false, torso = '', hair = C.hair }) {
   const sk = sickTint ? '#9cb86a' : skin, skD = sickTint ? '#7f9c52' : skinD;
   let o = '';
   // legs
@@ -62,7 +62,7 @@ function person({ x, y, s = 1, mood = 'happy', armL, armR, skin = C.skin, skinD 
   // head
   o += shaded(circ(0, -760, 122, sk), skD, 30);
   o += circ(-120, -752, 24, sk) + circ(120, -752, 24, skD);
-  o += path('M-124,-770 C-130,-900 130,-910 124,-775 C100,-840 40,-830 10,-860 C-20,-825 -90,-840 -124,-770 Z', C.hair);
+  o += path('M-124,-770 C-130,-900 130,-910 124,-775 C100,-840 40,-830 10,-860 C-20,-825 -90,-840 -124,-770 Z', hair);
   if (glasses) o += `<g fill="none" stroke="${C.ink}" stroke-width="8"><circle cx="-42" cy="-765" r="30"/><circle cx="42" cy="-765" r="30"/><path d="M-12,-768 h24"/></g>`;
   o += face(mood);
   const arm = (pts, side) => { const sh = side < 0 ? shirt : shirtD; return line(pts, side < 0 ? sk : skD, 54) + line([pts[0], [pts[0][0] + (pts[1][0] - pts[0][0]) * 0.45, pts[0][1] + (pts[1][1] - pts[0][1]) * 0.45]], coat ? (side < 0 ? '#f6f7fb' : '#dfe2ec') : sh, 66) + circ(pts[2][0], pts[2][1], 34, side < 0 ? sk : skD); };
@@ -140,6 +140,136 @@ SC[11] = () => { // stop it -> the weight can come back
   o += person({ x: 540, y: 2000, s: 1.15, mood: 'shock', armR: [[-120, -580], [-240, -640], [-150, -760]], armL: [[120, -580], [240, -640], [150, -760]] });
   return [o, 'the weight <b>comes back</b>'];
 };
+// ---- extra props ----
+function sparkle(x, y, r, col = '#fff') { return path(`M${x},${y - r} Q${x},${y} ${x + r},${y} Q${x},${y} ${x},${y + r} Q${x},${y} ${x - r},${y} Q${x},${y} ${x},${y - r} Z`, col); }
+function block(x, y, sz, col, colD, colT, ch) {
+  const d = sz * 0.28;
+  return path(`M${x},${y} l${d},${-d} h${sz} l${-d},${d} z`, colT) + path(`M${x + sz},${y} l${d},${-d} v${sz} l${-d},${d} z`, colD) + rr(x, y, sz, sz, 10, col) + txt(x + sz / 2, y + sz * 0.74, ch, sz * 0.7, '#fff');
+}
+function signStick(x, y, w, h, bgc, t, size, fg = '#fff') { return rr(x - 8, y, 16, h * 2.2, 8, '#8d5a2b') + rr(x - w / 2 + 10, y - h + 12, w, h, 22, C.ink, 'opacity="0.2"') + rr(x - w / 2, y - h, w, h, 22, bgc) + txt(x, y - h * 0.28, t, size, fg); }
+function stopwatch(x, y, r, t) {
+  return rr(x - 26, y - r - 70, 52, 50, 12, C.red) + rr(x - 60, y - r - 86, 120, 30, 15, C.red) + circ(x + 12, y + 16, r, C.ink, 'opacity="0.2"') + circ(x, y, r, C.red) + circ(x, y, r * 0.82, '#fff')
+    + path(`M${x},${y} L${x},${y - r * 0.82} A${r * 0.82},${r * 0.82} 0 0,1 ${x + r * 0.71},${y - r * 0.41} Z`, '#ffd6d6') + txt(x, y + r * 0.22, t, r * 0.42, C.ink);
+}
+function turtle(x, y, s = 1) {
+  const o = `<ellipse cx="0" cy="40" rx="120" ry="18" fill="${C.ink}" opacity="0.15"/>` + [[-70, 20], [70, 20]].map(([a, b]) => rr(a - 22, b - 10, 44, 50, 20, '#7bc96f')).join('') + circ(120, -20, 42, '#7bc96f') + circ(136, -30, 9, C.ink) + circ(139, -33, 3, '#fff') + path('M118,-4 q12,8 26,0', 'none', `stroke="${C.ink}" stroke-width="5" stroke-linecap="round"`)
+    + path('M-110,20 C-110,-110 110,-110 110,20 Z', '#2e8b57') + path('M10,20 C10,-90 110,-100 110,20 Z', '#247548') + path('M-60,-10 l30,-40 h50 l30,40 l-30,30 h-50z', '#3fae6e');
+  return g(o, `translate(${x},${y}) scale(${s})`);
+}
+function rbc(x, y, r) { return circ(x, y, r, '#e84a5f') + circ(x, y, r * 0.5, '#c0392b'); }
+function cube(x, y, sz) { const d = sz * 0.3; return path(`M${x},${y} l${d},${-d} h${sz} l${-d},${d} z`, '#ffffff') + path(`M${x + sz},${y} l${d},${-d} v${sz} l${-d},${d} z`, '#d5d9e2') + rr(x, y, sz, sz, 6, '#f1f3f7'); }
+function keyIcon(x, y, s = 1, rot = 0) {
+  const o = circ(0, 0, 60, C.gold) + circ(0, 0, 26, 'none', '') + circ(0, 0, 24, '#d63031') + rr(50, -16, 190, 32, 10, C.gold) + rr(190, 10, 22, 44, 6, C.gold) + rr(150, 10, 22, 34, 6, C.gold) + rr(50, -16, 190, 14, 7, '#ffe08a');
+  return g(o, `translate(${x},${y}) rotate(${rot}) scale(${s})`);
+}
+function penC(x, y, s, rot, col, colD) { return pen(x, y, s, rot).replaceAll(C.shirt, col).replaceAll(C.shirtD, colD); }
+
+// ================= remaining scenes =================
+SC[1] = () => {
+  let o = bg('#74b9ff', '#4a69bd', '#ffffff', 0.45);
+  const P = { x: 620, y: 1760, s: 1.1 };
+  o += person({ ...P, mood: 'happy', armR: [[-120, -580], [-250, -690], [-190, -860]], armL: [[120, -580], [170, -430], [150, -300]] });
+  const hx = P.x - 190 * P.s, hy = P.y - 860 * P.s;
+  o += circ(hx, hy - 120, 230, '#ffffff', 'opacity="0.25"');
+  o += pen(hx, hy - 110, 0.8, -12) + circ(hx, hy, 37, C.skin);
+  [[hx - 190, hy - 330, 40], [hx + 170, hy - 400, 30], [hx + 200, hy - 120, 22], [hx - 160, hy - 60, 26], [hx + 40, hy - 520, 24]].forEach(([a, b, r]) => o += sparkle(a, b, r));
+  o += card(560, 300, 420, 150, txt(770, 400, 'MILLIONS', 64, C.ink));
+  return [o, 'this <b>tiny pen</b>'];
+};
+SC[2] = () => {
+  let o = bg('#ffb8c6', '#ff7aa2', '#ffffff', 0.4);
+  o += `<ellipse cx="540" cy="1190" rx="430" ry="60" fill="${C.ink}" opacity="0.12"/>`;
+  o += block(150, 960, 210, '#ff5e57', '#d63d37', '#ff8c87', 'A') + block(380, 960, 210, '#3c8cff', '#2a6bd1', '#7ab0ff', 'B') + block(265, 730, 210, '#2ec27e', '#229b63', '#6be0a8', 'C');
+  o += block(620, 720, 300, '#ffb400', '#d99400', '#ffd35c', '5');
+  o += pen(540, 1150, 0.75, 84);
+  o += sparkle(940, 640, 36) + sparkle(160, 640, 26) + sparkle(880, 1240, 22);
+  return [o, "like you're <b>5</b>"];
+};
+SC[4] = () => {
+  let o = bg('#4b3fa8', '#24205e', '#ff8fd0', 0.35);
+  o += circ(540, 720, 420, '#ffffff', 'opacity="0.08"');
+  o += brain(540, 700, 2.6);
+  o += circ(560, 1150, 150, '#ffffff', 'opacity="0.0"');
+  o += signStick(720, 1010, 330, 150, C.green, 'FULL!', 92);
+  o += messenger(470, 1130, 1.6, { wave: false });
+  o += line([[560, 1120], [700, 1080]], C.cyanD, 26) + circ(705, 1078, 22, C.cyanD);
+  [[230, 470, 30], [860, 420, 24], [880, 860, 20], [190, 900, 18]].forEach(([a, b, r]) => o += sparkle(a, b, r, '#ffe66d'));
+  return [o, "<b>I'm full!</b>"];
+};
+SC[5] = () => {
+  let o = bg('#0fb9b1', '#05676b', '#ffffff', 0.3);
+  o += stopwatch(540, 560, 230, '2 MIN');
+  o += messenger(540, 1080, 1.8, { fade: 0.4 });
+  let s = 11; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 46; i++) { const a = rnd() * 6.28, r = 150 + rnd() * 300; o += circ(540 + Math.cos(a) * r * 1.1 + 120, 1080 + Math.sin(a) * r * 0.7 - 60, 6 + rnd() * 16, i % 3 ? C.cyan : '#ffffff', `opacity="${0.4 + rnd() * 0.6}"`); }
+  return [o, 'gone in <b>minutes</b>'];
+};
+SC[7] = () => {
+  let o = bg('#55efc4', '#00a383', '#ffffff', 0.35);
+  const S = 3.1, X = 600, Y = 600;
+  o += rr(X - 35 * S - 23, Y - 110 * S - 220, 50, 250, 25, C.pinkD);
+  o += path(`M${X - 95 * S},${Y + 35 * S} C${X - 140 * S},${Y + 60 * S} ${X - 150 * S},${Y + 100 * S} ${X - 140 * S},${Y + 150 * S}`, 'none', `stroke="${C.pinkD}" stroke-width="54" stroke-linecap="round"`);
+  o += stomach(X, Y, S);
+  const foods = ['#ffb22e', '#b55a1e', '#4caf50', '#fff3d6', '#e8a33d'];
+  let s = 4; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 20; i++) o += circ(X + (-55 + rnd() * 110) * S * 0.85, Y + (-5 + rnd() * 80) * S * 0.85, 24 + rnd() * 16, foods[i % 5]);
+  o += turtle(X - 140 * S + 60, Y + 150 * S + 70, 1.1);
+  o += signStick(830, 1150, 260, 120, '#ffd23f', 'SLOW', 70, C.ink);
+  return [o, 'empties <b>slowly</b>'];
+};
+SC[8] = () => {
+  let o = bg('#ff7675', '#b8282b', '#ffffff', 0.25);
+  o += rr(-20, 220, 1120, 500, 0, '#c0392b') + rr(-20, 260, 1120, 420, 0, '#ff9f9a');
+  [[120, 380, 46], [330, 580, 40], [520, 340, 44], [760, 560, 46], [960, 380, 40], [640, 480, 30]].forEach(([a, b, r]) => o += rbc(a, b, r));
+  [[220, 460, 70], [430, 430, 60], [860, 440, 66]].forEach(([a, b, z]) => o += cube(a, b, z));
+  const cy = 1010;
+  o += circ(540, cy, 270, '#ffb142', 'opacity="0.35"') + circ(540, cy, 235, '#ffb142') + circ(610, cy + 60, 120, '#e58e26', 'opacity="0.5"');
+  o += rr(480, cy - 110, 120, 170, 55, '#8e5b1e') + circ(540, cy - 30, 16, C.ink) + rr(533, cy - 30, 14, 44, 6, C.ink);
+  o += txt(540, cy + 150, 'CELL', 52, '#8e5b1e');
+  o += keyIcon(790, cy - 40, 0.8, 200);
+  o += cube(505, cy - 330, 70) + path(`M540,${cy - 250} v110`, 'none', `stroke="#fff" stroke-width="10" stroke-dasharray="6 20" stroke-linecap="round"`);
+  return [o, 'less <b>sugar</b>'];
+};
+SC[9] = () => {
+  let o = bg('#7bed9f', '#20bf6b', '#ffffff', 0.4);
+  const P = { x: 470, y: 1700, s: 1.1 };
+  o += rr(P.x - 190, P.y - 40, 380, 70, 26, '#f1f2f6') + rr(P.x - 70, P.y - 10, 140, 36, 10, '#2d3436') + txt(P.x, P.y + 18, '▼ kg', 28, '#55efc4', 800);
+  o += person({ ...P, y: P.y - 30, mood: 'happy', armR: [[-120, -580], [-260, -610], [-240, -790]], armL: [[120, -580], [260, -610], [240, -790]] });
+  o += card(700, 330, 300, 300, path('M850,560 l-90,-110 h55 v-80 h70 v80 h55 z', C.green) );
+  [[180, 520, 30], [640, 260, 22], [960, 760, 24]].forEach(([a, b, r]) => o += sparkle(a, b, r));
+  return [o, 'eat less, <b>weigh less</b>'];
+};
+SC[10] = () => {
+  let o = bg('#a5d8ff', '#5b8def', '#ffffff', 0.35);
+  const P = { x: 540, y: 1900, s: 1.35 };
+  o += person({ ...P, mood: 'sick', sickTint: true, armR: [[-120, -580], [-210, -470], [-40, -690]], armL: [[120, -580], [210, -460], [70, -420]] });
+  const hy = P.y - 760 * P.s;
+  o += `<g fill="none" stroke="#7bc96f" stroke-width="16" stroke-linecap="round"><path d="M380,${hy - 230} c40,-60 120,-60 140,0 c20,60 -80,80 -80,20"/><path d="M560,${hy - 260} c40,-60 120,-60 140,0 c20,60 -80,80 -80,20"/></g>`;
+  o += circ(720, hy - 20, 26, '#9ad5ff') ;
+  return [o, '<b>nausea</b>'];
+};
+SC[12] = () => {
+  let o = bg('#ffbe76', '#f0932b', '#ffffff', 0.4);
+  const cols = [['#3c8cff', '#2a6bd1'], ['#ff5e57', '#d63d37'], ['#2ec27e', '#229b63'], ['#a55eea', '#8854d0'], ['#ffb400', '#d99400']];
+  let sh = rr(90, 420, 900, 960, 30, '#2a9d8f');
+  [700, 1020, 1340].forEach((y, r) => { sh += rr(90, y, 900, 34, 10, '#f1f2f6'); for (let i = 0; i < 7; i++) { const [c, d] = cols[(i + r) % 5]; sh += penC(170 + i * 123, y - 140, 0.4, 0, c, d); } });
+  o += rr(108, 444, 900, 960, 30, C.ink, 'opacity="0.15"') + sh;
+  o += g(rr(-150, -80, 300, 160, 30, '#ffd23f') + circ(-110, 0, 18, '#f0932b') + `<text x="20" y="40" font-family="DejaVu Sans" font-weight="700" font-size="110" fill="${C.ink}" text-anchor="middle">₹↓</text>`, 'translate(780,330) rotate(-6)');
+  o += g(rr(-120, -60, 240, 120, 30, '#fff') + txt(0, 32, '2026', 72, C.red), 'translate(270,320) rotate(5)');
+  return [o, '<b>cheaper</b> copies'];
+};
+SC[13] = () => {
+  let o = bg('#81ecec', '#00b4c6', '#ffffff', 0.4);
+  const D = { x: 360, y: 1760, s: 1.05 };
+  o += person({ x: 820, y: 1820, s: 0.95, mood: 'happy', shirt: '#ff7f50', shirtD: '#e0643a' });
+  o += person({ ...D, mood: 'happy', coat: true, glasses: true, skin: '#8d5a3b', skinD: '#74482d', hair: '#555b66', armR: [[-120, -580], [-240, -680], [-200, -840]], armL: [[120, -580], [190, -460], [120, -380]] });
+  const fx = D.x - 200 * D.s, fy = D.y - 840 * D.s;
+  o += rr(fx - 13, fy - 95, 26, 80, 13, '#8d5a3b') + circ(fx, fy, 38, '#8d5a3b');
+  o += pen(D.x + 140 * D.s, D.y - 380 * D.s, 0.42, 70) + circ(D.x + 120 * D.s, D.y - 380 * D.s, 36, '#74482d');
+  o += card(560, 300, 440, 180, txt(780, 375, 'MEDICINE,', 52, C.ink) + txt(780, 440, 'NOT A SHORTCUT', 40, C.red));
+  return [o, 'ask a <b>doctor</b>'];
+};
+
 const shot = +(new URLSearchParams(location.search).get('shot') || 3);
 const [body, caption] = SC[shot]();
 document.getElementById('s').innerHTML = `<defs>${defs}</defs>` + body;

@@ -1,6 +1,6 @@
 # Ozempic, explained like you're 5 (9:16 short, about 55 s)
 
-**Style:** 3D cartoon in the Zack D. Films style: bright blue studio sky, cute characters, 1–3 word white captions.
+**Style:** flat 2D explainer (Kurzgesagt / TED-Ed-like): flat shapes, bright colour per scene, bold captions with yellow key words. (The earlier 3D storyboard was rejected.)
 **Status:** this is the storyboard for approval. The full video is not rendered yet.
 
 | # | Time | Voice-over | Caption |
